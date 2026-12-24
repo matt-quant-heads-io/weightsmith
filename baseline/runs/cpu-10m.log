@@ -1,0 +1,10 @@
+device=cpu params=10.8M cfg={'n_layer': 6, 'd_model': 384, 'n_head': 6, 'ctx': 512, 'batch': 32, 'steps': 1200}
+step    0  test-bpb(first 256KB) 8.006    0.4 min
+step   50  test-bpb(first 256KB) 3.285    4.4 min
+step  100  test-bpb(first 256KB) 2.535    8.1 min
+step  150  test-bpb(first 256KB) 2.279   12.5 min
+step  200  test-bpb(first 256KB) 2.171   18.7 min
+step  250  test-bpb(first 256KB) 2.103   23.9 min
+step  300  test-bpb(first 256KB) 2.035   28.5 min
+step  350  test-bpb(first 256KB) 1.959   32.0 min
+step  400  test-bpb(first 256KB) 1.888   35.8 min

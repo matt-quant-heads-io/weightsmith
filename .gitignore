@@ -1,0 +1,7 @@
+data/
+lab/
+.venv
+__pycache__/
+*.pyc
+programs/_archive/
+programs/_reverted/
