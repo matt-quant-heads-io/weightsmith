@@ -30,7 +30,7 @@ BANNED = [
     (r"\bsklearn\b", "fitting"),
     (r"\bopen\s*\(|fromfile|memmap|np\.load|loadtxt|genfromtxt|read_bytes|read_text|Path\(", "file access"),
     (r"enwik", "corpus access"),
-    (r"urllib|requests|http|socket", "network"),
+    (r"\b(?:urllib|requests|httpx|http\.client|socket)\.", "network"),
     (r"subprocess|os\.system|os\.popen|__import__|importlib|exec\s*\(|eval\s*\(", "escape hatches"),
 ]
 

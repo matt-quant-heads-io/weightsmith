@@ -39,6 +39,29 @@ layout, biases everywhere, optional absolute position table, optional RoPE and
 RMSNorm (both off by default), ReLU MLPs. Default: 4 layers, d=256, 8 heads,
 3.4M parameters. The budget is 100M, like Loch Ericht.
 
+## First run (Dec 24, 2026)
+
+Sonnet 5.6 through OpenRouter, 11.0M-parameter model (4 layers, d=512, 8x32
+heads, d_mlp 2048), 79 minutes, 62 turns, about $3 of API. Everything it built
+is in [runs/2026-12-24-sonnet-5.6](runs/2026-12-24-sonnet-5.6): the programs,
+the reverted attempts, its [lab notebook](runs/2026-12-24-sonnet-5.6/NOTEBOOK.md)
+and the full transcript.
+
+| | params | time | test bits/byte (last 5 MB) |
+|---|---|---|---|
+| Sonnet 5.6 writing every weight | 11.0M | 79 min | **2.93** |
+| gzip -9 | | | 2.82 |
+| Muon, 1,200 steps, 4 CPU cores | 10.8M | 122 min | **1.56** |
+| Loch Ericht (Vals AI) | 100M | 73 h x 200 agents | 1.54 |
+
+It built shift heads from a sinusoidal position code, ~7,900 MLP neurons that
+each match one 2-8 byte context, and 13 induction heads with a threshold
+readout. Its two biggest gains (0.79 bits together) were finding its own bugs
+with the probes: it had forgotten that attention divides by sqrt(d_head), and
+its position frequencies aliased every 182 bytes.
+
+![gradient descent vs hand-programming](runs/2026-12-24-sonnet-5.6/gd-vs-hand.png)
+
 ## Run it
 
 ```bash
@@ -47,6 +70,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ./scripts/get_enwik8.sh                       # 100 MB, md5 checked
 .venv/bin/python -m wsp.lab init              # or: init --n_layer 8 --d_model 512 ...
 ./run.sh --model sonnet:high                  # any model pi knows; sign in with `pi auth`
+# or through OpenRouter:
+OPENROUTER_API_KEY=... ./run.sh --model openrouter/anthropic/claude-sonnet-5.6
 ```
 
 Then give it a target, e.g. "Get the model below 2.5 bits/byte. Keep a lab
@@ -70,7 +95,7 @@ table on the same 5 MB slice:
 | bzip2 -9 | 2.25 |
 | xz -9e | 2.17 |
 
-(Exactly Vals' numbers.) Results of the CPU baseline run are in `baseline/runs/`.
+(Exactly Vals' numbers.) The CPU run (10.8M params, batch 32 x 512 bytes, 1,200 steps, 20M bytes seen) reached 1.51 on the first 256 KB of test and **1.56 on the full 5 MB**, so it ties Loch Ericht rather than beating it. At step 200 it was at 2.17, so "~100-200 Muon steps" needs a bigger batch than a laptop CPU run.
 
 ## Evaluation protocol
 

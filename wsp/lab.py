@@ -387,6 +387,10 @@ def cmd_build(a):
 
 
 def main(argv=None):
+    # Programs may iterate over sets/dicts of strings; fix hash order so `build` is bit-exact.
+    if os.environ.get("PYTHONHASHSEED") != "0" and argv is None:
+        os.execve(sys.executable, [sys.executable, "-m", "wsp.lab", *sys.argv[1:]],
+                  {**os.environ, "PYTHONHASHSEED": "0"})
     ap = argparse.ArgumentParser(prog="wsp")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("init")

@@ -15,6 +15,8 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 const PY = process.env.WSP_PYTHON ?? "python3";
 
 export default function (pi: ExtensionAPI) {
+	// Commits must be serial: each program builds on the previous version's weights.
+	let applyQueue: Promise<unknown> = Promise.resolve();
 	async function lab(args: string[], cwd: string, signal?: AbortSignal, timeout = 900_000) {
 		const r = await pi.exec(PY, ["-m", "wsp.lab", ...args], { cwd, signal, timeout });
 		const out = (r.stdout + (r.stderr ? `\n${r.stderr}` : "")).trim();
@@ -56,12 +58,14 @@ export default function (pi: ExtensionAPI) {
 			code: Type.String({ description: "Full Python source defining program(W, cfg, lib)" }),
 			message: Type.String({ description: "One line: what this program builds and why" }),
 		}),
-		async execute(_id, p, signal, _u, ctx) {
-			const dir = join(ctx.cwd, "lab");
+		async execute(id, p, signal, _u, ctx) {
+			const dir = join(ctx.cwd, "lab", "pending");
 			await mkdir(dir, { recursive: true });
-			const f = join(dir, "pending.py");
+			const f = join(dir, `${id.replace(/[^A-Za-z0-9_-]/g, "_")}.py`);
 			await writeFile(f, p.code);
-			const r = await lab(["apply", f, "-m", p.message], ctx.cwd, signal);
+			const run = applyQueue.then(() => lab(["apply", f, "-m", p.message], ctx.cwd, signal));
+			applyQueue = run.catch(() => undefined);
+			const r = await run;
 			return text(r.text, { ok: r.ok });
 		},
 	});

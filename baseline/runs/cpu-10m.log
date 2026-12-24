@@ -8,3 +8,22 @@ step  250  test-bpb(first 256KB) 2.103   23.9 min
 step  300  test-bpb(first 256KB) 2.035   28.5 min
 step  350  test-bpb(first 256KB) 1.959   32.0 min
 step  400  test-bpb(first 256KB) 1.888   35.8 min
+step  450  test-bpb(first 256KB) 1.822   41.6 min
+step  500  test-bpb(first 256KB) 1.787   45.7 min
+step  550  test-bpb(first 256KB) 1.758   49.4 min
+step  600  test-bpb(first 256KB) 1.740   52.8 min
+step  650  test-bpb(first 256KB) 1.713   56.4 min
+step  700  test-bpb(first 256KB) 1.700   59.9 min
+step  750  test-bpb(first 256KB) 1.675   63.3 min
+step  800  test-bpb(first 256KB) 1.653   66.7 min
+step  850  test-bpb(first 256KB) 1.639   70.4 min
+step  900  test-bpb(first 256KB) 1.612   74.4 min
+step  950  test-bpb(first 256KB) 1.589   79.2 min
+step 1000  test-bpb(first 256KB) 1.566   84.0 min
+step 1050  test-bpb(first 256KB) 1.550   87.8 min
+step 1100  test-bpb(first 256KB) 1.533   95.4 min
+step 1150  test-bpb(first 256KB) 1.518  105.8 min
+step 1200  test-bpb(first 256KB) 1.509  122.0 min
+
+final test bpb on last 5.0 MB of enwik8: 1.562
+hand-built model: 1.54  |  first eval below it: step 1100  |  train time 122.0 min

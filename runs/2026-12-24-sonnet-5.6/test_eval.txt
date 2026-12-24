@@ -1,0 +1,23 @@
+test bits/byte over 4,999,680 bytes: 2.9272  [553.1s]
+
+where the bits go:
+  byte class               share of bytes  bits/byte  share of loss
+  lowercase a-z                     67.4%      2.720          62.6%
+  uppercase A-Z                      4.2%      6.658           9.5%
+  digit                              2.2%      5.195           3.9%
+  space                             13.4%      1.138           5.2%
+  newline/tab                        1.2%      3.677           1.5%
+  markup []{}<>|=&;#'*               7.9%      3.452           9.3%
+  other punctuation                  3.2%      5.858           6.4%
+  non-ASCII (UTF-8)                  0.6%      7.742           1.5%
+
+references (last 5 MB of enwik8):
+   8.00  uniform over 256 bytes  <- you beat this
+   2.82  gzip -9
+   2.25  bzip2 -9
+   2.17  xz -9e
+   1.85  PPMd order 16 (7-Zip)
+   1.54  Loch Ericht: 200 GPT-Ada agents, 73 h, 100M params
+   1.16  GPT-2 small (trained, 117M)
+
+(note: test is the final exam. Use dev while iterating.)
