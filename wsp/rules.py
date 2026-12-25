@@ -1,10 +1,11 @@
 """The rules of weight-space programming, and a lint that enforces the obvious ones.
 
-Spirit (same as Vals AI's Loch Ericht run): every weight comes from a program
-you wrote out of your own understanding of text. No learning from data.
+In hand-programming mode every weight comes from your understanding of text.
+At an enabled coach pause, programs can also use the trainer's read-only
+lib.gradients snapshot. The lab controls access independently of this lint.
 
 Banned inside a weight program:
-  * gradients of any kind (autograd, .backward(), optimisers)
+  * computing gradients (autograd, .backward()) or running an optimiser
   * fitting: least squares, pseudo-inverses, solvers, curve fitting, search over weights
   * reading the corpus or any file (no n-gram counts, no copying trained weights)
   * network, subprocesses

@@ -9,8 +9,9 @@
    learning rates, schedule) in segments of K steps.
 3. After each segment the trained weights are committed to the lab and the expert
    gets a training report: train loss per step and by byte class, dev bits/byte,
-   per-matrix gradient / weight / update norms, the plain-Muon run's loss at the
-   same steps, and a loss-curve image. It may inspect and edit weights, or not.
+   per-matrix norms, the plain-Muon run's loss at the same steps, and a loss
+   curve. By default the expert can also use the last training batch's gradients.
+   Use --gradients norms for the original reports or --no-gradients to hide both.
 4. Its edits are copied into the live parameters in place, so the optimizer state
    (Muon momentum, Adam moments) carries on as if nothing happened.
 
@@ -28,10 +29,13 @@ import json
 import math
 import os
 import queue
+import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
+from contextlib import nullcontext
 from pathlib import Path
 
 import numpy as np
@@ -41,8 +45,8 @@ import torch.nn.functional as F
 ROOT = Path(__file__).resolve().parent
 os.environ.setdefault("WSP_ROOT", str(ROOT))
 sys.path.insert(0, str(ROOT))
-from wsp import lab as L  # noqa: E402
-from wsp.model import GD_CPU, Config, Model, bits_per_byte, torch_to_wsp  # noqa: E402
+from wsp import gradients, lab as L  # noqa: E402
+from wsp.model import GD_CPU, Config, Model, bits_per_byte, torch_to_wsp, wsp_views  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("gd_train", ROOT / "baseline" / "train.py")
 T = importlib.util.module_from_spec(spec)
@@ -55,32 +59,18 @@ TOOLS = "read,wsp_info,wsp_apply,wsp_eval,wsp_probe,wsp_lens,wsp_plot,wsp_peek,w
 
 def wsp_to_torch_(net, W, c: Config):
     """Copy harness weights into the live torch parameters in place (keeps optimizer state)."""
-    d = c.d_model
     with torch.no_grad():
-        net.emb.weight.copy_(torch.from_numpy(W["emb"]))
-        net.head.weight.copy_(torch.from_numpy(W["head"].T))
-        for i, b in enumerate(net.blocks):
-            p = f"L{i}."
-            qkv = np.concatenate([W[p + "wq"], W[p + "wk"], W[p + "wv"]], axis=1)  # [d, 3d]
-            b.qkv.weight.copy_(torch.from_numpy(qkv.T))
-            b.proj.weight.copy_(torch.from_numpy(W[p + "wo"].T))
-            b.fc.weight.copy_(torch.from_numpy(W[p + "w1"].T))
-            b.out.weight.copy_(torch.from_numpy(W[p + "w2"].T))
+        for name, tensor in wsp_views(net, c).items():
+            tensor.copy_(torch.from_numpy(W[name]))
 
 
-def grad_norms(net, c: Config):
-    """Squared gradient norms per harness parameter name."""
-    d = c.d_model
-    out = {"emb": net.emb.weight.grad.pow(2).sum().item(), "head": net.head.weight.grad.pow(2).sum().item()}
-    for i, b in enumerate(net.blocks):
-        p = f"L{i}."
-        g = b.qkv.weight.grad
-        for j, n in enumerate(("wq", "wk", "wv")):
-            out[p + n] = g[j * d:(j + 1) * d].pow(2).sum().item()
-        out[p + "wo"] = b.proj.weight.grad.pow(2).sum().item()
-        out[p + "w1"] = b.fc.weight.grad.pow(2).sum().item()
-        out[p + "w2"] = b.out.weight.grad.pow(2).sum().item()
-    return out
+def observe_gradients(net, cfg, stats, step, directory=None):
+    """Accumulate squared norms and save raw values only for an upcoming pause."""
+    views = wsp_views(net, cfg, gradients=True)
+    for name, g in views.items():
+        stats[name] += g.square().sum().item()
+    if directory is not None:
+        gradients.capture(directory, step, views)
 
 
 CLASS_OF = np.zeros(256, dtype=np.int64)
@@ -95,9 +85,14 @@ CLASS_NAMES = [n for n, _ in L.BYTE_CLASSES]
 # --------------------------------------------------------------------- pi rpc
 
 class Expert:
-    def __init__(self, model, thinking, log_path, session=None):
+    def __init__(self, model, thinking, log_path, session=None, gradient_dir=None):
         env = dict(os.environ, WSP_PYTHON=sys.executable)
-        cmd = ["pi", "-e", ".pi/extensions/weightsmith.ts", "--tools", TOOLS, "--append-system-prompt", "AGENTS.md",
+        env.pop(gradients.ENV, None)
+        tools = TOOLS
+        if gradient_dir is not None:
+            env[gradients.ENV] = str(gradient_dir)
+            tools += ",wsp_gradients"
+        cmd = ["pi", "-e", ".pi/extensions/weightsmith.ts", "--tools", tools, "--append-system-prompt", "AGENTS.md",
                "--model", model, "--mode", "rpc"] + (["--thinking", thinking] if thinking else []) \
             + (["--session", session] if session else [])
         self.p = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(log_path + ".err", "a"),
@@ -184,7 +179,8 @@ def loss_curve_png(log, base_train):
     return base64.b64encode(buf.getvalue()).decode()
 
 
-def report(step, total, seg, lr_mult, seg_log, gstats, w_start, w_now, w_seed, dev_now, dev_class, log, base_train, edit_effect):
+def report(step, total, seg, lr_mult, seg_log, gstats, w_start, w_now, w_seed, dev_now, dev_class, log, base_train, edit_effect,
+           gradient_access):
     lines = [f"## Training pause at step {step} of {total}", ""]
     if edit_effect:
         lines += [edit_effect, ""]
@@ -203,14 +199,25 @@ def report(step, total, seg, lr_mult, seg_log, gstats, w_start, w_now, w_seed, d
     for name, bits, share in dev_class:
         lines.append(f"  {name:24s} {bits:6.3f}  {100*share:5.1f}%")
     lines.append("")
-    lines.append("Per matrix: grad norm (RMS over the segment), weight norm, change during this segment, change since your seed:")
-    lines.append(f"  {'name':8s} {'|grad|':>9s} {'|W|':>8s} {'|dW seg|':>9s} {'ratio':>7s} {'|W-seed|':>9s}")
+    if gradient_access == "full":
+        lines.append("wsp_gradients and lib.gradients[name] expose read-only derivatives of mean training loss in nats "
+                     f"on batch {step - 1} (zero-based), before the last optimizer update. W includes that update. "
+                     "The snapshot stays fixed across edits during this pause.")
+    elif gradient_access == "norms":
+        lines.append("Only gradient norms are available at this pause.")
+    else:
+        lines.append("Gradient access is disabled.")
+    if gstats is not None:
+        lines.append("|grad| is the RMS of per-step Frobenius norms over this segment.")
+    lines.append("Weight norm, change during this segment, relative change and change since your seed by matrix")
+    grad_header = f" {'|grad|':>9s}" if gstats is not None else ""
+    lines.append(f"  {'name':8s}{grad_header} {'|W|':>8s} {'|dW seg|':>9s} {'ratio':>7s} {'|W-seed|':>9s}")
     for k in w_now:
-        g = math.sqrt(gstats[k] / seg)
+        grad_value = f" {math.sqrt(gstats[k] / seg):9.4f}" if gstats is not None else ""
         wn = float(np.linalg.norm(w_now[k]))
         dw = float(np.linalg.norm(w_now[k] - w_start[k]))
         ds = float(np.linalg.norm(w_now[k] - w_seed[k]))
-        lines.append(f"  {k:8s} {g:9.4f} {wn:8.2f} {dw:9.3f} {dw/(wn+1e-9):7.3f} {ds:9.3f}")
+        lines.append(f"  {k:8s}{grad_value} {wn:8.2f} {dw:9.3f} {dw/(wn+1e-9):7.3f} {ds:9.3f}")
     lines += ["", "The live weights are now the latest version in the lab. Inspect them if useful (wsp_lens, wsp_probe, wsp_plot, wsp_eval), "
               "then either commit weight programs with wsp_apply or change nothing. End your turn to resume training; the optimizer "
               "state (Muon momentum, Adam moments) continues exactly where it was. Keep it brief: a few tool calls at most per pause."]
@@ -225,17 +232,22 @@ THE NETWORK (call wsp_info for the exact forward pass): 6 layers, d_model 384, 6
 
 THE TRAINING. {total} steps, batch 32 x 512 bytes from the first 90 MB. Muon (Newton-Schulz orthogonalised Nesterov momentum 0.95, lr 0.03, scaled by sqrt(max(1, rows/cols))) on every block matrix (wq, wk, wv, wo, w1, w2); AdamW (lr 0.008, betas 0.9/0.95, no weight decay) on emb and head. 10-step warmup, flat, then linear cooldown to 0 over the last 40%. Muon updates have a fixed spectral size regardless of gradient scale, so a matrix you set with very large norm will barely move, and one with small norm will be rewritten quickly. Your edits keep the optimizer state.
 
-YOUR JOB NOW (the seed). Write the initial weights with wsp_apply, from your understanding of what a trained byte-level model of this text should contain: e.g. a unigram prior in the head, byte identity in the embedding, previous-byte / induction attention patterns, n-gram MLP features. Think about what will help gradient descent most rather than what scores best before training: a good seed makes useful structure easy to refine and does not lock matrices into shapes training cannot fix. You may keep, rescale or overwrite any random weights. Spend at most about 15 tool calls, then end your turn and training starts. Every {seg} steps you will get a training report and can intervene again (or not). The rules in AGENTS.md apply to your weight programs: no gradients, no fitting, no corpus statistics."""
+YOUR JOB NOW (the seed). Write the initial weights with wsp_apply, from your understanding of what a trained byte-level model of this text should contain: e.g. a unigram prior in the head, byte identity in the embedding, previous-byte / induction attention patterns, n-gram MLP features. Think about what will help gradient descent most rather than what scores best before training: a good seed makes useful structure easy to refine and does not lock matrices into shapes training cannot fix. You may keep, rescale or overwrite any random weights. Spend at most about 15 tool calls, then end your turn and training starts. Every {seg} steps you will get a training report and can intervene again (or not). Follow AGENTS.md. No gradients are available for the seed. Each pause will specify what gradient information you may use."""
 
 
 # ---------------------------------------------------------------------- main
 
-def main():
+def parse_args(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="openrouter/moonshotai/kimi-k3.1-pro")
     ap.add_argument("--thinking", default="max")
     ap.add_argument("--steps", type=int, default=1200)
     ap.add_argument("--segment", type=int, default=20)
+    access = ap.add_mutually_exclusive_group()
+    access.add_argument("--gradients", choices=("full", "norms", "off"), nargs="?", const="full",
+                        help="expert access to training gradients (default full, or inherit on resume)")
+    access.add_argument("--no-gradients", dest="gradients", action="store_const", const="off",
+                        help="hide gradient tensors and norms from the expert, keep training unchanged")
     ap.add_argument("--seed_timeout", type=int, default=1800)
     ap.add_argument("--pause_timeout", type=int, default=480)
     ap.add_argument("--image_every", type=int, default=5)
@@ -245,12 +257,27 @@ def main():
     ap.add_argument("--replay_until", type=int, default=0, help="with --replay_seed: pauses up to this step had no edits; replay them without the expert")
     ap.add_argument("--out", default="runs/coach")
     ap.add_argument("--baseline", default="baseline/runs/cpu-10m.json")
-    args = ap.parse_args()
+    return ap.parse_args(argv)
 
+
+def main():
+    args = parse_args()
     out = ROOT / args.out
     out.mkdir(parents=True, exist_ok=True)
+    old = None
+    if args.resume or args.replay_seed is not None:
+        old = json.loads((out / "log.json").read_text())
+    if args.gradients is None:
+        # Logs from before tensor access had norms only.
+        args.gradients = old.get("gradient_access", "norms") if old is not None else "full"
+    tmp = tempfile.TemporaryDirectory(prefix="weightsmith-") if args.gradients == "full" else nullcontext()
+    with tmp as folder:
+        run(args, out, old, Path(folder) / "gradients" if folder else None)
+
+
+def run(args, out, old, gradient_dir):
     cfg = Config(**GD_CPU)
-    fresh = not (args.resume or args.replay_seed is not None)
+    fresh = old is None
     if fresh:
         subprocess.run([sys.executable, "-m", "wsp.lab", "init", "--force", "--preset", "gd", "--init", "gd", "--seed", "0"], cwd=ROOT, check=True)
     base = json.load(open(ROOT / args.baseline)) if Path(ROOT / args.baseline).exists() else {}
@@ -262,10 +289,10 @@ def main():
     def save_log():
         json.dump(log, open(out / "log.json", "w"), indent=1)
 
-    expert = Expert(args.model, args.thinking, str(out / "expert_events.jsonl"), session=args.session)
+    expert = Expert(args.model, args.thinking, str(out / "expert_events.jsonl"), session=args.session, gradient_dir=gradient_dir)
     resume_note = ""
     if fresh:
-        log = dict(args=vars(args), train=[], hidden_test=[], interventions=[], started=time.time())
+        log = dict(args=vars(args), gradient_access=args.gradients, train=[], hidden_test=[], interventions=[], started=time.time())
         calls, text, secs = expert.ask(TASK.format(seg=args.segment, total=args.steps), timeout=args.seed_timeout)
         W_seed = L._load()
         seed_dev = bits_per_byte(Model(cfg, W_seed), dev)[0]
@@ -274,9 +301,9 @@ def main():
         save_log()
         np.savez(out / "seed_weights.npz", **W_seed)
     else:
-        old = json.load(open(out / "log.json"))
+        old["gradient_access"] = args.gradients
         resume_note = ("(Note from the operator: the machine running this experiment restarted. Training was restored exactly "
-                       "where it was: same weights, optimizer state and data order. Nothing changed on your side.)")
+                       "where it was: same weights, optimizer state and data order. Follow the current gradient access setting.)")
         if args.replay_seed is not None:
             W_seed = L._load(L.LAB / "ckpt" / f"v{args.replay_seed:03d}.npz")
             subprocess.run([sys.executable, "-m", "wsp.lab", "revert", str(args.replay_seed)], cwd=ROOT, check=True)
@@ -330,11 +357,13 @@ def main():
         save_log()
     while step < steps:
         w_start = torch_to_wsp(net, cfg)
-        gstats = {k: 0.0 for k in w_start}
+        seg_end = min(steps, step + args.segment)
+        replay = args.replay_seed is not None and seg_end <= args.replay_until
+        will_pause = seg_end < steps and not replay
+        gstats = {k: 0.0 for k in w_start} if will_pause and args.gradients != "off" else None
         cls_bits = np.zeros(len(CLASS_NAMES))
         cls_n = np.zeros(len(CLASS_NAMES))
         seg_log = []
-        seg_end = min(steps, step + args.segment)
         while step < seg_end:
             m = lr_mult(step)
             for o, lrs in opt_base:
@@ -345,8 +374,8 @@ def main():
             nats = F.cross_entropy(logits.view(-1, T.VOCAB), y.view(-1), reduction="none")
             loss = nats.mean()
             loss.backward()
-            for k, v in grad_norms(net, cfg).items():
-                gstats[k] += v
+            if gstats is not None:
+                observe_gradients(net, cfg, gstats, step, gradient_dir if step + 1 == seg_end else None)
             muon.step()
             adam.step()
             net.zero_grad(set_to_none=True)
@@ -372,7 +401,7 @@ def main():
         L._append_history(dict(version=v, program=None, message=f"training: Muon steps {step - args.segment}-{step - 1}",
                                dev_bpb=dev_now, time=time.time()))
         tot = cls_n.sum()
-        if args.replay_seed is not None and step <= args.replay_until:
+        if replay:
             log["interventions"].append(dict(kind="segment", step=step, tool_calls=[], seconds=0, edited=False,
                                              after_train=dev_now, dev_after=dev_now, note="(replayed after restart: no edit, as in the original run)"))
             edit_effect = f"Your last pause (step {step}): you made no edit. Training then continued from there."
@@ -381,18 +410,23 @@ def main():
             continue
         dev_class = [(CLASS_NAMES[i], cls_bits[i] / cls_n[i], cls_n[i] / tot) for i in range(len(CLASS_NAMES)) if cls_n[i]]
         msg = report(step, steps, args.segment, lr_mult(step), seg_log, gstats, w_start, W_now, W_seed, dev_now, dev_class,
-                     log, base_train, edit_effect)
+                     log, base_train, edit_effect, args.gradients)
         if resume_note:
             msg, resume_note = resume_note + "\n\n" + msg, ""
         # a loss-curve image every `image_every` pauses keeps the context small
         imgs = [loss_curve_png(log, base_train)] if (step // args.segment) % args.image_every == 1 else []
-        calls, text, secs = expert.ask(msg, images=imgs, timeout=args.pause_timeout)
+        try:
+            calls, text, secs = expert.ask(msg, images=imgs, timeout=args.pause_timeout)
+        finally:
+            if gradient_dir is not None:
+                shutil.rmtree(gradient_dir)
         W_after = L._load()
         edited = any(not np.array_equal(W_after[k], W_now[k]) for k in W_now)
         dev_after = bits_per_byte(Model(cfg, W_after), dev)[0] if edited else dev_now
         if edited:
             wsp_to_torch_(net, W_after, cfg)
         log["interventions"].append(dict(kind="segment", step=step, tool_calls=calls, seconds=secs, edited=edited,
+                                         gradient_access=args.gradients,
                                          after_train=dev_now, dev_after=dev_after, note=text[-1500:]))
         edit_effect = (f"Your last pause (step {step}): you {'edited weights, dev ' + f'{dev_now:.4f} -> {dev_after:.4f}' if edited else 'made no edit'}. "
                        f"Training then continued from there.")

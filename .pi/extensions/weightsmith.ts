@@ -15,6 +15,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 const PY = process.env.WSP_PYTHON ?? "python3";
 
 export default function (pi: ExtensionAPI) {
+	const hasGradients = Boolean(process.env.WSP_GRADIENTS_DIR);
 	// Commits must be serial: each program builds on the previous version's weights.
 	let applyQueue: Promise<unknown> = Promise.resolve();
 	async function lab(args: string[], cwd: string, signal?: AbortSignal, timeout = 900_000) {
@@ -42,6 +43,31 @@ export default function (pi: ExtensionAPI) {
 		},
 	});
 
+	if (hasGradients) {
+		pi.registerTool({
+			name: "wsp_gradients",
+			label: "Training gradients",
+			description:
+				"During a coach pause, inspect one matrix's training gradient norm, RMS and a window of values. " +
+				"Names and axes match W. The snapshot is from the last training batch before the optimizer update " +
+				"and stays fixed across edits. Use lib.gradients[name] in wsp_apply to read the full matrix locally.",
+			promptSnippet: "Inspect a slice of the most recent training gradient at a coach pause",
+			parameters: Type.Object({
+				name: Type.String({ description: "Weight name from wsp_info, e.g. L2.wq" }),
+				row: Type.Optional(Type.Integer({ minimum: 0, description: "First row, zero-based" })),
+				col: Type.Optional(Type.Integer({ minimum: 0, description: "First column, zero-based" })),
+				rows: Type.Optional(Type.Integer({ minimum: 1, maximum: 16 })),
+				cols: Type.Optional(Type.Integer({ minimum: 1, maximum: 16 })),
+			}),
+			async execute(_id, p, signal, _u, ctx) {
+				const args = ["gradients", p.name, "--row", String(p.row ?? 0), "--col", String(p.col ?? 0),
+					"--rows", String(p.rows ?? 4), "--cols", String(p.cols ?? 8)];
+				const r = await lab(args, ctx.cwd, signal);
+				return text(r.text, { ok: r.ok });
+			},
+		});
+	}
+
 	pi.registerTool({
 		name: "wsp_apply",
 		label: "Apply weight program",
@@ -51,7 +77,10 @@ export default function (pi: ExtensionAPI) {
 			"cfg has n_layer, d_model, n_head, d_head, d_mlp, ctx, pos_emb, rope, norm, act, qk_norm, bias; lib has BOS, VOCAB, b(ch)->byte, " +
 			"bytes_of(str), logit(p), rng(seed), layer(i)->'Li.', head_slice(h)). Programs compose: each one starts from the " +
 			"previous version's weights. Allowed imports: numpy, math, itertools, functools, collections, string, re, unicodedata. " +
-			"Banned: gradients, optimisers, least squares / solvers / fitting, reading any file or the corpus, network. " +
+			(hasGradients
+				? "Only at training pauses, lib.gradients[name] gives the frozen, read-only training gradient in W[name] layout. "
+				: "No gradients are available to programs. ") +
+			"Do not compute gradients, use optimiser libraries, fit weights with solvers, read files or access the network. " +
 			"Returns the new dev bits/byte and the change. A rejected program changes nothing.",
 		promptSnippet: "Commit a Python program that sets weights; returns the new dev bits/byte",
 		parameters: Type.Object({

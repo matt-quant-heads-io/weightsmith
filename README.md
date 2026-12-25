@@ -35,11 +35,11 @@ Muon steps on a laptop. This repo tests both claims at small scale on one
 
 ## The harness
 
-The model's source code is `programs/`, an ordered list of small Python files.
-Each one is a `program(W, cfg, lib)` that edits the weights left by the ones
-before it. Weights are a build artefact: `python -m wsp.lab build` replays
-every program from zero and reproduces the weights bit for bit. Each commit
-is checkpointed, so any version can be restored.
+For hand-programming, the model's source code is `programs/`, an ordered list
+of small Python files. Each `program(W, cfg, lib)` edits the weights left by the ones
+before it. `python -m wsp.lab build` replays the programs from the recorded
+initialisation. Coached runs also depend on training steps and can depend on
+gradient snapshots. Use the training checkpoint to resume those runs.
 
 The agent gets a lab bench instead of a shell. These are pi tools, defined in
 [.pi/extensions/weightsmith.ts](.pi/extensions/weightsmith.ts), that call
@@ -66,8 +66,47 @@ agent can't train its way out. The rules are in [AGENTS.md](AGENTS.md):
 A lint in [wsp/rules.py](wsp/rules.py) checks each program before it runs. It
 bans those calls and only allows a whitelist of imports.
 
-**Architectures** ([wsp/model.py](wsp/model.py)). Weights are numpy arrays in
-`x @ W` layout. Two families are available:
+### Gradient access during coaching
+
+Choose how much training feedback the agent receives in [coach.py](coach.py).
+All modes keep the trainer's backward pass and Muon/AdamW updates. The seed
+and `run.sh` hand-programming sessions never receive gradients.
+
+| Option | What the agent receives at each pause |
+|---|---|
+| `--gradients full` (default for new runs) | Per-matrix norms, `wsp_gradients` for inspection and `lib.gradients` for edits |
+| `--gradients norms` (original Run 3) | RMS of each matrix's Frobenius gradient norm over the segment |
+| `--no-gradients` or `--gradients off` | Loss, weight and update reports with all gradient feedback disabled |
+
+At a pause after 20 updates, the snapshot contains derivatives of mean
+cross-entropy in **nats** on training batch 19 (zero-based), taken just before
+update 20. The live weights include that update. The snapshot stays fixed
+across edits. No dev or test examples contribute to it.
+
+`wsp_gradients(name="L2.wq", row=0, col=64, rows=4, cols=8)` returns a
+matrix norm, per-element RMS and a window of up to 16 × 16 values. A program
+can work on any part of the full matrix locally. For example, this edit uses
+the same attention head in three blocks.
+
+```python
+def program(W, cfg, lib):
+    columns = lib.head_slice(1)
+    for block in (1, 3, 5):
+        key = lib.layer(block) + "wq"
+        W[key][:, columns] -= 0.001 * lib.gradients[key][:, columns]
+```
+
+The coach writes one temporary float32 snapshot per live pause. The lab maps
+matrices read-only on demand and records the step and matrix names used by
+each committed program in `lab/history.jsonl`. The coach removes the snapshot
+when the pause ends. Requested windows can remain in the agent transcript.
+On resume, the last saved access setting applies unless overridden. Logs
+predating this option use `norms`.
+
+### Architectures
+
+[wsp/model.py](wsp/model.py) stores weights as NumPy arrays in `x @ W`
+layout. Two families are available.
 - The default net is tuned for hand-programming: biases, an optional absolute
   position table, optional RoPE and RMSNorm, and ReLU MLPs. The size is set at
   `init`, with a 100M parameter cap.
@@ -230,9 +269,10 @@ export OPENROUTER_API_KEY=...                  # or sign in with `pi auth`
 # gradient-descent baseline
 .venv/bin/python baseline/train.py --preset cpu
 
-# expert in the loop (run 3)
+# expert in the loop with full gradient access (add --gradients norms for Run 3)
 .venv/bin/python coach.py --model openrouter/moonshotai/kimi-k3.1-pro --thinking max \
   --segment 20 --out runs/coach
+#   add --no-gradients to hide both gradient tensors and norms from the expert
 #   after a crash: add --resume (continues from runs/coach/state.pt)
 ```
 
@@ -247,6 +287,7 @@ order plus a few bigram rules. It goes from 8.00 to 4.61.
 ```
 wsp/model.py          numpy transformer, eval, GD-network preset and init loader
 wsp/lab.py            the lab CLI behind every tool (programs, checkpoints, eval, probes, plots)
+wsp/gradients.py      temporary training gradient snapshots for the coach
 wsp/rules.py          lint for weight programs
 .pi/extensions/       pi extension registering the wsp_* tools
 AGENTS.md, run.sh     task brief and the no-bash launcher

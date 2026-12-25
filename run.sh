@@ -5,6 +5,7 @@
 #   ./run.sh --print "Get below 2.5 bits/byte"
 set -euo pipefail
 cd "$(dirname "$0")"
+unset WSP_GRADIENTS_DIR
 export WSP_PYTHON="${WSP_PYTHON:-$PWD/.venv/bin/python}"
 [ -f lab/config.json ] || "$WSP_PYTHON" -m wsp.lab init
 TOOLS=read,wsp_info,wsp_apply,wsp_eval,wsp_probe,wsp_lens,wsp_plot,wsp_peek,wsp_history,wsp_revert

@@ -2,6 +2,7 @@
 
     python -m wsp.lab init [--n_layer 4 --d_model 256 ...]
     python -m wsp.lab info
+    python -m wsp.lab gradients NAME [--row R --col C --rows N --cols N]
     python -m wsp.lab apply FILE -m "what this program does"
     python -m wsp.lab eval [--split dev|test]
     python -m wsp.lab probe "some text"
@@ -10,8 +11,8 @@
     python -m wsp.lab peek [--offset N --bytes N]
     python -m wsp.lab history | revert VERSION | build
 
-The model is defined by the ordered list of programs in programs/. Its weights
-are a build artefact: `build` replays every program from all-zero weights.
+For hand-programming, `build` replays programs/ from the saved initialisation.
+Coached runs also need the trainer's state and training batches.
 """
 
 from __future__ import annotations
@@ -31,7 +32,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from . import rules
+from . import gradients, rules
 from .model import BOS, GD_CPU, VOCAB, Config, Model, bits_per_byte, encode, gd_init, param_shapes, zeros
 
 ROOT = Path(os.environ.get("WSP_ROOT", "."))
@@ -114,14 +115,17 @@ def _lib(cfg):
     )
 
 
-def _run_program(src: str, W, cfg, name="program"):
+def _run_program(src: str, W, cfg, name="program", *, snapshot=None):
     problems = rules.lint(src)
     if problems:
         raise ValueError("rule check failed:\n  " + "\n  ".join(problems))
     shapes = {k: v.shape for k, v in W.items()}
     ns: dict = {"__name__": f"wsp_program_{name}"}
     exec(compile(src, name, "exec"), ns)
-    ns["program"](W, cfg, _lib(cfg))
+    lib = _lib(cfg)
+    if snapshot is not None:
+        lib.gradients = snapshot
+    ns["program"](W, cfg, lib)
     for k, s in shapes.items():
         if k not in W:
             raise ValueError(f"program deleted parameter {k}")
@@ -205,6 +209,26 @@ def cmd_info(a):
         print(f"{k:10s} {str(v.shape):>14s} {np.count_nonzero(v):>10,} {np.abs(v).max():9.3g} {np.linalg.norm(v):9.3g}")
 
 
+def cmd_gradients(a):
+    snapshot = gradients.current(_cfg())
+    if snapshot is None:
+        sys.exit("Training gradients are only available during a coach pause with --gradients full.")
+    try:
+        g = snapshot[a.name]
+    except KeyError:
+        sys.exit(f"unknown parameter {a.name!r}, see wsp_info for names")
+    if not (1 <= a.rows <= 16 and 1 <= a.cols <= 16):
+        sys.exit("rows and cols must each be between 1 and 16")
+    if not (0 <= a.row < g.shape[0] and 0 <= a.col < g.shape[1]):
+        sys.exit(f"row and col must start inside {g.shape}")
+    window = g[a.row:a.row + a.rows, a.col:a.col + a.cols]
+    norm = float(np.linalg.norm(g))
+    print(f"Train step {snapshot.step} (zero-based), before the update. Derivative of mean loss in nats.")
+    print(f"{a.name} {g.shape} {g.dtype}  Frobenius={norm:.6g}  RMS per element={norm/math.sqrt(g.size):.6g}")
+    print(f"lib.gradients[{a.name!r}][{a.row}:{a.row + window.shape[0]}, {a.col}:{a.col + window.shape[1]}]")
+    print(np.array2string(window, precision=8, max_line_width=240))
+
+
 def _quick_eval(cfg, W, nbytes):
     m = Model(cfg, W)
     return bits_per_byte(m, np.asarray(_splits()["dev"][:nbytes]))[0]
@@ -216,7 +240,8 @@ def cmd_apply(a):
     hist = _history()
     version = hist[-1]["version"] + 1
     try:
-        _run_program(src, W, cfg, name=a.file)
+        snapshot = gradients.current(cfg)
+        _run_program(src, W, cfg, name=a.file, snapshot=snapshot)
     except Exception as e:  # report to the agent, change nothing
         print(f"REJECTED, weights unchanged.\n{type(e).__name__}: {e}")
         sys.exit(1)
@@ -229,7 +254,10 @@ def cmd_apply(a):
     t0 = time.time()
     bpb = _quick_eval(cfg, W, a.bytes)
     prev = hist[-1]["dev_bpb"]
-    _append_history(dict(version=version, program=dest.name, message=a.message, dev_bpb=bpb, time=time.time()))
+    row = dict(version=version, program=dest.name, message=a.message, dev_bpb=bpb, time=time.time())
+    if snapshot is not None and snapshot.read:
+        row.update(gradient_step=snapshot.step, gradient_names=sorted(snapshot.read))
+    _append_history(row)
     print(f"applied as v{version:03d} ({dest.name})")
     print(f"dev bits/byte (first {a.bytes//1024} KB of dev): {bpb:.4f}  (was {prev:.4f}, change {bpb-prev:+.4f})"
           f"  [{time.time()-t0:.1f}s]")
@@ -368,7 +396,8 @@ def cmd_history(a):
     best = min(h["dev_bpb"] for h in hist)
     for h in hist:
         star = " *best" if h["dev_bpb"] == best and h["version"] else ""
-        print(f"v{h['version']:03d}  dev {h['dev_bpb']:.4f}  {h['program'] or '-':40s} {h['message'] or ''}{star}")
+        source = f" [gradients from step {h['gradient_step']}]" if "gradient_step" in h else ""
+        print(f"v{h['version']:03d}  dev {h['dev_bpb']:.4f}  {h['program'] or '-':40s} {h['message'] or ''}{source}{star}")
 
 
 def cmd_revert(a):
@@ -392,7 +421,7 @@ def cmd_revert(a):
 
 
 def cmd_build(a):
-    """Rebuild weights from zero by replaying programs/ in order (reproducibility check)."""
+    """Rebuild hand-programmed weights from the saved initialisation."""
     cfg = Config.from_json((PROGRAMS / "config.json").read_text())
     ip = PROGRAMS / "init.json"
     W = _init_weights(cfg, json.loads(ip.read_text()) if ip.exists() else {"kind": "zeros"})
@@ -430,6 +459,12 @@ def main(argv=None):
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--force", action="store_true")
     p = sub.add_parser("info"); p.add_argument("--filter")
+    p = sub.add_parser("gradients", help="inspect the last training batch during a coach pause")
+    p.add_argument("name")
+    p.add_argument("--row", type=int, default=0)
+    p.add_argument("--col", type=int, default=0)
+    p.add_argument("--rows", type=int, default=4)
+    p.add_argument("--cols", type=int, default=8)
     p = sub.add_parser("apply"); p.add_argument("file"); p.add_argument("-m", "--message", default="")
     p.add_argument("--bytes", type=int, default=131_072)
     p = sub.add_parser("eval"); p.add_argument("--split", default="dev", choices=["dev", "test"])

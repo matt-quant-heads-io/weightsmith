@@ -1,8 +1,9 @@
 # Task: program a language model by hand
 
-You are building a byte-level language model for English Wikipedia (enwik8)
-without training it. Every weight comes from a program you write. The score is
-bits per byte (lower is better) on held-out text.
+You are building a byte-level language model for English Wikipedia (enwik8).
+In hand-programming mode every weight comes from a program you write. In a
+coaching run the trainer updates the weights between your interventions.
+The score is bits per byte (lower is better) on held-out text.
 
 Targets on the last 5 MB of enwik8:
 
@@ -36,7 +37,14 @@ Targets on the last 5 MB of enwik8:
 
 ## Rules
 
-- No gradients, no optimisers, no automatic differentiation.
+- Never compute gradients or run an optimiser. Hand-programming and the
+  initial seed have no gradient access.
+- During coaching, use only the gradient information offered in the current
+  pause report. With full access, `wsp_gradients` shows a small window and
+  `lib.gradients[name]` in `wsp_apply` gives a read-only array matching
+  `W[name]`. You may use these arrays to calculate and apply weight edits.
+  They come from the last training batch before the optimiser update and
+  stay fixed until the pause ends.
 - No fitting: no least squares, pseudo-inverses, solvers or searching for weights
   against the data.
 - No statistics from the corpus. You may read text with `wsp_peek` to understand

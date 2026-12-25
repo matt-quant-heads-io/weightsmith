@@ -59,17 +59,26 @@ def gd_init(c: "Config", seed: int = 0) -> dict:
     return torch_to_wsp(net, c)
 
 
-def torch_to_wsp(net, c: "Config") -> dict:
-    d = c.d_model
-    W = {"emb": net.emb.weight.detach().numpy().copy(), "head": net.head.weight.detach().numpy().T.copy()}
+def wsp_views(net, c: Config, *, gradients=False) -> dict[str, torch.Tensor]:
+    """Borrow ByteGPT parameters or their gradients in the lab's x @ W layout."""
+    def view(layer):
+        tensor = layer.weight.grad if gradients else layer.weight
+        if tensor is None:
+            raise ValueError(f"missing training gradient for {layer}")
+        return tensor.detach()
+
+    W = {"emb": view(net.emb), "head": view(net.head).T}
     for i, b in enumerate(net.blocks):
-        qkv = b.qkv.weight.detach().numpy().T  # [d, 3d]: q | k | v
         p = f"L{i}."
-        W[p + "wq"], W[p + "wk"], W[p + "wv"] = (qkv[:, j * d:(j + 1) * d].copy() for j in range(3))
-        W[p + "wo"] = b.proj.weight.detach().numpy().T.copy()
-        W[p + "w1"] = b.fc.weight.detach().numpy().T.copy()
-        W[p + "w2"] = b.out.weight.detach().numpy().T.copy()
-    return {k: v.astype(np.float32) for k, v in W.items()}
+        W[p + "wq"], W[p + "wk"], W[p + "wv"] = view(b.qkv).T.split(c.d_model, dim=1)
+        W[p + "wo"] = view(b.proj).T
+        W[p + "w1"] = view(b.fc).T
+        W[p + "w2"] = view(b.out).T
+    return W
+
+
+def torch_to_wsp(net, c: Config) -> dict:
+    return {k: v.numpy().astype(np.float32, order="C", copy=True) for k, v in wsp_views(net, c).items()}
 
 
 def param_shapes(c: Config) -> dict[str, tuple[int, ...]]:
