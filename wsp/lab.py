@@ -32,7 +32,7 @@ import numpy as np
 import torch
 
 from . import rules
-from .model import BOS, VOCAB, Config, Model, bits_per_byte, encode, param_shapes, zeros
+from .model import BOS, GD_CPU, VOCAB, Config, Model, bits_per_byte, encode, gd_init, param_shapes, zeros
 
 ROOT = Path(os.environ.get("WSP_ROOT", "."))
 LAB = ROOT / "lab"
@@ -135,6 +135,12 @@ def _run_program(src: str, W, cfg, name="program"):
         raise ValueError(f"program added unknown parameters {sorted(extra)}")
 
 
+def _init_weights(cfg, init):
+    if init.get("kind", "zeros") == "gd":
+        return gd_init(cfg, init.get("seed", 0))
+    return zeros(cfg)
+
+
 def _program_files():
     return sorted(p for p in PROGRAMS.glob("[0-9][0-9][0-9]_*.py"))
 
@@ -149,9 +155,12 @@ def cmd_init(a):
         arch.mkdir(parents=True)
         for p in _program_files():
             shutil.move(p, arch / p.name)
-    cfg = Config(n_layer=a.n_layer, d_model=a.d_model, n_head=a.n_head, d_head=a.d_head,
-                 d_mlp=a.d_mlp, ctx=a.ctx, pos_emb=not a.no_pos_emb, rope=a.rope,
-                 norm=a.norm, act=a.act)
+    if a.preset == "gd":
+        cfg = Config(**GD_CPU)
+    else:
+        cfg = Config(n_layer=a.n_layer, d_model=a.d_model, n_head=a.n_head, d_head=a.d_head,
+                     d_mlp=a.d_mlp, ctx=a.ctx, pos_emb=not a.no_pos_emb, rope=a.rope,
+                     norm=a.norm, act=a.act, qk_norm=a.qk_norm, bias=not a.no_bias)
     n = sum(math.prod(s) for s in param_shapes(cfg).values())
     if n > 100_000_000:
         sys.exit(f"{n:,} parameters is over the 100M budget")
@@ -160,13 +169,16 @@ def cmd_init(a):
     (LAB / "ckpt").mkdir(parents=True)
     PROGRAMS.mkdir(exist_ok=True)
     (LAB / "config.json").write_text(cfg.to_json())
-    W = zeros(cfg)
+    init = {"kind": a.init, "seed": a.seed}
+    W = _init_weights(cfg, init)
     _save(W)
     _save(W, LAB / "ckpt" / "v000.npz")
     (PROGRAMS / "config.json").write_text(cfg.to_json())
-    _append_history(dict(version=0, program=None, message="init: all weights zero",
-                         dev_bpb=8.0, time=time.time()))
-    print(f"initialised {n:,} parameters, all zero (uniform prediction = 8.00 bits/byte)\n{cfg.to_json()}")
+    (PROGRAMS / "init.json").write_text(json.dumps(init))
+    bpb = 8.0 if a.init == "zeros" else _quick_eval(cfg, W, 131_072)
+    what = "all weights zero" if a.init == "zeros" else f"the gradient-descent baseline's random init (seed {a.seed})"
+    _append_history(dict(version=0, program=None, message=f"init: {what}", dev_bpb=bpb, time=time.time()))
+    print(f"initialised {n:,} parameters from {what}; dev bits/byte {bpb:.3f}\n{cfg.to_json()}")
 
 
 def cmd_info(a):
@@ -176,6 +188,16 @@ def cmd_info(a):
     print(f"config: {json.dumps(json.loads(cfg.to_json()))}")
     print(f"parameters: {total:,} ({total/1e6:.2f}M of the 100M budget), nonzero {nnz:,} ({100*nnz/total:.2f}%)")
     print(f"weights are used as x @ W (rows = inputs). Token ids 0-255 are bytes, {BOS} is BOS.")
+    n = "rms(.)" if cfg.norm else "(.)"
+    print("forward pass:")
+    print(f"  x = emb[tok]" + (" + pos[t]" if cfg.pos_emb else ""))
+    print(f"  per layer i: h = {n.replace('.', 'x')}; q,k,v = h@wq, h@wk, h@wv split into {cfg.n_head} heads of {cfg.d_head}"
+          + ("; q,k = rms(q), rms(k) per head" if cfg.qk_norm else "") + ("; rotary on q,k" if cfg.rope else ""))
+    print(f"               att = softmax(q k^T / sqrt({cfg.d_head}), causal); x += (att v) @ wo" + (" + bo" if cfg.bias else ""))
+    print(f"               x += {cfg.act}({n.replace('.', 'x')} @ w1" + (" + b1" if cfg.bias else "") + ") @ w2" + (" + b2" if cfg.bias else ""))
+    print(f"  logits = {n.replace('.', 'x')} @ head" + (" + head_b" if cfg.bias else ""))
+    if cfg.norm:
+        print("  rms(v) = v / sqrt(mean(v^2) + eps), no learned gain")
     print(f"{'name':10s} {'shape':>14s} {'nonzero':>10s} {'max|w|':>9s} {'fro':>9s}")
     for k, v in W.items():
         if a.filter and not re.search(a.filter, k):
@@ -372,7 +394,8 @@ def cmd_revert(a):
 def cmd_build(a):
     """Rebuild weights from zero by replaying programs/ in order (reproducibility check)."""
     cfg = Config.from_json((PROGRAMS / "config.json").read_text())
-    W = zeros(cfg)
+    ip = PROGRAMS / "init.json"
+    W = _init_weights(cfg, json.loads(ip.read_text()) if ip.exists() else {"kind": "zeros"})
     for p in _program_files():
         _run_program(p.read_text(), W, cfg, name=p.name)
         print(f"ran {p.name}")
@@ -400,6 +423,11 @@ def main(argv=None):
     p.add_argument("--rope", action="store_true")
     p.add_argument("--norm", action="store_true")
     p.add_argument("--act", default="relu", choices=["relu", "relu2", "gelu"])
+    p.add_argument("--qk_norm", action="store_true")
+    p.add_argument("--no_bias", action="store_true")
+    p.add_argument("--preset", choices=["gd"], help="gd = the gradient-descent baseline's exact network")
+    p.add_argument("--init", default="zeros", choices=["zeros", "gd"], help="gd = the baseline's seed-N random weights")
+    p.add_argument("--seed", type=int, default=0)
     p.add_argument("--force", action="store_true")
     p = sub.add_parser("info"); p.add_argument("--filter")
     p = sub.add_parser("apply"); p.add_argument("file"); p.add_argument("-m", "--message", default="")

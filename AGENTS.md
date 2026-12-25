@@ -16,9 +16,10 @@ Targets on the last 5 MB of enwik8:
 
 ## How to work
 
-1. `wsp_info` to see the architecture. Weights are used as `x @ W`. Token ids
-   0-255 are bytes, 256 is BOS (always at position 0). All weights start at zero,
-   which predicts uniformly: 8 bits/byte.
+1. `wsp_info` to see the architecture and the forward pass. Weights are used as
+   `x @ W`. Token ids 0-255 are bytes, 256 is BOS (always at position 0).
+   `wsp_history` shows how the weights were initialised (all zeros, or a given
+   random init). You may overwrite, rescale or zero any of them.
 2. Form a hypothesis about a mechanism (a unigram prior in `head_b`, a bigram
    table through `emb` and `head`, a previous-byte attention head built from `pos`,
    an MLP that detects "inside a [[link]]", an induction head that copies a word

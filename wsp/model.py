@@ -31,6 +31,8 @@ class Config:
     rope: bool = False     # rotary on q/k (applied after wq/wk)
     norm: bool = False     # pre-RMSNorm on attention/MLP inputs and before the head
     act: str = "relu"      # relu | relu2 | gelu
+    qk_norm: bool = False  # RMSNorm each head's q and k (before rope)
+    bias: bool = True      # bo, b1, b2, head_b
 
     def to_json(self):
         return json.dumps(asdict(self), indent=1)
@@ -38,6 +40,36 @@ class Config:
     @staticmethod
     def from_json(s):
         return Config(**json.loads(s))
+
+
+# The gradient-descent baseline's network (baseline/train.py, preset "cpu"), in harness form.
+GD_CPU = dict(n_layer=6, d_model=384, n_head=6, d_head=64, d_mlp=1536, ctx=512,
+              pos_emb=False, rope=True, norm=True, act="relu2", qk_norm=True, bias=False)
+
+
+def gd_init(c: "Config", seed: int = 0) -> dict:
+    """The exact random weights baseline/train.py starts from with --seed `seed`, in x @ W layout."""
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("gd_train", Path(__file__).resolve().parents[1] / "baseline" / "train.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    torch.manual_seed(seed)
+    net = mod.ByteGPT(c.n_layer, c.d_model, c.n_head, c.ctx)
+    return torch_to_wsp(net, c)
+
+
+def torch_to_wsp(net, c: "Config") -> dict:
+    d = c.d_model
+    W = {"emb": net.emb.weight.detach().numpy().copy(), "head": net.head.weight.detach().numpy().T.copy()}
+    for i, b in enumerate(net.blocks):
+        qkv = b.qkv.weight.detach().numpy().T  # [d, 3d]: q | k | v
+        p = f"L{i}."
+        W[p + "wq"], W[p + "wk"], W[p + "wv"] = (qkv[:, j * d:(j + 1) * d].copy() for j in range(3))
+        W[p + "wo"] = b.proj.weight.detach().numpy().T.copy()
+        W[p + "w1"] = b.fc.weight.detach().numpy().T.copy()
+        W[p + "w2"] = b.out.weight.detach().numpy().T.copy()
+    return {k: v.astype(np.float32) for k, v in W.items()}
 
 
 def param_shapes(c: Config) -> dict[str, tuple[int, ...]]:
@@ -49,12 +81,15 @@ def param_shapes(c: Config) -> dict[str, tuple[int, ...]]:
         p = f"L{i}."
         s.update({
             p + "wq": (c.d_model, hd), p + "wk": (c.d_model, hd), p + "wv": (c.d_model, hd),
-            p + "wo": (hd, c.d_model), p + "bo": (c.d_model,),
-            p + "w1": (c.d_model, c.d_mlp), p + "b1": (c.d_mlp,),
-            p + "w2": (c.d_mlp, c.d_model), p + "b2": (c.d_model,),
+            p + "wo": (hd, c.d_model),
+            p + "w1": (c.d_model, c.d_mlp),
+            p + "w2": (c.d_mlp, c.d_model),
         })
+        if c.bias:
+            s.update({p + "bo": (c.d_model,), p + "b1": (c.d_mlp,), p + "b2": (c.d_model,)})
     s["head"] = (c.d_model, VOCAB)
-    s["head_b"] = (VOCAB,)
+    if c.bias:
+        s["head_b"] = (VOCAB,)
     return s
 
 
@@ -83,6 +118,9 @@ class Model:
             return F.relu(h).square()
         return F.gelu(h)
 
+    def _b(self, name):
+        return self.T.get(name, 0.0)
+
     def _n(self, x):
         return F.rms_norm(x, (x.size(-1),)) if self.c.norm else x
 
@@ -102,25 +140,27 @@ class Model:
             q = (h @ P[p + "wq"]).view(B, T, c.n_head, c.d_head).transpose(1, 2)
             k = (h @ P[p + "wk"]).view(B, T, c.n_head, c.d_head).transpose(1, 2)
             v = (h @ P[p + "wv"]).view(B, T, c.n_head, c.d_head).transpose(1, 2)
+            if c.qk_norm:
+                q, k = F.rms_norm(q, (c.d_head,)), F.rms_norm(k, (c.d_head,))
             if c.rope:
                 q, k = _rope(q), _rope(k)
             att = (q @ k.transpose(-1, -2)) / math.sqrt(c.d_head)
             att = att.masked_fill(~mask, float("-inf")).softmax(-1)
             y = (att @ v).transpose(1, 2).reshape(B, T, c.n_head * c.d_head)
-            a_out = y @ P[p + "wo"] + P[p + "bo"]
+            a_out = y @ P[p + "wo"] + self._b(p + "bo")
             x = x + a_out
-            m_out = self._act(self._n(x) @ P[p + "w1"] + P[p + "b1"]) @ P[p + "w2"] + P[p + "b2"]
+            m_out = self._act(self._n(x) @ P[p + "w1"] + self._b(p + "b1")) @ P[p + "w2"] + self._b(p + "b2")
             x = x + m_out
             if trace:
                 tr["attn"].append(att)
                 tr["attn_out"].append(a_out)
                 tr["mlp_out"].append(m_out)
                 tr["resid"].append(x.clone())
-        logits = self._n(x) @ P["head"] + P["head_b"]
+        logits = self._n(x) @ P["head"] + self._b("head_b")
         return (logits, tr) if trace else logits
 
     def unembed(self, resid):
-        return self._n(resid) @ self.T["head"] + self.T["head_b"]
+        return self._n(resid) @ self.T["head"] + self._b("head_b")
 
 
 def encode(text: bytes | str, ctx: int) -> torch.Tensor:

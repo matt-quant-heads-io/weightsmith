@@ -48,7 +48,7 @@ export default function (pi: ExtensionAPI) {
 		description:
 			"Run a Python weight program on the current weights and commit it as the next version. " +
 			"The code must define `def program(W, cfg, lib):` and edit W in place (W maps parameter name -> numpy float32 array; " +
-			"cfg has n_layer, d_model, n_head, d_head, d_mlp, ctx, pos_emb, rope, norm, act; lib has BOS, VOCAB, b(ch)->byte, " +
+			"cfg has n_layer, d_model, n_head, d_head, d_mlp, ctx, pos_emb, rope, norm, act, qk_norm, bias; lib has BOS, VOCAB, b(ch)->byte, " +
 			"bytes_of(str), logit(p), rng(seed), layer(i)->'Li.', head_slice(h)). Programs compose: each one starts from the " +
 			"previous version's weights. Allowed imports: numpy, math, itertools, functools, collections, string, re, unicodedata. " +
 			"Banned: gradients, optimisers, least squares / solvers / fitting, reading any file or the corpus, network. " +

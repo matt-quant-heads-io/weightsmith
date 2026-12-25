@@ -49,7 +49,8 @@ and the full transcript.
 
 | | params | time | test bits/byte (last 5 MB) |
 |---|---|---|---|
-| Sonnet 5.6 writing every weight | 11.0M | 79 min | **2.93** |
+| Sonnet 5.6 writing every weight (zero init, simpler net) | 11.0M | 79 min | **2.93** |
+| Kimi K3.1 Pro, max reasoning (GD's exact net and seed-0 init) | 10.8M | 72 min | **4.49** |
 | gzip -9 | | | 2.82 |
 | Muon, 1,200 steps, 4 CPU cores | 10.8M | 122 min | **1.56** |
 | Loch Ericht (Vals AI) | 100M | 73 h x 200 agents | 1.54 |
@@ -60,7 +61,16 @@ readout. Its two biggest gains (0.79 bits together) were finding its own bugs
 with the probes: it had forgotten that attention divides by sqrt(d_head), and
 its position frequencies aliased every 182 bytes.
 
-![gradient descent vs hand-programming](runs/2026-12-24-sonnet-5.6/gd-vs-hand.png)
+Run 2 gave Kimi K3.1 Pro the gradient-descent baseline's exact network
+(RMSNorm, qk-norm, RoPE, relu², no biases; `init --preset gd --init gd`) and
+its exact seed-0 random weights, verified to give the same logits as
+`baseline/train.py` to 6e-6. It zeroed the random blocks, built one-hot
+embeddings, a unigram/bigram table, three RoPE previous-byte heads and lexicon
+n-gram MLPs, then spent most of its time on small odds corrections. Its
+128 KB-dev score (4.11) did not hold on test (4.49): hand-tuning against a
+small dev slice overfits. See [its notebook](runs/2026-12-24-kimi-k3.1-pro/NOTEBOOK.md).
+
+![gradient descent vs hand-programming](runs/gd-vs-hand.png)
 
 ## Run it
 
