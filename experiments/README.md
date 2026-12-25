@@ -28,7 +28,9 @@ The controller sends [native OpenRouter function definitions](tool_specs.py). Ki
 | `wsp_history` | Review the seed and previous decisions in this branch with their full feedback scores. |
 | `wsp_apply`, `wsp_revert`, `wsp_finish` | Stage a program and compare it to the original, discard it, or choose the current candidate or a pass. |
 
-Each session has 12 turns, 24 calls and three trial attempts. A trial starts from a fresh copy of the paused weights. The comparison uses the same four feedback contexts (0, 85, 170 and 255) for each candidate. Later probes use the staged copy. For instance, Kimi can request `wsp_gradients` on `L2.wq` starting at column 64, then stage the following operation on head 1 of two blocks.
+Each session has 12 turns, 24 calls and three trial attempts. Before staging a trial, the controller requires Kimi to inspect an excerpt with `wsp_peek` and a matrix with `wsp_info` or `wsp_inspect`. Full access also requires a successful `wsp_gradients` read. At initialization and every coaching pause, Kimi must successfully measure a candidate before it can commit or deliberately pass. Failed calls do not count as evidence.
+
+A trial starts from a fresh copy of the paused weights. The comparison uses the same four feedback contexts (0, 85, 170 and 255) for each candidate. The prompt also asks Kimi to repeat `wsp_eval` on feedback contexts 32–35 before and after editing. This second check is advisory. Both samples are part of the feedback split. Later probes use the staged copy. For instance, Kimi can request `wsp_gradients` on `L2.wq` starting at column 64, then stage the following operation on head 1 of two blocks.
 
 ```json
 {"actions":[{"matrix":"wq","layers":[2,3],"heads":[1],"op":"subtract_unit_gradient","value":0.01}]}

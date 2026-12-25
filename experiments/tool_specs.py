@@ -77,7 +77,7 @@ def specs(mode):
         "this candidate. Each trial starts from the original, replacing any staged program.",
         dict(actions=array(action, 12)), ["actions"])
     add("wsp_revert", "Discard the staged program. Diagnostics now use the original model.")
-    add("wsp_finish", "End the pause. Set commit=true to select the currently staged program or false "
+    add("wsp_finish", "Call alone after a measured wsp_apply trial. Set commit=true to select the currently staged program or false "
         "to pass. Provide a concise explanation referencing your measurements.",
         dict(commit=dict(type="boolean"), rationale=dict(type="string", minLength=1, maxLength=1600)),
         ["commit", "rationale"])

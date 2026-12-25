@@ -7,6 +7,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import re
 import tempfile
 import time
 import unittest
@@ -21,7 +22,7 @@ except ImportError as exc:
     raise unittest.SkipTest("install experiments/requirements.txt to test LM50 tools") from exc
 
 from experiments import agent, controller, demo_lm50, run_lm50
-from experiments.tool_specs import PROTOCOL
+from experiments.tool_specs import PROTOCOL, specs, validate
 from experiments.tools_lm50 import LiveTools, load_tokenizer
 from wsp import gradients
 from wsp.model import Config, LM_50M, wsp_views
@@ -227,17 +228,51 @@ class LM50ToolsTests(unittest.TestCase):
     def test_rejected_finish_and_failed_generation_are_distinct_from_pass(self):
         lab = self.lab("norms")
         finish = reply(("wsp_finish", dict(commit=False, rationale="No measured advantage.")))
-        sequence = iter([finish, reply(("wsp_info", {}), ("wsp_peek", dict(split="feedback"))), finish])
+        sequence = iter([finish, reply(("wsp_info", {}), ("wsp_peek", dict(split="feedback"))), finish,
+                         reply(("wsp_apply", dict(actions=[self.action]))), finish])
         path = self.root / "trace.json"
         passed = agent.decide(dict(mode="norms"), [], lab.call, trace_path=path,
                               completion=lambda *a, **kw: next(sequence))
         self.assertFalse(passed["failed"])
-        self.assertEqual(passed["turns"], 3)
+        self.assertEqual(passed["turns"], 5)
+        self.assertIn("measure a candidate", path.read_text())
         self.assertIn("inspect data", path.read_text())
         failure = agent.decide(dict(mode="norms"), [], lab.call, trace_path=path,
                                completion=lambda *a, **kw: {"choices": []})
         self.assertTrue(failure["failed"])
         self.assertEqual(failure["actions"], [])
+
+    def test_prompt_examples_use_the_actual_schema_in_each_mode(self):
+        for mode in ("seed", "none", "norms", "full"):
+            body = agent.request_body(None if mode == "seed" else dict(mode=mode))
+            prompt = "\n".join(m["content"] for m in body["messages"])
+            calls = re.findall(r"\b(wsp_\w+)\((\{.*?\})\)", prompt)
+            self.assertGreaterEqual(len(calls), 6)
+            for name, raw in calls:
+                validate(specs(mode), name, json.loads(raw))
+            self.assertEqual("wsp_gradients" in prompt, mode == "full")
+            self.assertEqual("subtract_unit_gradient" in prompt, mode == "full")
+            self.assertIn("wsp_finish", prompt)
+            self.assertIn("commit", prompt)
+
+    def test_full_mode_requires_inspection_and_successful_trial_before_pass(self):
+        lab = self.lab("full", snapshot=self.snapshot())
+        trial = reply(("wsp_apply", dict(actions=[self.action])))
+        finish = reply(("wsp_finish", dict(commit=False, rationale="The trial did not help.")))
+        sequence = iter([trial, reply(("wsp_peek", dict(split="train")), ("wsp_inspect", dict(name="head"))),
+                         trial, reply(("wsp_gradients", dict(name="head"))),
+                         reply(("wsp_apply", dict(actions=[dict(self.action, cols=[0, 259])]))),
+                         finish, trial, reply(("wsp_revert", {})), finish])
+        path = self.root / "trace.json"
+        decision = agent.decide(dict(mode="full"), [], lab.call, trace_path=path,
+                                completion=lambda *a, **kw: next(sequence))
+        self.assertIn("inspect data with wsp_peek", path.read_text())
+        self.assertIn("inspect a training gradient", path.read_text())
+        self.assertIn("measure a candidate", path.read_text())
+        self.assertEqual(lab.trials, 2)
+        self.assertIs(lab.current, lab.base)
+        self.assertFalse(decision["failed"])
+        self.assertEqual(decision["actions"], [])
 
     def test_demo_end_to_end_without_private_files_or_provider(self):
         path = self.root / "tokenizer.json"
@@ -255,7 +290,7 @@ class LM50ToolsTests(unittest.TestCase):
         trial = reply(("wsp_apply", dict(actions=[self.action])))
         choose = reply(("wsp_finish", dict(commit=True, rationale="trial")))
         skip = reply(("wsp_finish", dict(commit=False, rationale="pass")))
-        responses = iter([inspect, trial, choose, inspect, skip])
+        responses = iter([inspect, trial, choose, inspect, trial, skip])
         decide = agent.decide
         self.enterContext(patch.object(agent, "decide", side_effect=lambda *a, **kw: decide(
             *a, **kw, completion=lambda *args, **kwargs: next(responses))))
