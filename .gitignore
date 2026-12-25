@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 programs/_archive/
 programs/_reverted/
+runs/2026-12-25-coach-kimi-k3.1-pro/*.npz
+runs/2026-12-25-coach-kimi-k3.1-pro/state.pt

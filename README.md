@@ -113,3 +113,14 @@ Byte-level, 256 byte tokens plus BOS. Non-overlapping chunks of `ctx` bytes,
 each opened with BOS, no memory across chunks (Vals used 4,095-byte chunks).
 Bits per byte = mean cross-entropy in bits. Split: first 90 MB train (only
 the GD baseline uses it), next 5 MB dev, last 5 MB test.
+
+## Run 3: expert in the training loop (Kimi K3.1 Pro, thinking max)
+
+`coach.py`: the expert writes the seed weights (starting from the baseline's seed-0 init), then plain Muon trains with the exact baseline batches, LRs and schedule, pausing every 20 steps. At each pause the expert gets per-step train loss (vs plain Muon on the same batches), dev bpb, loss by byte class and per-matrix grad/weight/update norms, and can probe and edit weights. Edits are copied into the live parameters in place, so Muon momentum and Adam moments carry on unchanged.
+
+| | test bpb (5 MB) |
+|---|---|
+| plain Muon, 1,200 steps | 1.562 |
+| Muon + Kimi expert (seed + 59 pauses) | 1.581 |
+
+The seed started at 4.71 vs 8.01 for random init, but plain Muon passed it by step ~50. The expert made one edit (step 80, rescaled embeddings by √3 after the lens showed residual norms growing 12.5 → 179), then chose not to intervene at every later pause. ~$2.15 in OpenRouter credit. Chart: `runs/2026-12-25-coach-kimi-k3.1-pro/coach-vs-muon.png`.
