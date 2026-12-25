@@ -1,0 +1,4 @@
+-r ../requirements.txt
+tokenizers==0.22.2
+pyarrow==22.0.0
+jsonschema>=4.18

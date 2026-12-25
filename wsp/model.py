@@ -33,6 +33,8 @@ class Config:
     act: str = "relu"      # relu | relu2 | gelu
     qk_norm: bool = False  # RMSNorm each head's q and k (before rope)
     bias: bool = True      # bo, b1, b2, head_b
+    vocab_size: int = VOCAB
+    bos_id: int = BOS
 
     def to_json(self):
         return json.dumps(asdict(self), indent=1)
@@ -46,6 +48,10 @@ class Config:
 GD_CPU = dict(n_layer=6, d_model=384, n_head=6, d_head=64, d_mlp=1536, ctx=512,
               pos_emb=False, rope=True, norm=True, act="relu2", qk_norm=True, bias=False)
 
+# Untied embeddings and output, 50,331,648 parameters. BPE IDs 0/1 are BOS/EOS.
+LM_50M = dict(GD_CPU, n_layer=12, d_model=512, n_head=8, d_mlp=2048, ctx=1024,
+              vocab_size=12288, bos_id=0)
+
 
 def gd_init(c: "Config", seed: int = 0) -> dict:
     """The exact random weights baseline/train.py starts from with --seed `seed`, in x @ W layout."""
@@ -55,7 +61,7 @@ def gd_init(c: "Config", seed: int = 0) -> dict:
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     torch.manual_seed(seed)
-    net = mod.ByteGPT(c.n_layer, c.d_model, c.n_head, c.ctx)
+    net = mod.ByteGPT(c.n_layer, c.d_model, c.n_head, c.ctx, c.vocab_size)
     return torch_to_wsp(net, c)
 
 
@@ -78,12 +84,12 @@ def wsp_views(net, c: Config, *, gradients=False) -> dict[str, torch.Tensor]:
 
 
 def torch_to_wsp(net, c: Config) -> dict:
-    return {k: v.numpy().astype(np.float32, order="C", copy=True) for k, v in wsp_views(net, c).items()}
+    return {k: v.cpu().numpy().astype(np.float32, order="C", copy=True) for k, v in wsp_views(net, c).items()}
 
 
 def param_shapes(c: Config) -> dict[str, tuple[int, ...]]:
     hd = c.n_head * c.d_head
-    s = {"emb": (VOCAB, c.d_model)}
+    s = {"emb": (c.vocab_size, c.d_model)}
     if c.pos_emb:
         s["pos"] = (c.ctx, c.d_model)
     for i in range(c.n_layer):
@@ -96,9 +102,9 @@ def param_shapes(c: Config) -> dict[str, tuple[int, ...]]:
         })
         if c.bias:
             s.update({p + "bo": (c.d_model,), p + "b1": (c.d_mlp,), p + "b2": (c.d_model,)})
-    s["head"] = (c.d_model, VOCAB)
+    s["head"] = (c.d_model, c.vocab_size)
     if c.bias:
-        s["head_b"] = (VOCAB,)
+        s["head_b"] = (c.vocab_size,)
     return s
 
 

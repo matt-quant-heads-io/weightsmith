@@ -62,7 +62,8 @@ class Rotary(nn.Module):
 
     def forward(self, x):
         T = x.shape[-2]
-        c, s = self.cos[..., :T, :], self.sin[..., :T, :]
+        # Keep Q/K in the same dtype as V under BF16 autocast.
+        c, s = self.cos[..., :T, :].to(x.dtype), self.sin[..., :T, :].to(x.dtype)
         x1, x2 = x[..., ::2], x[..., 1::2]
         return torch.stack([x1 * c - x2 * s, x1 * s + x2 * c], dim=-1).flatten(-2)
 
@@ -84,18 +85,18 @@ class Block(nn.Module):
         q, k, v = self.qkv(F.rms_norm(x, (D,))).view(B, T, 3, self.h, D // self.h).unbind(2)
         q, k, v = (t.transpose(1, 2) for t in (q, k, v))
         q, k = self.rot(F.rms_norm(q, (q.size(-1),))), self.rot(F.rms_norm(k, (k.size(-1),)))
-        y = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+        y = F.scaled_dot_product_attention(q.to(v.dtype), k.to(v.dtype), v, is_causal=True)
         x = x + self.proj(y.transpose(1, 2).reshape(B, T, D))
         x = x + self.out(F.relu(self.fc(F.rms_norm(x, (D,)))).square())
         return x
 
 
 class ByteGPT(nn.Module):
-    def __init__(self, n_layer, d_model, n_head, ctx):
+    def __init__(self, n_layer, d_model, n_head, ctx, vocab_size=VOCAB):
         super().__init__()
-        self.emb = nn.Embedding(VOCAB, d_model)
+        self.emb = nn.Embedding(vocab_size, d_model)
         self.blocks = nn.ModuleList(Block(d_model, n_head, ctx) for _ in range(n_layer))
-        self.head = nn.Linear(d_model, VOCAB, bias=False)
+        self.head = nn.Linear(d_model, vocab_size, bias=False)
         nn.init.zeros_(self.head.weight)
 
     def forward(self, idx):

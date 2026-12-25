@@ -22,6 +22,16 @@ training loop made training slightly worse, not better.
 
 ![gradient descent vs hand-programming](runs/gd-vs-hand.png)
 
+## Give Kimi a 50M language model to inspect
+
+[LM50](experiments/README.md) runs a separate token-efficiency experiment on
+FineWeb-Edu with a 12,288-token BPE vocabulary. Read [Kimi's brief](experiments/agent.py)
+and the [OpenRouter tool definitions](experiments/tool_specs.py). Kimi can read
+tokenized passages, trace predictions through each block, inspect a gradient
+window and try a targeted edit on a copy of the model. It sees the change in
+feedback loss before deciding whether to keep the edit. The researcher gets
+the private validation curve and final test result.
+
 ## Background
 
 On Dec 24, 2026, Vals AI posted

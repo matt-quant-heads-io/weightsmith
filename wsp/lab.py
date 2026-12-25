@@ -105,7 +105,7 @@ def _lib(cfg):
         return ord(ch) if len(ch) == 1 and ord(ch) < 256 else ch.encode()[0]
 
     return types.SimpleNamespace(
-        BOS=BOS, VOCAB=VOCAB, cfg=cfg,
+        BOS=cfg.bos_id, VOCAB=cfg.vocab_size, cfg=cfg,
         b=b,
         bytes_of=lambda s: list(s.encode("utf-8")),
         logit=lambda p: math.log(max(p, 1e-12)),

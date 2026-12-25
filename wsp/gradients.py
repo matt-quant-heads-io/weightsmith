@@ -12,10 +12,10 @@ ENV = "WSP_GRADIENTS_DIR"
 
 
 def capture(directory: Path, step: int, views):
-    """Write directly from pre-update CPU views. Publish the step last."""
+    """Stage one pre-update tensor at a time in host memory. Publish the step last."""
     directory.mkdir(mode=0o700)
     for name, tensor in views.items():
-        np.save(directory / f"{name}.npy", tensor.numpy(), allow_pickle=False)
+        np.save(directory / f"{name}.npy", tensor.cpu().numpy(), allow_pickle=False)
     (directory / "step").write_text(str(step))
 
 
@@ -23,6 +23,8 @@ class Gradients(Mapping):
     """Read-only training gradients, mapped only when a program requests them."""
 
     def __init__(self, directory: Path, step: int, cfg):
+        if int((directory / "step").read_text()) != step:
+            raise ValueError("gradient snapshot does not match the requested step")
         self.step = step
         self._directory = directory
         self._shapes = param_shapes(cfg)
