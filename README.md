@@ -1,126 +1,268 @@
 # weightsmith
 
-A harness for **weight-space programming**: an agent builds a language model by
-writing programs that set its weights, with no training. It runs inside the
-[pi](https://github.com/earendil-works/pi) coding agent and gives the model a
-lab bench of measurement and visualisation tools instead of a shell.
+Can an LLM build a language model by writing its weights by hand, the way a
+scientist would, and how does that compare with gradient descent? This repo
+holds a harness for **weight-space programming** on the
+[pi](https://github.com/earendil-works/pi) coding agent, a gradient-descent
+baseline on the same data and metric, and three real runs:
 
-Prompted by Vals AI's [Loch Ericht](https://www.vals.ai/research/hand-built-language-model):
-200 GPT-Ada agents set every weight of a 100M-parameter transformer by hand in
-73 hours and reached 1.54 bits per byte on enwik8. Chollet's reply was that
-gradient descent does better in a few hundred steps. This repo has both sides:
-the harness, and a gradient-descent baseline on the same data and metric.
+| | params | time | cost | test bits/byte (last 5 MB of enwik8) |
+|---|---|---|---|---|
+| **Run 1:** Sonnet 5.6 writes every weight (zero init, its own net) | 11.0M | 79 min | ~$3 | 2.93 |
+| **Run 2:** Kimi K3.1 Pro writes every weight (GD's exact net and seed-0 init) | 10.8M | 72 min | ~$5 | 4.49 |
+| **Run 3:** Muon training + Kimi K3.1 Pro as an expert (seed + a pause every 20 steps) | 10.8M | ~3 h | ~$2 | 1.581 |
+| Plain Muon, 1,200 steps, 4 CPU cores | 10.8M | 122 min | | **1.562** |
+| gzip -9 / bzip2 -9 / xz -9e | | | | 2.82 / 2.25 / 2.17 |
+| Loch Ericht (Vals AI, 200 agents by hand) | 100M | 73 h | | 1.54 |
+| GPT-2 small (trained) | 124M | | | 1.16 |
 
-## The idea
+The short version: gradient descent wins by a mile. Hand-programming got past
+gzip only with a lot of debugging, and putting an LLM expert inside the
+training loop made training slightly worse, not better.
 
-The model's source code is `programs/`: an ordered list of small Python files,
-each a `program(W, cfg, lib)` that edits the weights left by the ones before.
-Weights are a build artefact (`python -m wsp.lab build` replays every program
-from zero). The agent works like a scientist:
+![gradient descent vs hand-programming](runs/gd-vs-hand.png)
+
+## Background
+
+On Dec 24, 2026, Vals AI posted
+[Loch Ericht](https://www.vals.ai/research/hand-built-language-model): 200
+GPT-Ada agents set every weight of a 100M-parameter transformer by hand over
+73 hours, with no training, and reached 1.54 bits per byte on enwik8. It was
+the most-discussed AI post on X that week (9.7K likes, 5.3K bookmarks).
+François Chollet replied that plain gradient descent beats it in ~100-200
+Muon steps on a laptop. This repo tests both claims at small scale on one
+4-core CPU.
+
+## The harness
+
+The model's source code is `programs/`, an ordered list of small Python files.
+Each one is a `program(W, cfg, lib)` that edits the weights left by the ones
+before it. Weights are a build artefact: `python -m wsp.lab build` replays
+every program from zero and reproduces the weights bit for bit. Each commit
+is checkpointed, so any version can be restored.
+
+The agent gets a lab bench instead of a shell. These are pi tools, defined in
+[.pi/extensions/weightsmith.ts](.pi/extensions/weightsmith.ts), that call
+[wsp/lab.py](wsp/lab.py):
 
 | tool | what it gives the agent |
 |---|---|
-| `wsp_info` | architecture and the parameter table (shape, nonzeros, norms) |
-| `wsp_apply` | lint + run + commit a weight program, return the new dev bits/byte |
-| `wsp_eval` | bits/byte, a breakdown of where the loss goes by byte class, the reference table |
-| `wsp_probe` | per-byte loss and top-k predictions on a string the agent crafts |
-| `wsp_lens` | logit lens after every layer, attn/MLP output norms, where each head looks |
-| `wsp_plot` | attention maps, weight heatmaps, per-byte loss, returned as images the model sees |
-| `wsp_peek` | read raw dev text to learn the format (reading is fine, counting is not) |
+| `wsp_info` | architecture, the exact forward pass, and the parameter table (shape, nonzeros, norms) |
+| `wsp_apply` | lint, run and commit a weight program, then return the new dev bits/byte |
+| `wsp_eval` | bits/byte, where the loss goes by byte class (markup, uppercase, digits, UTF-8...), the reference table |
+| `wsp_probe` | per-byte loss and top-k predictions on a string the agent writes |
+| `wsp_lens` | logit lens after every layer, attention/MLP output norms, where each head attends |
+| `wsp_plot` | attention maps, weight heatmaps and per-byte loss, returned as images the model sees |
+| `wsp_peek` | raw dev text, to learn the format (reading is allowed, counting is not) |
 | `wsp_history` / `wsp_revert` | version list and rollback |
 
-`run.sh` starts pi with only those tools plus `read`: no bash, so the agent
-can't train its way out. The rules (no gradients, no fitting, no corpus
-statistics, no file access) are in [AGENTS.md](AGENTS.md) and a lint in
-[wsp/rules.py](wsp/rules.py) checks each program before it runs.
+`run.sh` starts pi with only those tools plus `read`. There is no bash, so the
+agent can't train its way out. The rules are in [AGENTS.md](AGENTS.md):
+- no gradients or optimisers
+- no fitting (least squares, solvers, weight search)
+- no corpus statistics
+- no file access
 
-The architecture is chosen at `init` and tuned for hand-programming: `x @ W`
-layout, biases everywhere, optional absolute position table, optional RoPE and
-RMSNorm (both off by default), ReLU MLPs. Default: 4 layers, d=256, 8 heads,
-3.4M parameters. The budget is 100M, like Loch Ericht.
+A lint in [wsp/rules.py](wsp/rules.py) checks each program before it runs. It
+bans those calls and only allows a whitelist of imports.
 
-## First run (Dec 24, 2026)
+**Architectures** ([wsp/model.py](wsp/model.py)). Weights are numpy arrays in
+`x @ W` layout. Two families are available:
+- The default net is tuned for hand-programming: biases, an optional absolute
+  position table, optional RoPE and RMSNorm, and ReLU MLPs. The size is set at
+  `init`, with a 100M parameter cap.
+- `init --preset gd --init gd --seed 0` gives the baseline's exact network:
+  6 layers, d=384, 6 heads, RMSNorm, qk-norm, RoPE, relu², no biases,
+  10.8M params. It also loads the baseline's exact seed-0 random weights. This
+  was checked against `baseline/train.py`, and the logits match to 6e-6.
 
-Sonnet 5.6 through OpenRouter, 11.0M-parameter model (4 layers, d=512, 8x32
-heads, d_mlp 2048), 79 minutes, 62 turns, about $3 of API. Everything it built
-is in [runs/2026-12-24-sonnet-5.6](runs/2026-12-24-sonnet-5.6): the programs,
-the reverted attempts, its [lab notebook](runs/2026-12-24-sonnet-5.6/NOTEBOOK.md)
-and the full transcript.
+## Evaluation
 
-| | params | time | test bits/byte (last 5 MB) |
-|---|---|---|---|
-| Sonnet 5.6 writing every weight (zero init, simpler net) | 11.0M | 79 min | **2.93** |
-| Kimi K3.1 Pro, max reasoning (GD's exact net and seed-0 init) | 10.8M | 72 min | **4.49** |
-| gzip -9 | | | 2.82 |
-| Muon, 1,200 steps, 4 CPU cores | 10.8M | 122 min | **1.56** |
-| Loch Ericht (Vals AI) | 100M | 73 h x 200 agents | 1.54 |
+- **Data:** enwik8, the first 100 MB of an English Wikipedia XML dump, so it
+  has markup, `[[links]]`, `&amp;` entities and UTF-8.
+- **Split:** the first 90 MB is train, used only by gradient descent. The next
+  5 MB is dev, which agents iterate on. The last 5 MB is test, the slice Vals
+  scored.
+- **Score:** bits per byte, the mean of −log₂ p(next byte) over all bytes. The
+  vocabulary is 256 bytes plus BOS. Text is scored in non-overlapping 512-byte
+  chunks, each opened with BOS, with no memory across chunks.
+- **Uniform guess:** 8.00.
+- **Agent dev score:** during a run, agents see their score on the first
+  128 KB of dev after each commit.
+- **Final numbers:** all final numbers above are on the full 5 MB test set.
+- **Differences from Vals:** Vals used 4,095-byte chunks, so our numbers are
+  slightly harsher. Compressors see the whole 5 MB as one file, which slightly
+  favours them.
+- **Compressors:** `baseline/baselines.py` reproduces Vals' compressor rows
+  exactly.
 
-It built shift heads from a sinusoidal position code, ~7,900 MLP neurons that
-each match one 2-8 byte context, and 13 induction heads with a threshold
-readout. Its two biggest gains (0.79 bits together) were finding its own bugs
-with the probes: it had forgotten that attention divides by sqrt(d_head), and
-its position frequencies aliased every 182 bytes.
+## Gradient-descent baseline
 
-Run 2 gave Kimi K3.1 Pro the gradient-descent baseline's exact network
-(RMSNorm, qk-norm, RoPE, relu², no biases; `init --preset gd --init gd`) and
-its exact seed-0 random weights, verified to give the same logits as
-`baseline/train.py` to 6e-6. It zeroed the random blocks, built one-hot
-embeddings, a unigram/bigram table, three RoPE previous-byte heads and lexicon
-n-gram MLPs, then spent most of its time on small odds corrections. Its
-128 KB-dev score (4.11) did not hold on test (4.49): hand-tuning against a
-small dev slice overfits. See [its notebook](runs/2026-12-24-kimi-k3.1-pro/NOTEBOOK.md).
+[baseline/train.py](baseline/train.py) trains a byte-level GPT with Muon:
+- Muon (Newton-Schulz orthogonalised Nesterov momentum, lr 0.03) on the block
+  matrices
+- AdamW (lr 0.008) on the embedding and head
+- 10-step warmup, then linear cooldown over the last 40%
+- batch 32 × 512 bytes, 1,200 steps (20M bytes seen)
 
-![gradient descent vs hand-programming](runs/gd-vs-hand.png)
+Results:
+- **Time:** about 4.5 s per step on 4 CPU cores, 122 minutes in total.
+- **Final:** **1.562** on the full test set, so it ties Loch Ericht with a
+  tenth of the parameters. On the first 256 KB of test it reached 1.509.
+- **Step 200:** 2.17, so "100-200 steps" needs a much bigger batch than a CPU
+  run can afford.
+
+Log: [baseline/runs/cpu-10m.log](baseline/runs/cpu-10m.log).
+
+## Run 1: Sonnet 5.6 programs every weight
+
+This run used Sonnet 5.6 through OpenRouter on an 11.0M-parameter net: 4
+layers, d=512, 8×32 heads, d_mlp 2048, position table, no norm, ReLU, zero
+init. It took 62 turns in 79 minutes and kept 18 programs. The result was
+**2.93** on test, just short of gzip.
+
+What it built:
+- shift heads from a sinusoidal position code
+- ~7,900 MLP neurons, each matching one 2-8 byte context
+- 13 induction heads with a threshold readout
+
+Its two biggest gains (0.79 bits together) came from finding its own bugs with
+the probes. It had forgotten that attention divides by √d_head, and its
+position frequencies aliased every 182 bytes.
+
+No dev text that it peeked at shows up in its programs (checked with a
+30-byte window), and `build` reproduces its score exactly.
+
+Files are in [runs/2026-12-24-sonnet-5.6](runs/2026-12-24-sonnet-5.6): the
+programs, reverted attempts, the agent's own
+[lab notebook](runs/2026-12-24-sonnet-5.6/NOTEBOOK.md) and the full transcript.
+
+## Run 2: Kimi K3.1 Pro on the same network and init as gradient descent
+
+This run used Kimi K3.1 Pro (`--thinking max`) on the baseline's exact network,
+starting from its exact seed-0 random weights. It took 113 turns: 57 minutes of
+work, then the final eval. It made 63 commits and 20 reverts, called the lens
+14 times, probe 12, eval 9 and plot 3.
+
+What it did:
+- zeroed the random blocks
+- built one-hot embeddings and a unigram/bigram table
+- added three RoPE previous-byte heads and lexicon n-gram MLPs from a word list
+  it wrote itself
+- spent its last 40 minutes on tiny odds tweaks worth about 0.001 bits each
+
+The result was **4.49** on test. Its 128 KB dev score was 4.11, so hand-tuning
+against a small slice overfit. RMSNorm and qk-norm make hand-wiring much
+harder, because every circuit gets rescaled.
+
+Its best moment was at minutes 43-45. A new "inside a `[[link]]`" circuit sent
+dev from 4.14 to 4.94. It ran the lens and found its value weights were 10-20×
+too large because it had forgotten to normalise them. It fixed them and got
+back to 4.13.
+
+It never built real copy or induction heads.
+
+Files are in [runs/2026-12-24-kimi-k3.1-pro](runs/2026-12-24-kimi-k3.1-pro),
+including [its notebook](runs/2026-12-24-kimi-k3.1-pro/NOTEBOOK.md) and the
+transcript.
+
+## Run 3: an LLM expert inside the training loop
+
+[coach.py](coach.py) combines the two approaches.
+
+1. **Seed:** the expert (Kimi K3.1 Pro, thinking max) reads a brief covering
+   the data, the exact network, the optimiser, and how Muon treats matrix
+   norms. Starting from the baseline's seed-0 init, it then writes the
+   initial weights with the full tool set.
+2. **Train:** Muon trains exactly like the baseline: the same batches in the
+   same order, and the same learning rates and schedule.
+3. **Pause every 20 steps (59 pauses).** The expert gets a report:
+   - train loss for each of the 20 steps, next to plain Muon's loss on the
+     same batches
+   - dev bits/byte and train loss by byte class
+   - for each of the 38 matrices: gradient RMS, weight norm, change this
+     segment, and change since the seed
+   - a loss-curve image every 5th pause
+
+   It can inspect the model, edit any weights, or leave them alone.
+4. **Resume:** edits are copied into the live parameters in place, so Muon
+   momentum and Adam moments carry on exactly as if nothing happened. Test
+   scores are hidden from the expert.
+
+| step | 0 | 50 | 100 | 200 | 400 | 600 | 900 | 1,200 |
+|---|---|---|---|---|---|---|---|---|
+| plain Muon (256 KB test) | 8.01 | 3.29 | 2.54 | 2.17 | 1.89 | 1.74 | 1.61 | 1.509 |
+| Muon + expert | 4.71 | 3.52 | 2.84 | 2.26 | 1.99 | 1.78 | 1.63 | 1.522 |
+
+Full 5 MB test: **1.581** with the expert, 1.562 without.
+
+- **Seed:** the expert's seed weights started at 4.71 against 8.01 for random:
+  a unigram prior, byte-identity features and a bigram prior. It kept the
+  random block matrices "so training can shape them". Plain Muon passed it
+  around step 50, and the seeded model stayed slightly behind from then on.
+- **Interventions:** the expert made one edit. At step 80 the lens showed
+  residual norms growing from 12.5 to 179, so it scaled the embeddings up by
+  √3. After that it chose not to intervene at all 57 remaining pauses, citing
+  the shrinking gap.
+- **Takeaway:** a head start from hand-built n-gram weights cost gradient
+  descent more later than it saved early on.
+
+![expert in the loop vs plain Muon](runs/2026-12-25-coach-kimi-k3.1-pro/coach-vs-muon.png)
+
+`log.json` in that folder has every step's train loss, every report summary,
+and every expert note. `expert_events.jsonl.gz` is the full transcript. The
+seed and final weights and the resumable `state.pt` are left out of git
+(about 170 MB).
 
 ## Run it
 
 ```bash
-git clone <this repo> && cd weightsmith
+git clone https://github.com/matt-quant-heads-io/weightsmith && cd weightsmith
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-./scripts/get_enwik8.sh                       # 100 MB, md5 checked
-.venv/bin/python -m wsp.lab init              # or: init --n_layer 8 --d_model 512 ...
-./run.sh --model sonnet:high                  # any model pi knows; sign in with `pi auth`
-# or through OpenRouter:
-OPENROUTER_API_KEY=... ./run.sh --model openrouter/anthropic/claude-sonnet-5.6
+./scripts/get_enwik8.sh                        # 100 MB, md5 checked
+
+# hand-programming (runs 1-2)
+.venv/bin/python -m wsp.lab init               # or: init --preset gd --init gd --seed 0
+export OPENROUTER_API_KEY=...                  # or sign in with `pi auth`
+./run.sh --model openrouter/anthropic/claude-sonnet-5.6
+#   then e.g. "Get the model below 2.5 bits/byte. Keep a lab notebook."
+
+# gradient-descent baseline
+.venv/bin/python baseline/train.py --preset cpu
+
+# expert in the loop (run 3)
+.venv/bin/python coach.py --model openrouter/moonshotai/kimi-k3.1-pro --thinking max \
+  --segment 20 --out runs/coach
+#   after a crash: add --resume (continues from runs/coach/state.pt)
 ```
 
-Then give it a target, e.g. "Get the model below 2.5 bits/byte. Keep a lab
-notebook." Every committed program lands in `programs/`, every eval in
-`lab/history.jsonl`.
+Useful lab commands: `python -m wsp.lab eval --split test`, `probe "text"`,
+`lens "text"`, `plot attn|weights|loss`, `history`, `revert vNNN`, `build`.
+[examples/001_bigram_from_knowledge.py](examples/001_bigram_from_knowledge.py)
+is a hand-written starting point: a unigram prior from textbook English letter
+order plus a few bigram rules. It goes from 8.00 to 4.61.
 
-`examples/001_bigram_from_knowledge.py` is a starting point written by hand:
-a unigram prior from the textbook English letter order plus bigram rules
-("q" then "u", "[" then "["). It takes the model from 8.00 to 4.61 dev bits/byte.
+## Layout
 
-## Gradient-descent baseline
+```
+wsp/model.py          numpy transformer, eval, GD-network preset and init loader
+wsp/lab.py            the lab CLI behind every tool (programs, checkpoints, eval, probes, plots)
+wsp/rules.py          lint for weight programs
+.pi/extensions/       pi extension registering the wsp_* tools
+AGENTS.md, run.sh     task brief and the no-bash launcher
+coach.py              expert-in-the-loop training driver (run 3)
+baseline/             Muon trainer, compressor baselines, plot, GD run log
+scripts/              enwik8 download, comparison chart
+runs/                 the three runs: programs, notebooks, logs, transcripts, charts
+```
 
-`baseline/train.py` trains a byte transformer with Muon (Newton-Schulz
-orthogonalised momentum) on the same split and metric and logs the step where
-it beats 1.54. `baseline/baselines.py` reproduces the compressor rows of Vals'
-table on the same 5 MB slice:
+## Caveats
 
-| | bits/byte, last 5 MB of enwik8 |
-|---|---|
-| gzip -9 | 2.82 |
-| bzip2 -9 | 2.25 |
-| xz -9e | 2.17 |
-
-(Exactly Vals' numbers.) The CPU run (10.8M params, batch 32 x 512 bytes, 1,200 steps, 20M bytes seen) reached 1.51 on the first 256 KB of test and **1.56 on the full 5 MB**, so it ties Loch Ericht rather than beating it. At step 200 it was at 2.17, so "~100-200 Muon steps" needs a bigger batch than a laptop CPU run.
-
-## Evaluation protocol
-
-Byte-level, 256 byte tokens plus BOS. Non-overlapping chunks of `ctx` bytes,
-each opened with BOS, no memory across chunks (Vals used 4,095-byte chunks).
-Bits per byte = mean cross-entropy in bits. Split: first 90 MB train (only
-the GD baseline uses it), next 5 MB dev, last 5 MB test.
-
-## Run 3: expert in the training loop (Kimi K3.1 Pro, thinking max)
-
-`coach.py`: the expert writes the seed weights (starting from the baseline's seed-0 init), then plain Muon trains with the exact baseline batches, LRs and schedule, pausing every 20 steps. At each pause the expert gets per-step train loss (vs plain Muon on the same batches), dev bpb, loss by byte class and per-matrix grad/weight/update norms, and can probe and edit weights. Edits are copied into the live parameters in place, so Muon momentum and Adam moments carry on unchanged.
-
-| | test bpb (5 MB) |
-|---|---|
-| plain Muon, 1,200 steps | 1.562 |
-| Muon + Kimi expert (seed + 59 pauses) | 1.581 |
-
-The seed started at 4.71 vs 8.01 for random init, but plain Muon passed it by step ~50. The expert made one edit (step 80, rescaled embeddings by √3 after the lens showed residual norms growing 12.5 → 179), then chose not to intervene at every later pause. ~$2.15 in OpenRouter credit. Chart: `runs/2026-12-25-coach-kimi-k3.1-pro/coach-vs-muon.png`.
+- The rules are partly honour system. The lint is a regex, and programs run
+  as normal Python.
+- Agents could evaluate on dev as often as they liked. That is a soft form of
+  search against data, which Vals banned, and it led to Run 2's overfitting.
+- Run 1 used a simpler, norm-free network. Runs 2 and 3 match the baseline
+  exactly.
+- Each result is a single run on one seed, at about 1/10 of Loch Ericht's
+  scale, on CPU.
