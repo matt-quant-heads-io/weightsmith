@@ -1,10 +1,33 @@
 # weightsmith
 
-[Try the CPU demos](#try-a-program-written-by-kimi) · [24-run study](runs/2026-12-26-persistence/README.md) · [Write a weight program](experiments/CIRCUITS.md) · [Protect specific weights](experiments/PERSISTENCE.md)
+[Sudoku replay](runs/2026-12-26-sudoku/replay.html?raw=1) · [Try the CPU demos](#try-a-program-written-by-kimi) · [24-run study](runs/2026-12-26-persistence/README.md) · [Write a weight program](experiments/CIRCUITS.md) · [Protect specific weights](experiments/PERSISTENCE.md)
 
 WeightSmith lets a model inspect a neural network, write programs that change
 its weights, and measure what those edits do. You can run a frozen program
 locally, turn specific attention heads off and compare against ordinary training.
+
+## A Sudoku solver in 1,976 nonzero weights
+
+**2,048 of 2,048 Sudoku-Extreme puzzles solved, with zero training steps.**
+We wrote three transformer blocks to track candidates, detect contradictions
+and choose a cell. Kimi K3.1 Pro wrote the two blocks that make decisions
+and undo failed guesses. The same five blocks run repeatedly.
+
+On the fresh sample, switching off one weight that enables rollback cut the
+score from 1,024 to 157 solved puzzles. The program uses a domain-specific
+network and up to 40,000 loops. It reached a fixed point within 4,984 loops
+on every puzzle we tested.
+
+```sh
+python -m pip install -r experiments/requirements.txt
+python -m experiments.sudoku_demo --html replay.html
+```
+
+[Watch it backtrack](runs/2026-12-26-sudoku/replay.html?raw=1) ·
+[Results and ablations](runs/2026-12-26-sudoku/README.md) ·
+[Read the weight programs](runs/2026-12-26-sudoku/programs.md)
+
+## Training a 50M language model
 
 **Can a copy circuit survive pretraining?** We gave Kimi a scaffold for a 50M
 language model and asked it to program a two-token matcher and a gate. After 100

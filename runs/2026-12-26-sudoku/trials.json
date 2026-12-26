@@ -1,0 +1,284 @@
+[
+  {
+    "turn": 1,
+    "name": "wsp_peek"
+  },
+  {
+    "turn": 1,
+    "name": "wsp_info"
+  },
+  {
+    "turn": 2,
+    "name": "wsp_program",
+    "args": {
+      "loops": 1500,
+      "source": "# L3: exact global control bits in the three free scratch channels.\n# 125 = undo, 126 = valid pending retry, 127 = ordinary single guess.\nW['L3.up'][120, 0] = -1.0\nW['L3.b'][0] = 1.0\nW['L3.down'][0, 125] = 1.0\nW['L3.up'][120, 1] = 1.0\nW['L3.up'][122, 1] = -1.0\nW['L3.down'][1, 126] = 1.0\nW['L3.up'][120, 2] = 1.0\nW['L3.up'][122, 2] = 1.0\nW['L3.up'][121, 2] = 1.0\nW['L3.b'][2] = -2.0\nW['L3.down'][2, 127] = 1.0\n\nn = 0\nC = 1000.0\n\ndef neuron(terms, bias, outputs):\n    global n\n    i = n\n    n += 1\n    for c, v in terms:\n        W['L4.up'][c, i] = v\n    W['L4.b'][i] = bias\n    for c, v in outputs:\n        W['L4.down'][i, c] = v\n\n# Undo every digit at the latest nonzero decision depth.\nfor d in range(9):\n    neuron([(d, 1.0), (125, 1.0), (114, 1.0), (124, -1.0)], -2.0,\n           [(d, -1.0)])\n\n# Retry has priority: install its lowest currently legal digit.\nfor d in range(9):\n    neuron([(105 + d, 1.0), (126, 1.0), (11, 1.0)], -2.0,\n           [(d, 1.0)])\n\n# Ordinary branch: install M only at the zero-distance blank winner.\nfor d in range(9):\n    neuron([(105 + d, 1.0), (127, 1.0), (119, -1.0)], -1.0,\n           [(d, 1.0)])\n\n# Simultaneous naked/hidden forced assignments.\nfor d in range(9):\n    neuron([(96 + d, 1.0), (120, 1.0), (122, 1.0), (121, -1.0)], -2.0,\n           [(d, 1.0)])\n\n# Remove the old guessed bit on rollback.\nneuron([(9, 1.0), (125, 1.0), (114, 1.0), (124, -1.0)], -2.0,\n       [(9, -1.0)])\n\n# Mark exactly the retried cell or the ordinary branch winner as guessed.\nneuron([(105, 1.0), (106, 1.0), (107, 1.0), (108, 1.0), (109, 1.0),\n        (110, 1.0), (111, 1.0), (112, 1.0), (113, 1.0),\n        (126, 1.0), (11, 1.0)], -2.0, [(9, 1.0)])\nneuron([(105, 1.0), (106, 1.0), (107, 1.0), (108, 1.0), (109, 1.0),\n        (110, 1.0), (111, 1.0), (112, 1.0), (113, 1.0),\n        (127, 1.0), (119, -1.0)], -1.0, [(9, 1.0)])\n\n# Clear timestamps of all undone cells, using a large conditional offset.\nneuron([(10, 1.0), (125, C), (114, C), (124, -C)], -2.0 * C,\n       [(10, -1.0)])\n\n# Forced moves receive timestamp D; guesses receive D+1 directly.\nneuron([(58, 1.0), (120, C), (122, C), (121, -C), (123, -C)],\n       -2.0 * C, [(10, 1.0)])\nneuron([(58, 1.0), (105, C), (106, C), (107, C), (108, C), (109, C),\n        (110, C), (111, C), (112, C), (113, C), (126, C), (11, C)],\n       1.0 - 3.0 * C, [(10, 1.0)])\nneuron([(58, 1.0), (105, C), (106, C), (107, C), (108, C), (109, C),\n        (110, C), (111, C), (112, C), (113, C), (127, C), (119, -C)],\n       1.0 - 2.0 * C, [(10, 1.0)])\n\n# Clear every old ban on rollback, and clear the consumed ban on retry.\nfor d in range(9):\n    neuron([(11 + d, 1.0), (125, 1.0), (126, 1.0)], -1.0,\n           [(11 + d, -1.0)])\n\n# At the undone guessed cell, install precisely the prefix through its digit.\nfor d in range(9):\n    outs = []\n    for j in range(d + 1):\n        outs.append((11 + j, 1.0))\n    neuron([(d, 1.0), (9, 1.0), (125, 1.0), (114, 1.0), (124, -1.0)],\n           -3.0, outs)\n\n# Subtract every nonnegative scratch feature, including L3's control bits.\nfor c in range(49, 128):\n    neuron([(c, 1.0)], 0.0, [(c, -1.0)])\n"
+    },
+    "result": {
+      "error": "numeric program rejected (1) ValueError at line 148: Global is unavailable\n",
+      "turns_left": 10
+    }
+  },
+  {
+    "turn": 3,
+    "name": "wsp_program",
+    "args": {
+      "loops": 1500,
+      "source": "# L3: exact global control bits in the three free scratch channels.\n# 125 = undo, 126 = valid pending retry, 127 = ordinary single guess.\nW['L3.up'][120, 0] = -1.0\nW['L3.b'][0] = 1.0\nW['L3.down'][0, 125] = 1.0\nW['L3.up'][120, 1] = 1.0\nW['L3.up'][122, 1] = -1.0\nW['L3.down'][1, 126] = 1.0\nW['L3.up'][120, 2] = 1.0\nW['L3.up'][122, 2] = 1.0\nW['L3.up'][121, 2] = 1.0\nW['L3.b'][2] = -2.0\nW['L3.down'][2, 127] = 1.0\n\nn = [0]\nC = 1000.0\n\ndef neuron(terms, bias, outputs):\n    i = n[0]\n    n[0] += 1\n    for c, v in terms:\n        W['L4.up'][c, i] = v\n    W['L4.b'][i] = bias\n    for c, v in outputs:\n        W['L4.down'][i, c] = v\n\n# Undo every digit at the latest nonzero decision depth.\nfor d in range(9):\n    neuron([(d, 1.0), (125, 1.0), (114, 1.0), (124, -1.0)], -2.0,\n           [(d, -1.0)])\n\n# Retry has priority: install its lowest currently legal digit.\nfor d in range(9):\n    neuron([(105 + d, 1.0), (126, 1.0), (11, 1.0)], -2.0,\n           [(d, 1.0)])\n\n# Ordinary branch: install M only at the zero-distance blank winner.\nfor d in range(9):\n    neuron([(105 + d, 1.0), (127, 1.0), (119, -1.0)], -1.0,\n           [(d, 1.0)])\n\n# Simultaneous naked/hidden forced assignments.\nfor d in range(9):\n    neuron([(96 + d, 1.0), (120, 1.0), (122, 1.0), (121, -1.0)], -2.0,\n           [(d, 1.0)])\n\n# Remove the old guessed bit on rollback.\nneuron([(9, 1.0), (125, 1.0), (114, 1.0), (124, -1.0)], -2.0,\n       [(9, -1.0)])\n\n# Mark exactly the retried cell or the ordinary branch winner as guessed.\nneuron([(105, 1.0), (106, 1.0), (107, 1.0), (108, 1.0), (109, 1.0),\n        (110, 1.0), (111, 1.0), (112, 1.0), (113, 1.0),\n        (126, 1.0), (11, 1.0)], -2.0, [(9, 1.0)])\nneuron([(105, 1.0), (106, 1.0), (107, 1.0), (108, 1.0), (109, 1.0),\n        (110, 1.0), (111, 1.0), (112, 1.0), (113, 1.0),\n        (127, 1.0), (119, -1.0)], -1.0, [(9, 1.0)])\n\n# Clear timestamps of all undone cells, using a large conditional offset.\nneuron([(10, 1.0), (125, C), (114, C), (124, -C)], -2.0 * C,\n       [(10, -1.0)])\n\n# Forced moves receive timestamp D; guesses receive D+1 directly.\nneuron([(58, 1.0), (120, C), (122, C), (121, -C), (123, -C)],\n       -2.0 * C, [(10, 1.0)])\nneuron([(58, 1.0), (105, C), (106, C), (107, C), (108, C), (109, C),\n        (110, C), (111, C), (112, C), (113, C), (126, C), (11, C)],\n       1.0 - 3.0 * C, [(10, 1.0)])\nneuron([(58, 1.0), (105, C), (106, C), (107, C), (108, C), (109, C),\n        (110, C), (111, C), (112, C), (113, C), (127, C), (119, -C)],\n       1.0 - 2.0 * C, [(10, 1.0)])\n\n# Clear every old ban on rollback, and clear the consumed ban on retry.\nfor d in range(9):\n    neuron([(11 + d, 1.0), (125, 1.0), (126, 1.0)], -1.0,\n           [(11 + d, -1.0)])\n\n# At the undone guessed cell, install precisely the prefix through its digit.\nfor d in range(9):\n    outs = []\n    for j in range(d + 1):\n        outs.append((11 + j, 1.0))\n    neuron([(d, 1.0), (9, 1.0), (125, 1.0), (114, 1.0), (124, -1.0)],\n           -3.0, outs)\n\n# Subtract every nonnegative scratch feature, including L3's control bits.\nfor c in range(49, 128):\n    neuron([(c, 1.0)], 0.0, [(c, -1.0)])\n"
+    },
+    "result": {
+      "trial": 2,
+      "steps": 1500,
+      "score": {
+        "solved": 15,
+        "puzzles": 16,
+        "correct_blanks": 852,
+        "blanks": 892,
+        "changed_givens": 0,
+        "undecided_blanks": 19,
+        "uncertain_correct": 3,
+        "unique_correct": 849,
+        "unique_wrong": 24,
+        "exact_with_ties": 0
+      },
+      "per_grid_correct": [
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        41
+      ],
+      "per_grid_placed": [
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        62
+      ],
+      "nonzero": 1976,
+      "turns_left": 9
+    }
+  },
+  {
+    "turn": 4,
+    "name": "wsp_trace"
+  },
+  {
+    "turn": 4,
+    "name": "wsp_peek"
+  },
+  {
+    "turn": 5,
+    "name": "wsp_trace"
+  },
+  {
+    "turn": 5,
+    "name": "wsp_trace"
+  },
+  {
+    "turn": 5,
+    "name": "wsp_trace"
+  },
+  {
+    "turn": 6,
+    "name": "wsp_trace"
+  },
+  {
+    "turn": 6,
+    "name": "wsp_trace"
+  },
+  {
+    "turn": 6,
+    "name": "wsp_trace"
+  },
+  {
+    "turn": 7,
+    "name": "wsp_trace"
+  },
+  {
+    "turn": 7,
+    "name": "wsp_trace"
+  },
+  {
+    "turn": 8,
+    "name": "wsp_program",
+    "args": {
+      "loops": 1500,
+      "source": "# L3: exact global control bits in the three free scratch channels.\n# 125 = undo, 126 = valid pending retry, 127 = ordinary single guess.\nW['L3.up'][120, 0] = -1.0\nW['L3.b'][0] = 1.0\nW['L3.down'][0, 125] = 1.0\nW['L3.up'][120, 1] = 1.0\nW['L3.up'][122, 1] = -1.0\nW['L3.down'][1, 126] = 1.0\nW['L3.up'][120, 2] = 1.0\nW['L3.up'][122, 2] = 1.0\nW['L3.up'][121, 2] = 1.0\nW['L3.b'][2] = -2.0\nW['L3.down'][2, 127] = 1.0\n\nn = [0]\nC = 1000.0\n\ndef neuron(terms, bias, outputs):\n    i = n[0]\n    n[0] += 1\n    for c, v in terms:\n        W['L4.up'][c, i] = v\n    W['L4.b'][i] = bias\n    for c, v in outputs:\n        W['L4.down'][i, c] = v\n\n# Undo every digit at the latest nonzero decision depth.\nfor d in range(9):\n    neuron([(d, 1.0), (125, 1.0), (114, 1.0), (124, -1.0)], -2.0,\n           [(d, -1.0)])\n\n# Retry has priority: install its lowest currently legal digit.\nfor d in range(9):\n    neuron([(105 + d, 1.0), (126, 1.0), (11, 1.0)], -2.0,\n           [(d, 1.0)])\n\n# Ordinary branch: install M only at the zero-distance blank winner.\nfor d in range(9):\n    neuron([(105 + d, 1.0), (127, 1.0), (119, -1.0)], -1.0,\n           [(d, 1.0)])\n\n# Simultaneous naked/hidden forced assignments.\nfor d in range(9):\n    neuron([(96 + d, 1.0), (120, 1.0), (122, 1.0), (121, -1.0)], -2.0,\n           [(d, 1.0)])\n\n# Remove the old guessed bit on rollback.\nneuron([(9, 1.0), (125, 1.0), (114, 1.0), (124, -1.0)], -2.0,\n       [(9, -1.0)])\n\n# Mark exactly the retried cell or the ordinary branch winner as guessed.\nneuron([(105, 1.0), (106, 1.0), (107, 1.0), (108, 1.0), (109, 1.0),\n        (110, 1.0), (111, 1.0), (112, 1.0), (113, 1.0),\n        (126, 1.0), (11, 1.0)], -2.0, [(9, 1.0)])\nneuron([(105, 1.0), (106, 1.0), (107, 1.0), (108, 1.0), (109, 1.0),\n        (110, 1.0), (111, 1.0), (112, 1.0), (113, 1.0),\n        (127, 1.0), (119, -1.0)], -1.0, [(9, 1.0)])\n\n# Clear timestamps of all undone cells, using a large conditional offset.\nneuron([(10, 1.0), (125, C), (114, C), (124, -C)], -2.0 * C,\n       [(10, -1.0)])\n\n# Forced moves receive timestamp D; guesses receive D+1 directly.\nneuron([(58, 1.0), (120, C), (122, C), (121, -C), (123, -C)],\n       -2.0 * C, [(10, 1.0)])\nneuron([(58, 1.0), (105, C), (106, C), (107, C), (108, C), (109, C),\n        (110, C), (111, C), (112, C), (113, C), (126, C), (11, C)],\n       1.0 - 3.0 * C, [(10, 1.0)])\nneuron([(58, 1.0), (105, C), (106, C), (107, C), (108, C), (109, C),\n        (110, C), (111, C), (112, C), (113, C), (127, C), (119, -C)],\n       1.0 - 2.0 * C, [(10, 1.0)])\n\n# Clear every old ban on rollback, and clear the consumed ban on retry.\nfor d in range(9):\n    neuron([(11 + d, 1.0), (125, 1.0), (126, 1.0)], -1.0,\n           [(11 + d, -1.0)])\n\n# At the undone guessed cell, install precisely the prefix through its digit.\nfor d in range(9):\n    outs = []\n    for j in range(d + 1):\n        outs.append((11 + j, 1.0))\n    neuron([(d, 1.0), (9, 1.0), (125, 1.0), (114, 1.0), (124, -1.0)],\n           -3.0, outs)\n\n# Subtract every nonnegative scratch feature, including L3's control bits.\nfor c in range(49, 128):\n    neuron([(c, 1.0)], 0.0, [(c, -1.0)])\n"
+    },
+    "result": {
+      "trial": 3,
+      "steps": 1500,
+      "score": {
+        "solved": 15,
+        "puzzles": 16,
+        "correct_blanks": 852,
+        "blanks": 892,
+        "changed_givens": 0,
+        "undecided_blanks": 19,
+        "uncertain_correct": 3,
+        "unique_correct": 849,
+        "unique_wrong": 24,
+        "exact_with_ties": 0
+      },
+      "per_grid_correct": [
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        41
+      ],
+      "per_grid_placed": [
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        62
+      ],
+      "nonzero": 1976,
+      "turns_left": 4
+    }
+  },
+  {
+    "turn": 9,
+    "name": "wsp_trace"
+  },
+  {
+    "turn": 9,
+    "name": "wsp_trace"
+  },
+  {
+    "turn": 9,
+    "name": "wsp_trace"
+  },
+  {
+    "turn": 9,
+    "name": "wsp_trace"
+  },
+  {
+    "turn": 9,
+    "name": "wsp_trace"
+  },
+  {
+    "turn": 9,
+    "name": "wsp_trace"
+  },
+  {
+    "turn": 9,
+    "name": "wsp_trace"
+  },
+  {
+    "turn": 9,
+    "name": "wsp_trace"
+  },
+  {
+    "turn": 10,
+    "name": "wsp_program",
+    "args": {
+      "loops": 1500,
+      "source": "# L3: exact global control bits in the three free scratch channels.\n# 125 = undo, 126 = valid pending retry, 127 = ordinary single guess.\nW['L3.up'][120, 0] = -1.0\nW['L3.b'][0] = 1.0\nW['L3.down'][0, 125] = 1.0\nW['L3.up'][120, 1] = 1.0\nW['L3.up'][122, 1] = -1.0\nW['L3.down'][1, 126] = 1.0\nW['L3.up'][120, 2] = 1.0\nW['L3.up'][122, 2] = 1.0\nW['L3.up'][121, 2] = 1.0\nW['L3.b'][2] = -2.0\nW['L3.down'][2, 127] = 1.0\n\nn = [0]\nC = 100.0\n\ndef neuron(terms, bias, outputs):\n    i = n[0]\n    n[0] += 1\n    for c, v in terms:\n        W['L4.up'][c, i] = v\n    W['L4.b'][i] = bias\n    for c, v in outputs:\n        W['L4.down'][i, c] = v\n\n# Undo every digit at the latest nonzero decision depth.\nfor d in range(9):\n    neuron([(d, 1.0), (125, 1.0), (114, 1.0), (124, -1.0)], -2.0,\n           [(d, -1.0)])\n\n# Retry has priority: install its lowest currently legal digit.\nfor d in range(9):\n    neuron([(105 + d, 1.0), (126, 1.0), (11, 1.0)], -2.0,\n           [(d, 1.0)])\n\n# Ordinary branch: install M only at the zero-distance blank winner.\nfor d in range(9):\n    neuron([(105 + d, 1.0), (127, 1.0), (119, -1.0)], -1.0,\n           [(d, 1.0)])\n\n# Simultaneous naked/hidden forced assignments.\nfor d in range(9):\n    neuron([(96 + d, 1.0), (120, 1.0), (122, 1.0), (121, -1.0)], -2.0,\n           [(d, 1.0)])\n\n# Remove the old guessed bit on rollback.\nneuron([(9, 1.0), (125, 1.0), (114, 1.0), (124, -1.0)], -2.0,\n       [(9, -1.0)])\n\n# Mark exactly the retried cell or the ordinary branch winner as guessed.\nneuron([(105, 1.0), (106, 1.0), (107, 1.0), (108, 1.0), (109, 1.0),\n        (110, 1.0), (111, 1.0), (112, 1.0), (113, 1.0),\n        (126, 1.0), (11, 1.0)], -2.0, [(9, 1.0)])\nneuron([(105, 1.0), (106, 1.0), (107, 1.0), (108, 1.0), (109, 1.0),\n        (110, 1.0), (111, 1.0), (112, 1.0), (113, 1.0),\n        (127, 1.0), (119, -1.0)], -1.0, [(9, 1.0)])\n\n# Clear timestamps of all undone cells, using a large conditional offset.\nneuron([(10, 1.0), (125, C), (114, C), (124, -C)], -2.0 * C,\n       [(10, -1.0)])\n\n# Forced moves receive timestamp D; guesses receive D+1 directly.\nneuron([(58, 1.0), (120, C), (122, C), (121, -C), (123, -C)],\n       -2.0 * C, [(10, 1.0)])\nneuron([(58, 1.0), (105, C), (106, C), (107, C), (108, C), (109, C),\n        (110, C), (111, C), (112, C), (113, C), (126, C), (11, C)],\n       1.0 - 3.0 * C, [(10, 1.0)])\nneuron([(58, 1.0), (105, C), (106, C), (107, C), (108, C), (109, C),\n        (110, C), (111, C), (112, C), (113, C), (127, C), (119, -C)],\n       1.0 - 2.0 * C, [(10, 1.0)])\n\n# Clear every old ban on rollback, and clear the consumed ban on retry.\nfor d in range(9):\n    neuron([(11 + d, 1.0), (125, 1.0), (126, 1.0)], -1.0,\n           [(11 + d, -1.0)])\n\n# At the undone guessed cell, install precisely the prefix through its digit.\nfor d in range(9):\n    outs = []\n    for j in range(d + 1):\n        outs.append((11 + j, 1.0))\n    neuron([(d, 1.0), (9, 1.0), (125, 1.0), (114, 1.0), (124, -1.0)],\n           -3.0, outs)\n\n# Subtract every nonnegative scratch feature, including L3's control bits.\nfor c in range(49, 128):\n    neuron([(c, 1.0)], 0.0, [(c, -1.0)])\n"
+    },
+    "result": {
+      "trial": 4,
+      "steps": 1500,
+      "score": {
+        "solved": 15,
+        "puzzles": 16,
+        "correct_blanks": 852,
+        "blanks": 892,
+        "changed_givens": 0,
+        "undecided_blanks": 19,
+        "uncertain_correct": 3,
+        "unique_correct": 849,
+        "unique_wrong": 24,
+        "exact_with_ties": 0
+      },
+      "per_grid_correct": [
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        41
+      ],
+      "per_grid_placed": [
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        81,
+        62
+      ],
+      "nonzero": 1976,
+      "turns_left": 2
+    }
+  },
+  {
+    "turn": 11,
+    "name": "wsp_finish"
+  }
+]

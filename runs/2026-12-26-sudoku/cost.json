@@ -1,0 +1,8 @@
+{
+  "model": "moonshotai/kimi-k3.1-pro",
+  "openrouter_usd": 0.2768035,
+  "gpu": "RTX 4090",
+  "seconds": 47.10683012008667,
+  "estimated_rent_usd": 0.005590301290485594,
+  "excludes": "transfer, fees and local CPU"
+}

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WeightSmith · Inside a Sudoku network</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#182f3b;--sub:#48616d;--green:#006e58;--blue:#294db3;--rust:#aa4229;--line:#cedad9}
+body{margin:0;background:#f7f9f7;font:16px/1.5 system-ui,sans-serif;color:var(--ink)}
+main{max-width:1050px;margin:auto;padding:38px 34px}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:15px;color:var(--sub);font-size:14px}
+header strong{letter-spacing:.12em;color:var(--green)}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.08;letter-spacing:-.045em;margin:30px 0 10px}
+p{color:var(--sub);margin:7px 0 26px}
+section{display:grid;grid-template-columns: minmax(0,1.05fr) minmax(0,1fr);gap:clamp(22px,5vw,56px);align-items:center}
+#grid{display:grid;grid-template-columns:repeat(9,1fr);width:100%;aspect-ratio:1;overflow:hidden;outline:2px solid var(--ink);background:#fff}
+.cell{display:grid;place-items:center;font:600 clamp(18px,3vw,29px)/1 ui-monospace,monospace;border-right:1px solid #dce3e5;border-bottom:1px solid #dce3e5}
+.cell:nth-child(3n){border-right:2px solid var(--ink)}
+.cell:nth-child(9n){border-right:none}
+.cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--ink)}
+.cell:nth-child(n+73){border-bottom:none}
+.given{background:#edf1f1;color:#132d3a}
+.guess{background:#e0e8ff;color:var(--blue)}
+.forced{color:var(--green)}
+.changed{box-shadow:inset 0 0 0 2px currentColor}
+.removed{background:#fbe3d8;color:var(--rust)}
+.legend{display:flex;gap:12px;justify-content:space-between;font-size:13px;font-weight:600;padding-top:13px}
+.legend span{white-space:nowrap}
+.rail{min-width:0}
+.values{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:15px}
+small{font-size:13px;color:var(--sub);display:block}
+b{font-size:25px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#timeline{display:block;width:100%;height:83px}
+input{accent-color:var(--green);width:100%;cursor:pointer;margin:8px 0 13px}
+.buttons{display:flex;gap:6px;flex-wrap:wrap}
+button{font:600 14px system-ui;color:var(--ink);padding:10px 14px;border:1px solid #bacaca;border-radius:6px;cursor:pointer;background:white}
+button:hover{background:#eff4f4}
+button:disabled{opacity:.48;cursor:default}
+button#play{color:white;background:var(--green);border-color:var(--green);min-width:76px}
+#detail{margin-top:23px;border-top:1px solid var(--line);padding:16px 0 0;min-height:140px}
+h2{font-size:22px;margin:0 0 7px}
+#detail p{font-size:15px;margin:0}
+footer{border-top:1px solid var(--line);padding-top:16px;margin-top:24px;font-size:14px;color:var(--sub)}
+@media(max-width:740px){main{padding:20px}section{grid-template-columns:1fr;gap:18px}#grid{max-width:470px;margin:auto}.legend{max-width:470px;margin:auto;font-size:12px;gap:4px}header{gap:6px;font-size:12px}h1{margin-top:20px}p{margin-bottom:20px}button{padding:9px 10px;font-size:13px}.cell{font-size:clamp(18px,5.8vw,27px)}#detail{min-height:105px}.values{margin:0 0 8px}#timeline{height:58px}}
+</style>
+<main>
+<header><strong>WEIGHTSMITH</strong><span>Sudoku-Extreme &nbsp; / &nbsp; 185,856 weights &nbsp; / &nbsp; 0 training steps</span></header>
+<h1>Watch a neural network backtrack</h1>
+<p>Each step uses the same five transformer blocks. Follow a guess until it causes a conflict, then see the network undo it.</p>
+<section>
+<div><div id="grid" role="grid" aria-label="Sudoku state"></div>
+<div class="legend"><span>Given</span><span class="forced">Deduced</span><span style="color:var(--blue)">Guessed</span><span style="color:var(--rust)">Cleared</span></div></div>
+<div class="rail">
+<div class="values"><div><small>Loop</small><b id="at"></b></div><div><small>Filled cells</small><b id="count"></b></div><div><small>Open guesses</small><b id="depth"></b></div></div>
+<small>Filled cells over time</small>
+<svg id="timeline" viewBox="0 0 420 80" preserveAspectRatio="none" aria-label="Filled cells, with dots where a guess was undone"></svg>
+<input id="slider" type="range" min="0" aria-label="Loop number" value="0">
+<div class="buttons"><button id="play">Play</button><button id="back" aria-label="Previous loop">←</button><button id="next" aria-label="Next loop">→</button><button id="undo">Next rollback</button><button id="end">End</button></div>
+<div id="detail" aria-live="polite"><h2 id="event"></h2><p id="explanation"></p></div>
+</div></section>
+<footer>This is a recorded CPU run. Every board comes from the network’s activations. The replay never looks up a solution. The harness computes candidate and conflict signals. Kimi programmed the last two layers to choose moves and reverse failed guesses.</footer>
+</main>
+<script>
+const report={"solved":true,"steps":87,"stationary":true,"digits":"961584732845372196723619548237156984456897321189423675374265819698741253512938467","frames":[{"cells":"000004000040370100700610000000050080400007300109003005070200019600001200002000000","guesses":[],"retry":[],"conflicts":[]},{"cells":"001004000040370100700610000007050080400007300109003005070200019600001200012000000","guesses":[],"retry":[],"conflicts":[]},{"cells":"001004000040370100700610000207050080400007300109003005070200019600001200012000000","guesses":[27],"retry":[],"conflicts":[]},{"cells":"001004000040370100700610000237050080400007300109003005070200019600001200012000000","guesses":[27],"retry":[],"conflicts":[]},{"cells":"001004000040370100700610000237056080400007300109003005070200019600001200012000000","guesses":[27,32],"retry":[],"conflicts":[]},{"cells":"001004000040370100700610000237056480400007300109003005070200019600001200012000000","guesses":[27,32,33],"retry":[],"conflicts":[]},{"cells":"001004000040370100700610000237956481400007390109003005070200019600001200012000000","guesses":[27,32,33],"retry":[],"conflicts":[]},{"cells":"001004000040370100700610000237956481400107390109003005070200019600001200012000000","guesses":[27,32,33],"retry":[],"conflicts":[]},{"cells":"001504000040370100700610000237956481400107390109003005070200019600001200012000000","guesses":[3,27,32,33],"retry":[],"conflicts":[]},{"cells":"001504000040370100700610000237956481400127390109003005070200019600001200012000000","guesses":[3,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"001504000040370100700610000237956481400127396109003025070200019600001200012000000","guesses":[3,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"001504000046370100700610000237956481400127396169003725070200019600001200012000000","guesses":[3,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"001504000046370150700610000237956481400127396169003725070200019600001200012000000","guesses":[3,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"001584000046370150700610000237956481400127396169003725070200019600001200012000000","guesses":[3,4,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"001584000046370150700610000237956481400127396169843725070200019600001200012000000","guesses":[3,4,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"001584000046370150700610000237956481400127396169843725074200019600001200012000000","guesses":[3,4,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"301584000046370150700610000237956481400127396169843725074200019600001200012000000","guesses":[0,3,4,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"301584000046370150700610000237956481400127396169843725074230019603001200012000000","guesses":[0,3,4,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"301584000046370150700610000237956481400127396169843725074230619653091200012060000","guesses":[0,3,4,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"001584000046370150700610000237956481400127396169843725074200019600001200012000000","guesses":[3,4,27,32,33,40],"retry":[0],"conflicts":[]},{"cells":"901584000046370150700610000237956481400127396169843725074200019600001200012000000","guesses":[0,3,4,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"921584600846379150703610900237956481400127396169843725074200019690001200012000000","guesses":[0,3,4,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"921584600846379152753612948237956481480127396169843725074260019690031200012090060","guesses":[0,3,4,27,32,33,40],"retry":[],"conflicts":[65]},{"cells":"001584000046370150700610000237956481400127396169843725074200019600001200012000000","guesses":[3,4,27,32,33,40],"retry":[0],"conflicts":[]},{"cells":"001504000046370150700610000237956481400127396169003725070200019600001200012000000","guesses":[3,27,32,33,40],"retry":[4],"conflicts":[]},{"cells":"001594000046370150700610000237956481400127396169003725070200019600001200012000000","guesses":[3,4,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"001594000946370150700610900237956481400127396169003725070200019690001200012009000","guesses":[3,4,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"001594000946370150700610900237956481400127396169003725070205019695001200012009000","guesses":[3,4,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"001504000046370150700610000237956481400127396169003725070200019600001200012000000","guesses":[3,27,32,33,40],"retry":[4],"conflicts":[]},{"cells":"001504000040370100700610000237956481400107390109003005070200019600001200012000000","guesses":[3,27,32,33],"retry":[40],"conflicts":[]},{"cells":"001504000040370100700610000237956481400187390109003005070200019600001200012000000","guesses":[3,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"001504000040370100700610000237956481400187392189423005070200019600001200012000000","guesses":[3,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"001594000040370100700610000237956481400187392189423005070200019600001200012000000","guesses":[3,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"001594000940370100700610900237956481400187392189423005070200019690001200012009000","guesses":[3,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"001594000940370100700610900237956481400187392189423005070205019690001200012009000","guesses":[3,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"001594000940370100700610900237956481400187392189423005070205019690001200512009500","guesses":[3,27,32,33,40],"retry":[],"conflicts":[]},{"cells":"001504000040370100700610000237956481400107390109003005070200019600001200012000000","guesses":[3,27,32,33],"retry":[40],"conflicts":[]},{"cells":"001004000040370100700610000237956481400107390109003005070200019600001200012000000","guesses":[27,32,33],"retry":[3],"conflicts":[]},{"cells":"001804000040370100700610000237956481400107390109003005070200019600001200012000000","guesses":[3,27,32,33],"retry":[],"conflicts":[]},{"cells":"001804000040370100700610000237956481400107390109403005070200019600001200012000000","guesses":[3,27,32,33],"retry":[],"conflicts":[]},{"cells":"001824000040370100700610000237956481400107390109403005070200019600001200012000000","guesses":[3,4,27,32,33],"retry":[],"conflicts":[]},{"cells":"001804000040370100700610000237956481400107390109403005070200019600001200012000000","guesses":[3,27,32,33],"retry":[4],"conflicts":[]},{"cells":"001894000040370100700610000237956481400107390109403005070200019600001200012000000","guesses":[3,4,27,32,33],"retry":[],"conflicts":[]},{"cells":"001894000940370100700610900237956481400107390109403005070200019690001200012009000","guesses":[3,4,27,32,33],"retry":[],"conflicts":[]},{"cells":"001894000940370100700610900237956481400107390109403005070208019690001200012009000","guesses":[3,4,27,32,33],"retry":[],"conflicts":[]},{"cells":"001894000940370100700610900237956481400107390109403005070208019690001200812009800","guesses":[3,4,27,32,33],"retry":[],"conflicts":[]},{"cells":"001804000040370100700610000237956481400107390109403005070200019600001200012000000","guesses":[3,27,32,33],"retry":[4],"conflicts":[]},{"cells":"001004000040370100700610000237956481400107390109003005070200019600001200012000000","guesses":[27,32,33],"retry":[3],"conflicts":[]},{"cells":"001004000040370100700610000237056080400007300109003005070200019600001200012000000","guesses":[27,32],"retry":[33],"conflicts":[]},{"cells":"001004000040370100700610000237056980400007300109003005070200019600001200012000000","guesses":[27,32,33],"retry":[],"conflicts":[]},{"cells":"001004000040370100700610000237156980400007300109003005070200019600001200012000000","guesses":[27,30,32,33],"retry":[],"conflicts":[]},{"cells":"001004000040370100700610000237156984400007301109003005070200019600001200012000000","guesses":[27,30,32,33],"retry":[],"conflicts":[]},{"cells":"001004000040370100700610000237156984400807301109003005070200019600001200012000000","guesses":[27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"001004000040370100700610000237156984400897301189403005070200019600001200012000000","guesses":[27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"001004000040370100700610000237156984400897321189423005070200019600001200012000000","guesses":[27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"001084000040370100700610000237156984400897321189423005070200019600001200012000000","guesses":[27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"001584000040370100700610000237156984400897321189423005070200019600001200012000000","guesses":[3,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"301584000040370100700610000237156984400897321189423005070200019600001200012000000","guesses":[0,3,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"301584600040370100700610000237156984400897321189423005070200019600001200012000000","guesses":[0,3,6,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"301584600046370100700610000237156984460897321189423765070260019600001200012000006","guesses":[0,3,6,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"301584600046370100700610000237156984465897321189423765073260019600001200012000006","guesses":[0,3,6,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"301584600046370100708610000237156984465897321189423765073260419604001200012000006","guesses":[0,3,6,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"301584600046370108708610540237156984465897321189423765073260419604031208012040806","guesses":[0,3,6,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"301584000040370100700610000237156984400897321189423005070200019600001200012000000","guesses":[0,3,27,30,32,33,39],"retry":[6],"conflicts":[]},{"cells":"301584700040370100700610000237156984400897321189423005070200019600001200012000000","guesses":[0,3,6,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"301584700040370100700610000237156984400897321189423675070200019600001200012000000","guesses":[0,3,6,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"301584700040370100700610000237156984400897321189423675070260019600001200012000000","guesses":[0,3,6,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"301584700040370100700610000237156984400897321189423675073260019600001200012000000","guesses":[0,3,6,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"301584700040370100700610000237156984400897321189423675073260419604001200012000000","guesses":[0,3,6,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"301584700040370100700610040237156984400897321189423675073260419604031208012040000","guesses":[0,3,6,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"301584700040370100700610843237156984400897321189423675073260419604731258012040537","guesses":[0,3,6,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"301584000040370100700610000237156984400897321189423005070200019600001200012000000","guesses":[0,3,27,30,32,33,39],"retry":[6],"conflicts":[]},{"cells":"001584000040370100700610000237156984400897321189423005070200019600001200012000000","guesses":[3,27,30,32,33,39],"retry":[0],"conflicts":[]},{"cells":"901584000040370100700610000237156984400897321189423005070200019600001200012000000","guesses":[0,3,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"901584000040370100703610000237156984400897321189423005070200019690001200012000000","guesses":[0,3,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"901584000040370100703610000237156984400897321189423005070200019690701200012900000","guesses":[0,3,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"921584000040370100703610000237156984400897321189423005070200019690701200012900000","guesses":[0,1,3,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"921584000046370100753610000237156984460897321189423005070200019690701200012900000","guesses":[0,1,3,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"921584000846370150753610000237156984465897321189423005070200019690701200012900000","guesses":[0,1,3,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"901584000040370100703610000237156984400897321189423005070200019690701200012900000","guesses":[0,3,27,30,32,33,39],"retry":[1],"conflicts":[]},{"cells":"961584000040370100703610000237156984400897321189423005070200019690701200012900000","guesses":[0,1,3,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"961584702040370100723610000237156984456897321189423005070200019690701200012900000","guesses":[0,1,3,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"961584732040372100723619008237156984456897321189423675070200019690701200012900007","guesses":[0,1,3,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"961584732040372196723619008237156984456897321189423675070260019698701203012900067","guesses":[0,1,3,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"961584732845372196723619008237156984456897321189423675374260019698741253012930067","guesses":[0,1,3,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"961584732845372196723619548237156984456897321189423675374265819698741253512930467","guesses":[0,1,3,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"961584732845372196723619548237156984456897321189423675374265819698741253512938467","guesses":[0,1,3,27,30,32,33,39],"retry":[],"conflicts":[]},{"cells":"961584732845372196723619548237156984456897321189423675374265819698741253512938467","guesses":[0,1,3,27,30,32,33,39],"retry":[],"conflicts":[]}]};
+const $=id=>document.getElementById(id), frames=report.frames, last=frames.length-1;
+const filled=f=>f.cells.replaceAll("0","").length;
+const nameOf=i=>"row "+(Math.floor(i/9)+1)+", column "+(i%9+1);
+const drops=frames.map((f,i)=>i>0&&f.guesses.length<frames[i-1].guesses.length?i:-1).filter(i=>i>0);
+const px=i=>4+i*412/last,py=f=>76-filled(f)*72/81;
+$("slider").max=last;
+let timer=null;
+const cells=Array.from({length:81},()=>{const c=document.createElement("div");c.setAttribute("role","gridcell");$("grid").append(c);return c});
+const chart='<polyline fill="none" stroke="#006e58" stroke-width="2.3" points="'+frames.map((f,i)=>px(i)+","+py(f)).join(" ")+'"/>'+drops.map(i=>'<circle cx="'+px(i)+'" cy="'+py(frames[i])+'" r="3.5" fill="#b4462a"/>').join("");
+function stop(){clearInterval(timer);timer=null;$("play").textContent=+$("slider").value===last?"Replay":"Play"}
+function show(i){
+ $("slider").value=i;
+ const f=frames[i],prev=frames[Math.max(0,i-1)];
+ $("at").textContent=i+" / "+last;$("count").textContent=filled(f);$("depth").textContent=f.guesses.length;
+ $("timeline").innerHTML=chart+'<path stroke="#173344" stroke-width="1.3" d="M'+px(i)+' 0v80"/><circle fill="#173344" cx="'+px(i)+'" cy="'+py(f)+'" r="4"/>';
+ let added=[],cleared=[];
+ cells.forEach((cell,j)=>{
+   const val=f.cells[j],old=prev.cells[j],given=frames[0].cells[j]!=="0",isGuess=f.guesses.includes(j);
+   let cls=given?"given":val==="0"?"":isGuess?"guess":"forced";
+   if(old!==val){if(val==="0"){cleared.push(j);cls="removed"}else{added.push(j);cls+=" changed"}}
+   cell.className="cell "+cls;
+   cell.textContent=val!=="0"?val:cls==="removed"?"×":"";
+   cell.setAttribute("aria-label",nameOf(j)+", "+(val==="0"?"empty":val)+", "+cls);
+ });
+ let title,body;
+ if(i===0){title="Start with the clues";body="Each cell is one token. Attention collects the digits used in its row, column and box. The network starts with no guesses."}
+ else if(i===last){title=report.solved?"Verified solution":"Loop limit or stalled state";body=report.solved?"Every row, column and box contains each digit once. All clues are unchanged. The entire network state repeated on this step.":"A partial board does not count as solved."}
+ else if(f.guesses.length<prev.guesses.length){title="Roll back a guess";body="The network cleared "+cleared.length+" cells at the latest decision depth. It remembers which digits this branch already tried."}
+ else if(f.guesses.length>prev.guesses.length){const j=f.guesses.find(j=>!prev.guesses.includes(j));title=prev.retry.length?"Try another digit":"Make a guess";body="The network placed "+f.cells[j]+" at "+nameOf(j)+". New deductions share this decision depth until another guess or rollback."}
+ else{title="Apply forced moves";body=added.length+" new placements follow from cells or units with only one possibility. The next loop checks the updated board for conflicts."}
+ $("event").textContent=title;$("explanation").textContent=body;
+ $("back").disabled=i===0;$("next").disabled=i===last;$("undo").disabled=!drops.some(j=>j>i);
+ if(i===last)stop();else if(!timer)$("play").textContent="Play";
+}
+function seek(i){stop();show(Math.min(last,Math.max(0,i)))}
+$("slider").oninput=e=>seek(+e.target.value);
+$("back").onclick=()=>seek(+$("slider").value-1);
+$("next").onclick=()=>seek(+$("slider").value+1);
+$("undo").onclick=()=>seek(drops.find(j=>j>+$("slider").value)??last);
+$("end").onclick=()=>seek(last);
+$("play").onclick=()=>{
+ if(timer){stop();return}
+ if(+$("slider").value===last)show(0);
+ $("play").textContent="Pause";timer=setInterval(()=>show(+$("slider").value+1),400);
+};
+show(0);
+</script></html>
