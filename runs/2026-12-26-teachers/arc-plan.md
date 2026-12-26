@@ -1,0 +1,11 @@
+# Maximum-reasoning comparison on LM50
+
+The requested budget is 50 sequential edits per teacher. Start five independent sessions in parallel, including a fresh Kimi K3.1 Pro. Use the strongest effort in the [OpenRouter catalog](models.json), verified at startup. Give every call the same 32,768-token completion ceiling and leave sampling at provider defaults. The effort labels are provider-specific. One probe and the short initial sessions with a superseded 200-turn prompt are excluded. Use no results or state from those trials.
+
+Keep the [original student and compiler](../2026-12-26-replication/plan.md). Every teacher starts from identical weights and sees the first 150 distinct development questions in the original order, three each turn. Use separate memory, no scores, no gradients, at most two optional reads and one accepted circuit edit per turn. Each write adds, changes or removes one circuit in the current student. Require a distinct weight digest after every edit. Keep the original validation and repair procedure. Preserve accepted edits across interruptions. No selection by performance.
+
+Freeze the final student for every teacher before scoring. The primary endpoint is ARC-Easy accuracy after 50 edits, with ARC-Challenge and OpenBookQA as secondary evaluations. Reuse the prior reserved splits and four-decimal shared-credit rule. Also report unique winners, fit on the 150 examples shown and performance on the 420 remaining development questions separately. Match the 50 edits with 50 AdamW updates on the same 150 questions, using five random initializations. Report the earlier 200-edit results only for context.
+
+Continue each programmed checkpoint with 200 full-model AdamW updates in batches of three and separately 16. Apply identical follow-on updates with a fresh optimizer to every 50-step AdamW control. For triples, continue cycling the same development permutation after presentation 150. For 16, use the prior 200-batch schedule. All 250-step comparisons match the count and order of labels. Use the previous AdamW settings and scale the first cosine schedule to 50 steps with five warmup steps.
+
+One session per teacher can compare the generated students. It cannot quantify the reliability of each teacher. Report paired uncertainty across questions separately from model randomness.

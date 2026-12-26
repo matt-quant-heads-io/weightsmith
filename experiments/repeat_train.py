@@ -96,13 +96,13 @@ def reload_model(folder, name, weight_hash, device):
     return net.to(device)
 
 
-def fit(net, train, groups, device, report=None):
+def fit(net, train, groups, device, report=None, *, lr_at=rate):
     amp = device == "cuda"
     opt = torch.optim.AdamW(net.parameters(), lr=LR, betas=(0.9, 0.95), weight_decay=0.01, fused=amp)
     net.train()
     log = []
     for i, items in enumerate(groups, 1):
-        lr = rate(i, len(groups))
+        lr = lr_at(i, len(groups))
         for group in opt.param_groups:
             group["lr"] = lr
         opt.zero_grad(set_to_none=True)
@@ -117,7 +117,7 @@ def fit(net, train, groups, device, report=None):
     return log
 
 
-def train_pair(data, out, seed, device):
+def train_pair(data, out, seed, device, *, arms=ARMS, make_batches=schedule, lr_at=rate):
     if seed not in PAIRS:
         raise ValueError("unexpected pair")
     folder = out / str(seed)
@@ -128,7 +128,7 @@ def train_pair(data, out, seed, device):
     if len(train["gold"]) != 570 or sorted(train["order"]) != list(range(570)):
         raise ValueError("wrong training data")
     records = {}
-    for name in ARMS:
+    for name in arms:
         origin = start_from(name)
         if name == "program":
             net = unpack(data, seed, device)
@@ -137,14 +137,14 @@ def train_pair(data, out, seed, device):
         else:
             net = initial(seed, device)
         before = model_hash(net)
-        groups = schedule(train["order"], name)
+        groups = make_batches(train["order"], name)
         save(folder / "progress.json", dict(arm=name, step=0))
 
         def progress(i, name=name):
             save(folder / "progress.json", dict(arm=name, step=i))
 
         start = time.monotonic()
-        log = fit(net, train, groups, device, progress) if groups else []
+        log = fit(net, train, groups, device, progress, lr_at=lr_at) if groups else []
         seconds = time.monotonic() - start
         values = predict(net, train, device)
         key = model_hash(net)
@@ -180,7 +180,7 @@ def train_pair(data, out, seed, device):
     )
 
 
-def test_pair(data, out, seed, device):
+def test_pair(data, out, seed, device, *, arms=ARMS):
     folder = out / str(seed)
     lock = read(folder / "locked.json")
     packet = read(data / "test.json")
@@ -188,7 +188,7 @@ def test_pair(data, out, seed, device):
         str(i) for i in PAIRS
     }:
         raise ValueError("incomplete or changed locks")
-    if set(lock["weights"]) != set(ARMS):
+    if set(lock["weights"]) != set(arms):
         raise ValueError("missing runs")
     results = {}
     for name, key in lock["weights"].items():

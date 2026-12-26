@@ -23,7 +23,7 @@ FINISH = tool(
 )
 
 
-def session(lab, prompt, out: Path, *, turns=24, completion=chat, model=MODEL):
+def session(lab, prompt, out: Path, *, turns=24, completion=chat, model=MODEL, profile=None):
     """Keep only public calls, measurements, costs and the selected recipe. Never store API headers."""
     out.mkdir(parents=True, exist_ok=True)
     trace = out / "trace.json"
@@ -48,6 +48,11 @@ def session(lab, prompt, out: Path, *, turns=24, completion=chat, model=MODEL):
         max_tokens=16384,
         reasoning=dict(effort="high"),
     )
+    if profile is not None:
+        from .teachers import settings
+
+        body.pop("temperature")
+        body.update(settings(profile))
     report = {**body, "usage": []}
     write(trace, report)
     from jsonschema import Draft7Validator

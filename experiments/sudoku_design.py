@@ -167,6 +167,13 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--data", type=Path, default=Path("data/sudoku"))
+    from .teachers import MODELS, Gateway, select
+
+    p.add_argument("--teacher", choices=MODELS, help="use this model's highest supported reasoning effort")
     args = p.parse_args()
     torch.set_num_threads(2)
-    session(SearchLab(args.data), PROMPT, args.out, turns=12)
+    opts = {}
+    if args.teacher:
+        profile = select(args.teacher)
+        opts = dict(profile=profile, completion=Gateway(profile))
+    session(SearchLab(args.data), PROMPT, args.out, turns=12, **opts)

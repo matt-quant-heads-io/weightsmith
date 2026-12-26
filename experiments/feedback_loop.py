@@ -385,14 +385,18 @@ def repair_tool(specs, full):
     )
 
 
-def run(session, out, limit=STEPS, completion=complete):
+def run(
+    session, out, limit=STEPS, completion=complete, *, make_request=request, study=None, total_steps=STEPS
+):
     from jsonschema import Draft7Validator
 
+    if not 1 <= limit <= total_steps <= STEPS:
+        raise ValueError("invalid round budget")
     out.mkdir(parents=True, exist_ok=True)
     ledger = out / "ledger.jsonl"
     usage = out / "usage.jsonl"
     mode = session.mode
-    opening = request(mode, [dict(role="system", content=brief(mode))], session.specs)
+    opening = make_request(mode, [dict(role="system", content=brief(mode))], session.specs)
     header = dict(
         opening=opening,
         initial=session.initial,
@@ -401,6 +405,8 @@ def run(session, out, limit=STEPS, completion=complete):
         splits=digest(ROOT / "commitment.json"),
         schedule=fingerprint(session.order),
     )
+    if study is not None:
+        header["study"] = study
     if (out / "header.json").exists():
         if json.loads((out / "header.json").read_text()) != header:
             raise ValueError("session configuration changed")
@@ -418,7 +424,7 @@ def run(session, out, limit=STEPS, completion=complete):
         view = session.view()
         messages = opening["messages"] + [dict(role="user", content=comp(view))]
         for attempt in range(9):
-            body = request(mode, messages, session.specs, attempt >= 2)
+            body = make_request(mode, messages, session.specs, attempt >= 2)
             if attempt >= 3:
                 fallback = repair_tool(session.specs, view["free"] == 0)
                 body["tools"] = [dict(type="function", function=fallback)]
@@ -436,6 +442,8 @@ def run(session, out, limit=STEPS, completion=complete):
             calls = option.get("message", {}).get("tool_calls") or []
             name = calls[0]["function"]["name"] if calls else None
             meta = {k: use.get(k) for k in ["cost", "prompt_tokens", "completion_tokens", "total_tokens"]}
+            if "reasoning_tokens" in use:
+                meta["reasoning_tokens"] = use["reasoning_tokens"]
             meta.update(
                 step=step,
                 attempt=attempt,
@@ -500,10 +508,10 @@ def run(session, out, limit=STEPS, completion=complete):
             messages.append(dict(role="tool", tool_call_id=call["id"], content=comp(reply)))
         else:
             raise RuntimeError("repair limit, resume from last completed round")
-    if len(session.history) == STEPS:
+    if len(session.history) == total_steps:
         lock = dict(
             mode=mode,
-            steps=STEPS,
+            steps=total_steps,
             header=digest(out / "header.json"),
             ledger=digest(ledger),
             program=session.programs[-1],

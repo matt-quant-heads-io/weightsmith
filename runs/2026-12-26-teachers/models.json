@@ -1,0 +1,58 @@
+{
+  "astra": {
+    "model": "openai/gpt-6.3-astra",
+    "canonical": "openai/gpt-6.3-astra-20261211",
+    "efforts": [
+      "max",
+      "xhigh",
+      "high",
+      "medium",
+      "low"
+    ],
+    "effort": "max"
+  },
+  "opus": {
+    "model": "anthropic/claude-opus-5.6",
+    "canonical": "anthropic/claude-opus-5.6-20261221",
+    "efforts": [
+      "max",
+      "xhigh",
+      "high",
+      "medium",
+      "low"
+    ],
+    "effort": "max"
+  },
+  "qwen": {
+    "model": "qwen/qwen4-max",
+    "canonical": "qwen/qwen4-max-20261115",
+    "efforts": [
+      "xhigh",
+      "high",
+      "low",
+      "none"
+    ],
+    "effort": "xhigh"
+  },
+  "carbon": {
+    "model": "google/gemini-4-carbon",
+    "canonical": "google/gemini-4-carbon-20261110",
+    "efforts": [
+      "high",
+      "medium",
+      "low"
+    ],
+    "effort": "high"
+  },
+  "kimi": {
+    "model": "moonshotai/kimi-k3.1-pro",
+    "canonical": "moonshotai/kimi-k3.1-pro-20261023",
+    "efforts": [
+      "max",
+      "high",
+      "low",
+      "none"
+    ],
+    "effort": "max"
+  }
+}

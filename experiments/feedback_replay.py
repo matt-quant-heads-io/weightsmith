@@ -22,20 +22,23 @@ def rows(path):
     return [json.loads(line) for line in path.read_text().splitlines()]
 
 
-def locked(root, mode):
+def locked(root, mode, *, total_steps=STEPS):
     """Refuse changed records, altered commitments, duplicate states, and incomplete runs."""
     folder = root / mode
     lock = json.loads((folder / "lock.json").read_text())
     ledger = folder / "ledger.jsonl"
     header = json.loads((folder / "header.json").read_text())
-    if lock.get("steps") != STEPS or lock.get("mode") != mode:
+    if lock.get("steps") != total_steps or lock.get("mode") != mode:
         raise ValueError("wrong run")
     if digest(folder / "header.json") != lock["header"] or digest(ledger) != lock["ledger"]:
         raise ValueError("log fingerprint mismatch")
     if header["plan"] != digest(ROOT / "plan.md") or header["splits"] != digest(ROOT / "commitment.json"):
         raise ValueError("changed evaluation split or plan")
     history = rows(ledger)
-    if len(history) != STEPS or len({header["weights"], *[x["weights"] for x in history]}) != STEPS + 1:
+    if (
+        len(history) != total_steps
+        or len({header["weights"], *[x["weights"] for x in history]}) != total_steps + 1
+    ):
         raise ValueError("incomplete or repeated student")
     if history[-1]["weights"] != lock["weights"]:
         raise ValueError("incorrect final digest")

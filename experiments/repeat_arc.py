@@ -60,7 +60,7 @@ def prepare(programs, data, verify_all=False):
     save(data / "train.json", train_packet(Questions(tok, records(DEV, "validation"))))
 
 
-def locks(data, out):
+def locks(data, out, *, arms=ARMS):
     digest = {}
     for seed in PAIRS:
         path = out / str(seed) / "locked.json"
@@ -72,7 +72,7 @@ def locks(data, out):
         ):
             raise ValueError("training inputs differ")
         if (
-            set(lock["weights"]) != set(ARMS)
+            set(lock["weights"]) != set(arms)
             or lock["weights"]["program"] != read(data / "sources.json")[str(seed)]["weights"]
         ):
             raise ValueError("missing checkpoint or wrong program")
@@ -141,7 +141,9 @@ def write_table(path, records):
         writer.writerows(records)
 
 
-def check_training(name, seed, records, train, lock):
+def check_training(
+    name, seed, records, train, lock, *, make_batches=schedule, lr_at=rate, initial_arm="scratch"
+):
     origin = start_from(name)
     r = records[name]
     if (
@@ -154,15 +156,15 @@ def check_training(name, seed, records, train, lock):
     expected = (
         lock["weights"][origin]
         if origin
-        else (r["weights"] if name == "program" else records["scratch"]["start"])
+        else (r["weights"] if name == "program" else records[initial_arm]["start"])
     )
     if r["start"] != expected:
         raise ValueError("wrong starting point")
-    items = schedule(train["order"], name)
+    items = make_batches(train["order"], name)
     if len(r["log"]) != r["updates"] or r["updates"] != len(items) or r["examples"] != sum(map(len, items)):
         raise ValueError("step or example count mismatch")
     for j, (i, lr, nats, norm) in enumerate(r["log"], 1):
-        if i != j or abs(lr - rate(i, len(items))) > 1e-12 or not (np.isfinite(nats) and np.isfinite(norm)):
+        if i != j or abs(lr - lr_at(i, len(items))) > 1e-12 or not (np.isfinite(nats) and np.isfinite(norm)):
             raise ValueError("invalid optimizer log")
 
 
