@@ -13,7 +13,14 @@ from experiments.feedback_loop import brief, run
 from experiments.feedback_replay import locked
 from experiments.repeat_train import LR, rate
 from experiments.teacher_arc import compare
-from experiments.teacher_program import TeacherSession, make_request, study
+from experiments.teacher_program import (
+    TeacherSession,
+    completion_for,
+    limit_notice,
+    make_request,
+    notice,
+    study,
+)
 from experiments.teacher_train import ROUNDS, learning_rate, schedule
 from experiments.teachers import MODELS, Gateway, resolve, select, settings
 
@@ -80,6 +87,39 @@ class ModelTests(unittest.TestCase):
             gateway(dict(body, reasoning=dict(effort="low")))
         with self.assertRaises(RuntimeError):
             Gateway(profile, lambda *a, **k: dict(model=MODELS["opus"]))(body)
+
+    def test_token_ceiling_on_initial_repair_and_resumed_calls(self):
+        profile = select("carbon", check=False)
+        seen = []
+
+        def reply(request, timeout):
+            self.assertEqual(request["max_tokens"], 32768)
+            self.assertEqual(request["reasoning"], {"effort": "high"})
+            seen.append(request["messages"][0]["content"])
+            return dict(model=profile["model"], choices=[dict(finish_reason="length")])
+
+        body = dict(**settings(profile), messages=[dict(role="system", content="Original")])
+        repair = dict(body, messages=body["messages"] + [dict(role="user", content="Call wsp_define.")])
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            completion_for(profile, folder, transport=reply)(body)
+            self.assertEqual(seen.pop(), "Original")
+            (folder / "ledger.jsonl").write_text('{"round":1}\n')
+            (folder / "usage.jsonl").write_text('{"step":1}\n{"step":2}\n')
+            start = completion_for(profile, folder, True, reply)
+            start(body)
+            start(repair)
+            completion_for(profile, folder, transport=reply)(body)
+            self.assertEqual(seen, ["Original\n" + notice(profile)] * 3)
+            self.assertIn("32,768 tokens per API call", seen[0])
+            self.assertIn("210 characters", seen[0])
+            self.assertEqual(body["messages"][0]["content"], "Original")
+            config = limit_notice(profile, folder, [{"step": 1}, {"step": 2}, {"step": 2}])
+            self.assertEqual((config["first_call"], config["first_step"]), (3, 2))
+            with self.assertRaisesRegex(ValueError, "call log"):
+                limit_notice(profile, folder, [{"step": 1}, {"step": 2}, {"step": 3}])
+            with self.assertRaisesRegex(ValueError, "mismatch"):
+                completion_for(select("opus", check=False), folder)
 
     def test_short_program_and_locked_resume(self):
         q = [dict(question="What emits light?", answers=["Sun", "Rock"], gold=0)] * 3

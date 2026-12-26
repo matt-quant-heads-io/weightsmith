@@ -23,7 +23,7 @@ from .science_circuits import build
 from .score_arc import bootstrap
 from .score_feedback import credits
 from .score_qa_train import stats
-from .teacher_program import TeacherSession, instructions, study
+from .teacher_program import TeacherSession, instructions, limit_notice, study
 from .teacher_train import ARMS, ROUNDS, learning_rate, schedule
 from .teachers import MODELS, ROOT, select, settings
 
@@ -48,8 +48,10 @@ def check_session(programs, name):
     seen = rows(root / "control/usage.jsonl")
     if any(x["model"] not in (profile["model"], profile["canonical"]) for x in seen):
         raise ValueError("mismatched provider model")
-    if {x["step"] for x in seen} != set(range(1, ROUNDS + 1)):
+    steps = [x["step"] for x in seen]
+    if set(steps) != set(range(1, ROUNDS + 1)) or steps != sorted(steps):
         raise ValueError("missing call records")
+    limit_notice(profile, root / "control", seen)
     for j, row in enumerate(history, 1):
         if row["round"] != j or row["parent"] != j - 1 or len(row["edits"]) != 1 or len(row["changed"]) != 1:
             raise ValueError("each step must change one circuit")
@@ -64,6 +66,8 @@ def sources(programs):
         result[str(seed)] = dict(
             teacher=name, weights=lock["weights"], decision=sha(p / "lock.json"), calls=sha(p / "usage.jsonl")
         )
+        if (p / "limit_notice.json").exists():
+            result[str(seed)]["limit_notice"] = sha(p / "limit_notice.json")
     return result
 
 
@@ -114,8 +118,10 @@ def sealed(programs, data, out):
 
 def profile_stats(programs, name):
     lock, history, _, usage = check_session(programs, name)
+    profile = select(name, check=False)
     return dict(
-        profile=select(name, check=False),
+        profile=profile,
+        limit_notice=limit_notice(profile, programs / name / "control", usage),
         calls=len(usage),
         tools=Counter((r["tool"] or "no_tool") for r in usage),
         slots=len(lock["program"]),

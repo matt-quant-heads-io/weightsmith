@@ -25,6 +25,8 @@ A model call can inspect a weight window, look up token IDs or recall earlier wo
 
 Reissue the same command for an interrupted teacher to replay its accepted edits from disk and resume. The harness rejects mismatched settings and completed sessions. The previous Kimi replication command still uses the original effort, instructions and 200-round budget.
 
+Add `--show-limits` to tell the programmer the token budget and field lengths in every system prompt, including repair calls. The session saves the exact text, first call and edit number in `control/limit_notice.json` and keeps the reminder on subsequent resumes. In the December comparison, only Carbon received the reminder, starting on call 40 during edit 8 after several truncated responses. The 32,768-token cap and reasoning settings stayed the same throughout. To keep prompts identical in a new comparison, use the same flag setting for all five teachers from the start.
+
 ## Recreate the ARC results from frozen programs
 
 The default program directory holds the published ledgers. For new sessions, add `--programs lab/teachers/arc` to every `teacher_arc` command. Use a fresh directory for the numerical checkpoints. Plan for about 6 GB of checkpoint storage plus temporary files. Adjust device indices to match the available GPUs. The example below uses five, with one teacher per GPU. Running the same jobs sequentially with fewer devices also works.
