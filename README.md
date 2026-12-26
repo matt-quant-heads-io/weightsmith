@@ -1,4 +1,9 @@
-# WeightSmith
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/weightsmith-dark.svg">
+    <img src="assets/weightsmith.svg" width="400" alt="WeightSmith">
+  </picture>
+</h1>
 
 **Can an LLM build a working neural network by writing its weights?** WeightSmith
 lets a model inspect tensors, change specific weights with a program, and test
