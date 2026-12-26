@@ -1,0 +1,9 @@
+# Repeated weight edits for multiple-choice science QA
+
+Use the untrained 50,331,648-parameter causal decoder with the existing 12,288-token BPE and initialization seed 74. The student receives no training updates. The weight programmer is Kimi K3.1 Pro. It can inspect labeled training examples and raw weight windows. It must make at least five measured edits, including a chain of at least three, and inspect edited weights. After each candidate it sees aggregate metrics for the entire ARC-Easy validation split. Use the trial it selects. Record the first successful trial separately.
+
+The score is the logit difference for the single-token strings “ yes” and “ no” at the last marker of a question and candidate pair. Choices are run separately without letters or positions. Primary accuracy shares credit equally among options tied for highest score. Also report unambiguous correct answers and tied questions. Use all official questions, including those with three or five options. This is a ranking experiment, separate from text generation.
+
+After locking the program, compare its ARC-Easy test results to the initial all-tied head, the first edit, the longest BPE choice and the largest cosine overlap between binary BPE sets. Rotate the questions by one row as a control while retaining each set of options and correct answer. Report accuracy differences and 95% paired intervals from resampling questions. A useful result would gain at least five percentage points over uniform chance and beat the simple controls. Check generalization to ARC-Challenge test once without further edits. Neither test is available to the agent or used to select a program.
+
+The teacher may know material from these public benchmarks. Do not interpret success as a general substitute for language-model pretraining. Count API calls, feedback exposure and inference separately from student optimizer updates.

@@ -1,0 +1,763 @@
+[
+  {
+    "trial": 0,
+    "examples": [
+      {
+        "question": "Which source gives Earth most of its light and heat?",
+        "options": [
+          "the sun",
+          "the soil",
+          "a muscle",
+          "a magnet"
+        ],
+        "scores": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "winners": [
+          "the sun",
+          "the soil",
+          "a muscle",
+          "a magnet"
+        ]
+      },
+      {
+        "question": "Which object goes around Earth?",
+        "options": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ],
+        "scores": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "winners": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ]
+      },
+      {
+        "question": "Which object does Earth go around?",
+        "options": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ],
+        "scores": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "winners": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ]
+      }
+    ],
+    "changes": [],
+    "connected": [
+      0,
+      0
+    ],
+    "features": 12288,
+    "weights": "5b7095dd4a3d723e4084510d5c032ac810211d8478121ce5aca402a10ebc82f5",
+    "duplicate_of": null
+  },
+  {
+    "trial": 1,
+    "examples": [
+      {
+        "question": "Which source gives Earth most of its light and heat?",
+        "options": [
+          "the sun",
+          "the soil",
+          "a muscle",
+          "a magnet"
+        ],
+        "scores": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "winners": [
+          "the sun",
+          "the soil",
+          "a muscle",
+          "a magnet"
+        ]
+      },
+      {
+        "question": "Which object goes around Earth?",
+        "options": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ],
+        "scores": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "winners": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ]
+      },
+      {
+        "question": "Which object does Earth go around?",
+        "options": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ],
+        "scores": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "winners": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ]
+      }
+    ],
+    "changes": [
+      {
+        "name": "emb",
+        "changed": 6291456,
+        "delta_norm": 2558.167724609375
+      },
+      {
+        "name": "head",
+        "changed": 1,
+        "delta_norm": 100.0
+      },
+      {
+        "name": "L0.wq",
+        "changed": 262144,
+        "delta_norm": 13.098194122314453
+      },
+      {
+        "name": "L0.wk",
+        "changed": 262144,
+        "delta_norm": 13.086983680725098
+      },
+      {
+        "name": "L0.wv",
+        "changed": 262144,
+        "delta_norm": 16.8416690826416
+      },
+      {
+        "name": "L0.wo",
+        "changed": 113,
+        "delta_norm": 10.630146026611328
+      },
+      {
+        "name": "L0.w1",
+        "changed": 1048576,
+        "delta_norm": 26.155826568603516
+      },
+      {
+        "name": "L1.wq",
+        "changed": 262144,
+        "delta_norm": 13.219766616821289
+      },
+      {
+        "name": "L1.wk",
+        "changed": 262144,
+        "delta_norm": 13.215505599975586
+      },
+      {
+        "name": "L1.wv",
+        "changed": 262144,
+        "delta_norm": 19.88789939880371
+      },
+      {
+        "name": "L1.wo",
+        "changed": 224,
+        "delta_norm": 14.966629981994629
+      },
+      {
+        "name": "L1.w1",
+        "changed": 1048576,
+        "delta_norm": 26.12446403503418
+      },
+      {
+        "name": "L2.w1",
+        "changed": 1048576,
+        "delta_norm": 33.58745574951172
+      },
+      {
+        "name": "L2.w2",
+        "changed": 336,
+        "delta_norm": 18.330303192138672
+      }
+    ],
+    "connected": [
+      64,
+      16
+    ],
+    "features": 12222,
+    "weights": "bfb88ea768363371fbc872c17d9a14541a07ce346ad02b4ed1610664a2681236",
+    "duplicate_of": null
+  },
+  {
+    "trial": 2,
+    "examples": [
+      {
+        "question": "Which source gives Earth most of its light and heat?",
+        "options": [
+          "the sun",
+          "the soil",
+          "a muscle",
+          "a magnet"
+        ],
+        "scores": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "winners": [
+          "the sun",
+          "the soil",
+          "a muscle",
+          "a magnet"
+        ]
+      },
+      {
+        "question": "Which object goes around Earth?",
+        "options": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ],
+        "scores": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "winners": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ]
+      },
+      {
+        "question": "Which object does Earth go around?",
+        "options": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ],
+        "scores": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "winners": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ]
+      }
+    ],
+    "changes": [],
+    "connected": [
+      64,
+      16
+    ],
+    "features": 12222,
+    "weights": "bfb88ea768363371fbc872c17d9a14541a07ce346ad02b4ed1610664a2681236",
+    "duplicate_of": 1
+  },
+  {
+    "trial": 3,
+    "examples": [
+      {
+        "question": "Which source gives Earth most of its light and heat?",
+        "options": [
+          "the sun",
+          "the soil",
+          "a muscle",
+          "a magnet"
+        ],
+        "scores": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "winners": [
+          "the sun",
+          "the soil",
+          "a muscle",
+          "a magnet"
+        ]
+      },
+      {
+        "question": "Which object goes around Earth?",
+        "options": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ],
+        "scores": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "winners": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ]
+      },
+      {
+        "question": "Which object does Earth go around?",
+        "options": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ],
+        "scores": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "winners": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ]
+      }
+    ],
+    "changes": [],
+    "connected": [
+      64,
+      16
+    ],
+    "features": 12222,
+    "weights": "bfb88ea768363371fbc872c17d9a14541a07ce346ad02b4ed1610664a2681236",
+    "duplicate_of": 1
+  },
+  {
+    "trial": 4,
+    "examples": [
+      {
+        "question": "Which source gives Earth most of its light and heat?",
+        "options": [
+          "the sun",
+          "the soil",
+          "a muscle",
+          "a magnet"
+        ],
+        "scores": [
+          917.8382568359375,
+          1729.460205078125,
+          885.4436645507812,
+          1731.348388671875
+        ],
+        "winners": [
+          "a magnet"
+        ]
+      },
+      {
+        "question": "Which object goes around Earth?",
+        "options": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ],
+        "scores": [
+          626.38623046875,
+          1600.17431640625,
+          627.1709594726562,
+          1709.2750244140625
+        ],
+        "winners": [
+          "a leaf"
+        ]
+      },
+      {
+        "question": "Which object does Earth go around?",
+        "options": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ],
+        "scores": [
+          520.1389770507812,
+          1317.4793701171875,
+          520.8203125,
+          1729.2086181640625
+        ],
+        "winners": [
+          "a leaf"
+        ]
+      }
+    ],
+    "changes": [
+      {
+        "name": "L0.wo",
+        "changed": 226,
+        "delta_norm": 15.033296585083008
+      },
+      {
+        "name": "L1.wo",
+        "changed": 448,
+        "delta_norm": 21.1660099029541
+      }
+    ],
+    "connected": [
+      113,
+      224
+    ],
+    "features": 12222,
+    "weights": "b734a66258a7451bedf19e272f1efbb76858f0456eba316084e1550414dd45b0",
+    "duplicate_of": null
+  },
+  {
+    "trial": 5,
+    "examples": [
+      {
+        "question": "Which source gives Earth most of its light and heat?",
+        "options": [
+          "the sun",
+          "the soil",
+          "a muscle",
+          "a magnet"
+        ],
+        "scores": [
+          0.0003754892968572676,
+          0.0003754892968572676,
+          0.0003754892968572676,
+          0.0002743507211562246
+        ],
+        "winners": [
+          "the sun",
+          "the soil",
+          "a muscle"
+        ]
+      },
+      {
+        "question": "Which object goes around Earth?",
+        "options": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ],
+        "scores": [
+          0.00023849276476539671,
+          0.00023849276476539671,
+          0.00023849276476539671,
+          0.00023849275021348149
+        ],
+        "winners": [
+          "the sun",
+          "the moon",
+          "a muscle"
+        ]
+      },
+      {
+        "question": "Which object does Earth go around?",
+        "options": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ],
+        "scores": [
+          0.00019449966202955693,
+          0.00019449966202955693,
+          0.00019449966202955693,
+          0.00019449966202955693
+        ],
+        "winners": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ]
+      }
+    ],
+    "changes": [
+      {
+        "name": "emb",
+        "changed": 246190,
+        "delta_norm": 496.1753845214844
+      },
+      {
+        "name": "head",
+        "changed": 1,
+        "delta_norm": 99.9800033569336
+      }
+    ],
+    "connected": [
+      113,
+      224
+    ],
+    "features": 112,
+    "weights": "7b38fca155ac43287c5a3c14df7e46ee9334345c88104c5484e5c5e40978154d",
+    "duplicate_of": null
+  },
+  {
+    "trial": 6,
+    "examples": [
+      {
+        "question": "Which source gives Earth most of its light and heat?",
+        "options": [
+          "the sun",
+          "the soil",
+          "a muscle",
+          "a magnet"
+        ],
+        "scores": [
+          0.09658683836460114,
+          0.06173980236053467,
+          0.0004812689439859241,
+          0.02182118408381939
+        ],
+        "winners": [
+          "the sun"
+        ]
+      },
+      {
+        "question": "Which object goes around Earth?",
+        "options": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ],
+        "scores": [
+          0.11257632076740265,
+          0.11257632076740265,
+          0.00027451879577711225,
+          0.012040432542562485
+        ],
+        "winners": [
+          "the sun",
+          "the moon"
+        ]
+      },
+      {
+        "question": "Which object does Earth go around?",
+        "options": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ],
+        "scores": [
+          0.10364247113466263,
+          0.10364247113466263,
+          0.00022548300330527127,
+          0.010953928343951702
+        ],
+        "winners": [
+          "the sun",
+          "the moon"
+        ]
+      }
+    ],
+    "changes": [
+      {
+        "name": "emb",
+        "changed": 2066,
+        "delta_norm": 25.241878509521484
+      }
+    ],
+    "connected": [
+      113,
+      224
+    ],
+    "features": 332,
+    "weights": "b10f75479e495d8a855a7b5bb6a3d82545e7cee7b629c467e12ac8c1e19af003",
+    "duplicate_of": null
+  },
+  {
+    "trial": 7,
+    "examples": [
+      {
+        "question": "Which source gives Earth most of its light and heat?",
+        "options": [
+          "the sun",
+          "the soil",
+          "a muscle",
+          "a magnet"
+        ],
+        "scores": [
+          0.08707010000944138,
+          0.055504705756902695,
+          0.0005055963410995901,
+          0.019748646765947342
+        ],
+        "winners": [
+          "the sun"
+        ]
+      },
+      {
+        "question": "Which object goes around Earth?",
+        "options": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ],
+        "scores": [
+          0.10577196627855301,
+          0.10577196627855301,
+          0.00027780752861872315,
+          0.01127889845520258
+        ],
+        "winners": [
+          "the sun",
+          "the moon"
+        ]
+      },
+      {
+        "question": "Which object does Earth go around?",
+        "options": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ],
+        "scores": [
+          0.09828783571720123,
+          0.09828783571720123,
+          0.0002361458318773657,
+          0.010373970493674278
+        ],
+        "winners": [
+          "the sun",
+          "the moon"
+        ]
+      }
+    ],
+    "changes": [
+      {
+        "name": "emb",
+        "changed": 75,
+        "delta_norm": 8.66025447845459
+      }
+    ],
+    "connected": [
+      113,
+      224
+    ],
+    "features": 397,
+    "weights": "1c17833d800d2aadff3173dc46463a57895bbf2b961a3a9b4ae44596a103a5ea",
+    "duplicate_of": null
+  },
+  {
+    "trial": 8,
+    "examples": [
+      {
+        "question": "Which source gives Earth most of its light and heat?",
+        "options": [
+          "the sun",
+          "the soil",
+          "a muscle",
+          "a magnet"
+        ],
+        "scores": [
+          0.19054585695266724,
+          0.016276350244879723,
+          0.0017098337411880493,
+          0.0058458223938941956
+        ],
+        "winners": [
+          "the sun"
+        ]
+      },
+      {
+        "question": "Which object goes around Earth?",
+        "options": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ],
+        "scores": [
+          0.2146577537059784,
+          0.21468470990657806,
+          0.0009994967840611935,
+          0.002855177503079176
+        ],
+        "winners": [
+          "the moon"
+        ]
+      },
+      {
+        "question": "Which object does Earth go around?",
+        "options": [
+          "the sun",
+          "the moon",
+          "a muscle",
+          "a leaf"
+        ],
+        "scores": [
+          0.20172616839408875,
+          0.20188896358013153,
+          0.0008764020167291164,
+          0.002582397311925888
+        ],
+        "winners": [
+          "the moon"
+        ]
+      }
+    ],
+    "changes": [
+      {
+        "name": "emb",
+        "changed": 2820,
+        "delta_norm": 45.16611099243164
+      }
+    ],
+    "connected": [
+      113,
+      224
+    ],
+    "features": 550,
+    "weights": "1673536eee2a30474df6e0c513ce4b5563e169193c8f48abfde5c2b84b14fa35",
+    "duplicate_of": null
+  }
+]

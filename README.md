@@ -1,6 +1,6 @@
 # weightsmith
 
-[Sudoku replay](runs/2026-12-26-sudoku/replay.html?raw=1) · [Try the CPU demos](#try-a-program-written-by-kimi) · [24-run study](runs/2026-12-26-persistence/README.md) · [Write a weight program](experiments/CIRCUITS.md) · [Protect specific weights](experiments/PERSISTENCE.md)
+[Sudoku replay](runs/2026-12-26-sudoku/replay.html?raw=1) · [Science QA](runs/2026-12-26-arc/README.md) · [Try the CPU demos](#try-a-program-written-by-kimi) · [24-run study](runs/2026-12-26-persistence/README.md) · [Write a weight program](experiments/CIRCUITS.md) · [Protect specific weights](experiments/PERSISTENCE.md)
 
 WeightSmith lets a model inspect a neural network, write programs that change
 its weights, and measure what those edits do. You can run a frozen program
@@ -26,6 +26,32 @@ python -m experiments.sudoku_demo --html replay.html
 [Watch it backtrack](runs/2026-12-26-sudoku/replay.html?raw=1) ·
 [Results and ablations](runs/2026-12-26-sudoku/README.md) ·
 [Read the weight programs](runs/2026-12-26-sudoku/programs.md)
+
+## Can Kimi teach a 50M transformer science by editing its weights?
+
+We gave Kimi K3.1 Pro access to matrix slices, training examples and validation
+scores after every edit. It submitted eight programs and produced six distinct
+models. The student took zero optimizer steps. We froze the selected model before
+scoring either test.
+
+| Science QA | Questions | Chance | Kimi’s program |
+|---|---:|---:|---:|
+| ARC-Easy | 2,376 | 25.02% | **30.49%** |
+| ARC-Challenge | 1,172 | 25.02% | **21.16%** |
+
+The program ranks choices using science concepts encoded in 550 token embeddings.
+It beat simple overlap on ARC-Easy and fell below chance on harder questions.
+The offline replay lets you change the trial and reverse the direction of an
+orbit question to see where the shortcut fails.
+
+```sh
+python -m experiments.qa_demo
+```
+
+[Interactive replay](runs/2026-12-26-arc/replay.html?raw=1) ·
+[Results and controls](runs/2026-12-26-arc/README.md) ·
+[The exact prompt](runs/2026-12-26-arc/prompts.md) ·
+[All eight programs](runs/2026-12-26-arc/programs.md)
 
 ## Training a 50M language model
 
