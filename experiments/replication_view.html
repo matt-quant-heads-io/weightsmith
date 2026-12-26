@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Can Kimi give AdamW a head start? · WeightSmith</title>
+<style>
+:root{--bg:#faf9f4;--ink:#152e35;--soft:#4b6569;--line:#ccd5cd;--green:#007261;--purple:#594da5;--orange:#ad4c21;--mono:ui-monospace,"Liberation Mono",monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1110px;padding:24px 32px 40px;margin:auto}
+header,.row,.filters,.choices,.key{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--ink);padding-bottom:13px}
+.brand{font-weight:700;font-size:21px;letter-spacing:-.6px}.mark{display:inline-block;background:var(--green);transform:skew(-16deg);height:15px;width:12px;box-shadow:5px -4px 0 -1px var(--bg),6px -5px 0 0 var(--green);margin:0 14px 0 2px}
+h1,h2,h3,p{margin:0}h1,h2{font:500 clamp(35px,5.1vw,54px)/1.09 Georgia,serif;letter-spacing:-1.6px;margin:24px 0 11px}h2{font-size:30px;letter-spacing:-.8px;margin:9px 0}
+.label,small,.key{font:600 12px/1.4 var(--mono);color:var(--soft)}
+.label,small{text-transform:uppercase;letter-spacing:1px}.label{color:var(--green)}
+.lede{color:var(--soft);font-size:17px;max-width:855px}
+.filters{margin:24px 0 11px}.choices{justify-content:flex-start;gap:6px}
+button,select{font:600 13px/1.4 var(--mono);border-radius:5px;padding:8px 11px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+select{max-width:100%;background:var(--bg)}
+button:hover,button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+button:focus-visible,select:focus-visible{outline:3px solid #e39c39;outline-offset:2px}
+.comparison{border-block:1px solid var(--line);margin:18px 0 24px;padding:20px 0}
+.cards{display:grid;grid-template-columns:1fr 1fr .8fr;gap:22px;margin:16px 0}
+.kimi{color:var(--green)}.adam{color:var(--purple)}.hybrid{color:var(--orange)}
+.card{border-left:3px solid currentColor;padding:0 0 0 14px}
+.card strong{display:block;font:500 clamp(29px,4vw,45px)/1.31 Georgia,serif;letter-spacing:-.8px}.card b{font-size:14px}.card span{font-size:13px;color:var(--soft)}
+.note,.caption{color:var(--soft);font-size:14px;max-width:960px}.caption{margin:14px 0 3px}
+.key{justify-content:flex-start;gap:15px;margin:16px 0 5px}
+.dot,.mean{display:inline-block;width:10px;height:10px;border:1.5px solid currentColor;border-radius:50%;margin-right:6px}.mean{border:0;background:currentColor;transform:rotate(45deg);border-radius:0}
+.grid{margin:7px 0 15px}.line{display:grid;grid-template-columns:207px 1fr 87px;align-items:center;gap:10px;min-height:41px;border-bottom:1px solid #dce3db}
+.line.group{border-top:1px solid var(--line);margin-top:10px}
+.line .title{font-weight:600;line-height:1.2}.line .score{text-align:right;font:600 15px var(--mono)}.line.disabled{opacity:.5}
+.track{position:relative;height:37px;margin:0 9px}.tick{height:100%;border-left:1px solid var(--line);position:absolute;top:0}
+.paint{position:absolute;height:3px;top:17px;background:currentColor;opacity:.42}
+.point,.diamond{position:absolute;width:10px;height:10px;transform:translate(-50%,-50%);border:1.5px solid currentColor;border-radius:50%;background:var(--bg);top:50%}
+.diamond{border-radius:0;background:currentColor;transform:translate(-50%,-50%) rotate(45deg);width:11px;height:11px;border:1px solid var(--bg)}
+.axis .title,.axis .score,.ticks{font:500 12px/1.3 var(--mono);color:var(--soft)}
+.axis,.axis .track{min-height:24px;height:24px}.ticks{position:absolute;transform:translateX(-50%)}
+.seeds{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.seed{text-align:left;padding:10px 12px;border-radius:5px;border:1px solid var(--line)}
+.seed small{display:block;font-size:11px}.seed b{display:block;font-size:17px}.seed span{font:12px var(--mono);color:var(--soft)}
+section{padding:22px 0;border-top:1px solid var(--line)}table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{border-bottom:1px solid var(--line);text-align:right;padding:9px 6px}th:first-child,td:first-child{text-align:left;padding-left:0}
+th:last-child,td:last-child{padding-right:0}th{font-size:13px;color:var(--soft)}
+footer{color:var(--soft);font-size:13px;border-top:1px solid var(--ink);padding-top:14px}
+@media(max-width:780px){main{padding:18px 20px 34px}.line{grid-template-columns:162px 1fr 70px;gap:6px;font-size:13px}.seeds{grid-template-columns:repeat(3,1fr)}.card{padding-left:8px}.cards{gap:8px}.card span{font-size:12px}.card b{font-size:13px}.line .score{font-size:13px}.lede{font-size:15px}}
+@media(max-width:590px){main{padding:16px 12px 26px}button,select{font-size:11px;padding:7px}.brand{font-size:18px}small{font-size:10px}.cards{grid-template-columns:1fr 1fr;gap:12px}.card:last-child{grid-column:1/-1}.card:last-child strong{display:inline-block;margin-left:10px;font-size:23px}.card:last-child span{display:block}.line{grid-template-columns:108px 1fr 55px;font-size:12px}.line .score{font-size:11px}.track{margin:0 6px}.axis .score,.axis .title,.ticks{font-size:10px}.seed{padding:8px}.seed span{font-size:11px}.seeds{grid-template-columns:repeat(2,1fr)}.seed b{font-size:16px}.key{font-size:11px}.wide{display:none}td,th{padding:8px 4px;font-size:12px}.filters{gap:6px}.choices{gap:4px}h2{font-size:25px}.note{font-size:13px}.label{font-size:11px}}
+.uncertainty{margin-top:10px;font-size:14px;color:var(--soft)}
+@media(max-width:430px){.ticks:nth-child(even){display:none}.axis .title{max-width:86px}.axis .track{margin:0 9px}.line.group{min-height:36px}}
+.plots{display:grid;gap:24px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
+.plots svg{width:100%;display:block;font-family:var(--mono);font-size:12px}
+.plots h3{font-size:15px;margin-bottom:5px}.series{width:20px;display:inline-block;vertical-align:middle;margin-right:6px;border-top:3px solid currentColor}
+.series.dash{border-top-style:dashed}.key .hybrid,.key .adam{font-weight:bold}
+@media(max-width:720px){.plots{grid-template-columns:minmax(0,1fr);gap:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><i class="mark"></i>WeightSmith</div><small>Replication · 5 pairs</small></header>
+<h1>Can Kimi give AdamW a head start?</h1>
+<p class="lede">Five independent Kimi sessions each made 200 weight edits to a 50M transformer. We then trained every layer for 200 steps. The matched control used AdamW for all 400 steps, on the same questions in the same order.</p>
+<div class="filters">
+<div class="choices" id="datasets"></div>
+<select aria-label="Scoring rule" id="metric"><option value="shared">Accuracy · shared ties</option><option value="strict">Unique correct</option><option value="loss">Choice loss · nats</option><option value="ties">Tie rate</option></select>
+</div>
+<div class="comparison">
+<div class="row"><div class="label">01 &nbsp; Compare two paths</div><select id="contrast" aria-label="Comparison"></select></div>
+<div class="cards" id="headline" aria-live="polite"></div>
+<div class="uncertainty" id="uncertainty"></div>
+<p class="note" id="meaning"></p>
+<div id="pairs" class="seeds"></div>
+<p class="caption">Differences use the left value minus the right. The numbers identify the AdamW seed paired with each independent Kimi session. Higher accuracy is better. Lower loss is better. The approximate 95% interval uses a paired t statistic across five runs on the same questions.</p>
+</div>
+<div class="label">02 &nbsp; All nine paths</div>
+<h2 id="heading"></h2>
+<div class="key"><span><i class="dot"></i>One run</span><span><i class="mean"></i>Mean</span><span>Range across five runs</span></div>
+<div id="plot" class="grid" role="group" aria-label="Run measurements"></div>
+<p class="caption">Kimi sees 3 questions per step. The dots span the full observed range. Batches of 16 follow the earlier training recipe. For 400 steps, the first 200 always use 3 questions. Reset gives both methods a new optimizer at the midpoint. Continuous keeps one optimizer and learning rate schedule.</p>
+<section style="margin-top:22px">
+<div class="row"><div class="label">03 &nbsp; During training</div>
+<select id="batch" aria-label="Second phase batch"><option value="3">3 questions per step</option><option value="16">16 questions per step</option></select></div>
+<h2>What happens when AdamW takes over?</h2>
+<p class="note">Both paths start a fresh optimizer after step 200. These plots track the next 200 updates on the same labeled batches. Each point averages 10 consecutive steps across all five runs.</p>
+<div class="key"><span class="hybrid"><i class="series"></i>Kimi → AdamW</span><span class="adam"><i class="series dash"></i>AdamW → AdamW</span></div>
+<div class="plots" id="training"></div>
+<p class="note">These are measurements on the current training batch before the update. The dashed horizontal guide marks the clipping threshold of 1.0. Evaluation used only the final checkpoints.</p>
+</section><section>
+<div class="label">04 &nbsp; Sudoku-Extreme</div>
+<h2>Reusing a solver and writing a new one</h2>
+<p class="note">We tested the original program and new attempts on the same 2,048 fresh grids. Each used the three original constraint blocks. Kimi supplied the other two. Only a complete valid grid with unambiguous predictions earns credit.</p>
+<table><thead><tr><th>Solver</th><th>Exact grids</th><th>Accuracy</th><th>Correct blanks</th><th class="wide">Non-finite</th></tr></thead><tbody id="sudoku"></tbody></table>
+<p class="note">Session 3 ran out of turns before choosing a solver. Its last measured attempt is diagnostic only. The supervised references use the same dimensions with four passes and no hand-written scaffold. The programmed solvers can run up to 40,000 passes.</p>
+</section>
+<footer>WeightSmith · All measurements are stored in this file. The reserved questions were scored in a previous study and remained hidden from the new programmers. The 570 development questions were used for fitting. Kimi had memory of its own actions with no performance feedback. The pretrained teacher, circuit templates and different compute budgets limit generalization claims.</footer>
+</main>
+<script>
+"use strict";
+const data=__RESULTS__;
+const $=id=>document.getElementById(id);
+const labels={easy:"ARC-Easy",hard:"ARC-Challenge",open:"OpenBookQA",development:"Development"};
+const counts={easy:"2,225",hard:"1,110",open:"498",development:"570"};
+const methods={
+ program:["Kimi only","kimi"],matched:["AdamW · 3","adam"],scratch:["AdamW · 16","adam"],
+ hybrid3:["Kimi → AdamW · 3","hybrid"],restart3:["AdamW reset · 3","adam"],continuous3:["AdamW continuous · 3","adam"],
+ hybrid16:["Kimi → AdamW · 16","hybrid"],restart16:["AdamW reset · 16","adam"],continuous16:["AdamW continuous · 16","adam"]
+};
+const options=[
+ ["400 steps · 3 questions","hybrid3","restart3","Each method sees 1,200 labeled presentations. The second 200 steps use exactly the same optimizer and batches."],
+ ["400 steps · 16 in phase two","hybrid16","restart16","Each method sees 3,800 labeled presentations. The second half uses 16 questions per update."],
+ ["400 steps · continuous control","hybrid3","continuous3","The control keeps its optimizer state and uses a single 400-step schedule. Both see 1,200 presentations."],
+ ["400 steps · continuous, larger batches","hybrid16","continuous16","The control keeps its optimizer state and uses a single 400-step schedule. Both see 3,800 presentations."],
+ ["200 steps · original comparison","program","scratch","Kimi sees 600 labeled presentations. The conventional control sees 3,200. Each starts without English pretraining in the student."],
+ ["200 steps · same examples","program","matched","Both methods see the same 600 labeled presentations. Only the optimizer has gradients."],
+ ["Effect of training Kimi’s weights","hybrid3","program","The only change within a pair is 200 additional AdamW updates on the programmed weights, using batches of three."],
+ ["Effect of training · batches of 16","hybrid16","program","This comparison adds 200 AdamW updates on the programmed weights, with 16 questions per update."]
+];
+let split="easy";
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const loss=()=>$("metric").value==="loss";
+const val=n=>loss()?n.toFixed(3):(n*100).toFixed(2)+"%";
+const sign=v=>(v>0?"+":"")+(loss()?v.toFixed(3):(100*v).toFixed(2)).replace("-","−");
+const unit=()=>loss()?" nats":" pp";
+const fmt=v=>sign(v)+unit();
+const get=key=>data.qa[split][key][$("metric").value];
+function card(k){
+ const vals=get(k),[title,cls]=methods[k];
+ return '<div class="card '+cls+'"><b>'+title+'</b><strong>'+val(mean(vals))+'</strong><span>'+val(Math.min(...vals))+' – '+val(Math.max(...vals))+'</span></div>';
+}
+function draw(){
+ const [,a,b,note]=options[$("contrast").selectedIndex];
+ for(const el of $("datasets").children)el.setAttribute("aria-pressed",el.dataset.key===split);
+ const diffs=get(a).map((x,i)=>x-get(b)[i]);
+ const lower=loss()||$("metric").value==="ties";
+ const wins=diffs.filter(x=>(lower?-x:x)>1e-10).length;
+ const avg=mean(diffs);
+ const half=2.7764451052*Math.sqrt(mean(diffs.map(x=>(x-avg)**2))/4);
+ $("uncertainty").textContent="95% interval across runs  "+sign(avg-half)+" to "+fmt(avg+half);
+ $("headline").innerHTML=card(a)+card(b)+'<div class="card"><b>Mean difference</b><strong>'+fmt(mean(diffs))+'</strong><span>Left value '+(lower?'lower':'higher')+' in '+wins+' of 5 pairs</span></div>';
+ $("meaning").textContent=note;
+ $("pairs").innerHTML=diffs.map((x,i)=>'<div class="seed"><small>Pair '+data.seeds[i]+'</small><b>'+fmt(x)+'</b><span>'+val(get(a)[i])+' − '+val(get(b)[i])+'</span></div>').join("");
+ $("heading").textContent=labels[split]+" · "+counts[split]+" questions";
+ const all=Object.keys(methods).flatMap(get),low=Math.min(...all),high=Math.max(...all);
+ const span=high-low;
+ const unitSize=loss()?(span>3?1:.1):(span>.4?.1:span>.12?.05:.02);
+ const min=Math.floor(low/unitSize)*unitSize,max=Math.max(min+unitSize,Math.ceil(high/unitSize)*unitSize);
+ const pos=x=>100*(x-min)/(max-min),ts=[0,1,2,3,4];
+ const ticks=ts.map(i=>'<div class="tick" style="left:'+i*25+'%"></div>').join("");
+ function label(t){return loss()?Number(t.toFixed(2)):Number((t*100).toFixed(1))+'%'}
+ let html='<div class="line axis"><span class="title">200 steps</span><div class="track">'+ts.map(i=>'<span class="ticks" style="left:'+i*25+'%">'+label(min+(max-min)*i/4)+'</span>').join("")+'</div><span class="score">Mean</span></div>';
+ for(const [k,[title,cls]] of Object.entries(methods)){
+    if(k==='hybrid3'||k==='hybrid16')html+='<div class="line axis group"><span class="title">400 steps · '+(k==='hybrid3'?'3 → 3':'3 → 16')+'</span></div>';
+    const values=get(k),m=mean(values),q=Math.min(...values),h=Math.max(...values);
+    const points=values.map((v,i)=>'<span class="point" style="left:'+pos(v)+'%;top:'+(9+4.5*i)+'px" title="Pair '+data.seeds[i]+' · '+val(v)+'"></span>').join("");
+    html+='<div class="line '+cls+'" aria-label="'+title+' averaged '+val(m)+'"><span class="title">'+title+'</span><div class="track">'+ticks+'<div class="paint" style="left:'+pos(q)+'%;width:'+(pos(h)-pos(q))+'%"></div>'+points+'<div class="diamond" style="left:'+pos(m)+'%" title="Mean '+val(m)+'"></div></div><span class="score">'+val(m)+'</span></div>';
+ }
+ $("plot").innerHTML=html;
+}
+for(const [k,desc] of Object.entries(labels)){
+ const btn=document.createElement("button");btn.textContent=desc;btn.dataset.key=k;
+ btn.onclick=()=>{split=k;draw()};$("datasets").append(btn);
+}
+options.forEach(([t],i)=>$("contrast").add(new Option(t,i)));
+$("metric").onchange=draw;$("contrast").onchange=draw;
+function curves(){
+ const ids=["hybrid","restart"].map(k=>k+$("batch").value);
+ function plot(metric,title){
+    const log=metric==="grad_norm";
+    const transform=x=>log?Math.log10(Math.max(x,1e-9)):x;
+    const series=ids.map(k=>data.training[k][metric]);
+    const values=series.flat().map(transform);
+    const lo=log?Math.min(0,Math.floor(Math.min(...values))):0;
+    const hi=log?Math.max(1,Math.ceil(Math.max(...values))):Math.max(.25,Math.ceil(4*Math.max(...values))*.25);
+    const x=i=>53+368*i/19, y=v=>178-159*(v-lo)/(hi-lo);
+    const format=v=>v>=100?v.toFixed(0):v<.01&&v!==0?v.toExponential(1):v.toFixed(2);
+    let svg="";
+    const grid=log?Array.from({length:hi-lo+1},(_,j)=>lo+j):[0,.25,.50,.75,1].map(u=>hi*u);
+    grid.forEach(v=>{
+       const clip=log&&v===0;
+       svg+='<path d="M53 '+y(v)+'h368" stroke="'+(clip?'#4b6569':'#ccd5cd')+'" stroke-dasharray="'+(clip?'4 4':'none')+'"/><text x="43" y="'+(y(v)+4)+'" fill="#4b6569" text-anchor="end">'+(log?Number((10**v).toPrecision(3)):v.toFixed(2))+'</text>';
+    });
+    [0,4,9,14,19].forEach(i=>svg+='<text fill="#4b6569" x="'+x(i)+'" y="200" text-anchor="middle">'+(210+10*i)+'</text>');
+    let plain=title+". ";
+    series.forEach((vals,j)=>{
+      const color=j===0?'#ad4c21':'#594da5';
+      const coords=vals.map((value,i)=>[x(i),y(transform(value))]);
+      svg+='<polyline points="'+coords.map(t=>t.join(",")).join(" ")+'" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke="'+color+'" stroke-dasharray="'+(j?'6 4':'none')+'"/>';
+      const name=j?'AdamW then AdamW':'Kimi then AdamW';
+      plain+=name+" from "+format(vals[0])+" to "+format(vals[19])+". ";
+      coords.forEach(([a,b],i)=>svg+='<circle cx="'+a+'" cy="'+b+'" r="3" fill="'+color+'"><title>'+name+', steps '+(201+i*10)+'–'+(210+i*10)+', mean '+format(vals[i])+'</title></circle>');
+    });
+    return '<div><h3>'+title+'</h3><svg role="img" aria-label="'+plain+'" viewBox="0 0 450 212">'+svg+'</svg></div>';
+ }
+ $("training").innerHTML=plot("nats","Choice loss · nats")+plot("grad_norm","Gradient norm before clipping · log scale");
+}
+$("batch").onchange=curves;
+curves();
+const names={published:'Original solver',run1:'New session 1',run2:'New session 2',unfinished3:'Unselected attempt 3',no_undo:'Original without rollback',adam77:'AdamW · 77',adam78:'AdamW · 78',adam79:'AdamW · 79'};
+$("sudoku").innerHTML=Object.keys(names).map(k=>{
+ const s=data.sudoku[k];
+ return '<tr><td>'+names[k]+'</td><td>'+Number(s.exact).toLocaleString("en-US")+'</td><td><b>'+val(s.exact/s.n)+'</b></td><td>'+val(s.blank)+'</td><td class="wide">'+(s.failed===null?'–':s.failed)+'</td></tr>';
+}).join("");
+draw();
+</script>
+</body>
+</html>

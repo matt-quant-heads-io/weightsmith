@@ -78,3 +78,14 @@ Train and test default to CUDA. The reference uses PyTorch 2.8.0, BF16 autocasti
 Every 200-step optimizer uses the original schedule. The uninterrupted arms keep their optimizer state and use one cosine decay over 400 steps. The three-question arms continue the original sequence from the 601st presentation. The larger second phase uses the original shuffled 16-question batches. Each hybrid starts with Kimi's full checkpoint, including its output rows. All layers are free to change. There is no intermediate selection or data-dependent stopping.
 
 Report means and sample standard deviations over the five runs. The paired Student t intervals use four degrees of freedom and describe variation across those five pairs, conditional on the test set. They are approximate with such a small sample. The paired question bootstrap instead resamples question indices shared by all models and keeps the five actual pairs fixed. Neither procedure accounts for changing the task, prompts, scoring rules or teacher pretraining.
+
+### Check all recorded edits and view the measurements
+
+With the pinned development split, replay a whole session locally. The audit rebuilds the recorded changes one by one and checks every weight hash and development measurement. It makes no API calls. Replace 77 with any of 78 through 81 for the other sessions.
+
+```sh
+python -m experiments.feedback_audit --root runs/2026-12-26-replication/arc/77 --arm control --out lab/audit77.json
+python -m experiments.replication_view --out lab/replay.html
+```
+
+The viewer works offline with the archived results alone. Select a split and scoring rule to compare all five pairs, including unique winners, tie rates and choice loss in nats. The training panel averages each group of ten steps over the five runs and shows gradient norms before clipping on a log scale.

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Can Kimi give AdamW a head start? · WeightSmith</title>
+<style>
+:root{--bg:#faf9f4;--ink:#152e35;--soft:#4b6569;--line:#ccd5cd;--green:#007261;--purple:#594da5;--orange:#ad4c21;--mono:ui-monospace,"Liberation Mono",monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1110px;padding:24px 32px 40px;margin:auto}
+header,.row,.filters,.choices,.key{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--ink);padding-bottom:13px}
+.brand{font-weight:700;font-size:21px;letter-spacing:-.6px}.mark{display:inline-block;background:var(--green);transform:skew(-16deg);height:15px;width:12px;box-shadow:5px -4px 0 -1px var(--bg),6px -5px 0 0 var(--green);margin:0 14px 0 2px}
+h1,h2,h3,p{margin:0}h1,h2{font:500 clamp(35px,5.1vw,54px)/1.09 Georgia,serif;letter-spacing:-1.6px;margin:24px 0 11px}h2{font-size:30px;letter-spacing:-.8px;margin:9px 0}
+.label,small,.key{font:600 12px/1.4 var(--mono);color:var(--soft)}
+.label,small{text-transform:uppercase;letter-spacing:1px}.label{color:var(--green)}
+.lede{color:var(--soft);font-size:17px;max-width:855px}
+.filters{margin:24px 0 11px}.choices{justify-content:flex-start;gap:6px}
+button,select{font:600 13px/1.4 var(--mono);border-radius:5px;padding:8px 11px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+select{max-width:100%;background:var(--bg)}
+button:hover,button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+button:focus-visible,select:focus-visible{outline:3px solid #e39c39;outline-offset:2px}
+.comparison{border-block:1px solid var(--line);margin:18px 0 24px;padding:20px 0}
+.cards{display:grid;grid-template-columns:1fr 1fr .8fr;gap:22px;margin:16px 0}
+.kimi{color:var(--green)}.adam{color:var(--purple)}.hybrid{color:var(--orange)}
+.card{border-left:3px solid currentColor;padding:0 0 0 14px}
+.card strong{display:block;font:500 clamp(29px,4vw,45px)/1.31 Georgia,serif;letter-spacing:-.8px}.card b{font-size:14px}.card span{font-size:13px;color:var(--soft)}
+.note,.caption{color:var(--soft);font-size:14px;max-width:960px}.caption{margin:14px 0 3px}
+.key{justify-content:flex-start;gap:15px;margin:16px 0 5px}
+.dot,.mean{display:inline-block;width:10px;height:10px;border:1.5px solid currentColor;border-radius:50%;margin-right:6px}.mean{border:0;background:currentColor;transform:rotate(45deg);border-radius:0}
+.grid{margin:7px 0 15px}.line{display:grid;grid-template-columns:207px 1fr 87px;align-items:center;gap:10px;min-height:41px;border-bottom:1px solid #dce3db}
+.line.group{border-top:1px solid var(--line);margin-top:10px}
+.line .title{font-weight:600;line-height:1.2}.line .score{text-align:right;font:600 15px var(--mono)}.line.disabled{opacity:.5}
+.track{position:relative;height:37px;margin:0 9px}.tick{height:100%;border-left:1px solid var(--line);position:absolute;top:0}
+.paint{position:absolute;height:3px;top:17px;background:currentColor;opacity:.42}
+.point,.diamond{position:absolute;width:10px;height:10px;transform:translate(-50%,-50%);border:1.5px solid currentColor;border-radius:50%;background:var(--bg);top:50%}
+.diamond{border-radius:0;background:currentColor;transform:translate(-50%,-50%) rotate(45deg);width:11px;height:11px;border:1px solid var(--bg)}
+.axis .title,.axis .score,.ticks{font:500 12px/1.3 var(--mono);color:var(--soft)}
+.axis,.axis .track{min-height:24px;height:24px}.ticks{position:absolute;transform:translateX(-50%)}
+.seeds{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.seed{text-align:left;padding:10px 12px;border-radius:5px;border:1px solid var(--line)}
+.seed small{display:block;font-size:11px}.seed b{display:block;font-size:17px}.seed span{font:12px var(--mono);color:var(--soft)}
+section{padding:22px 0;border-top:1px solid var(--line)}table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{border-bottom:1px solid var(--line);text-align:right;padding:9px 6px}th:first-child,td:first-child{text-align:left;padding-left:0}
+th:last-child,td:last-child{padding-right:0}th{font-size:13px;color:var(--soft)}
+footer{color:var(--soft);font-size:13px;border-top:1px solid var(--ink);padding-top:14px}
+@media(max-width:780px){main{padding:18px 20px 34px}.line{grid-template-columns:162px 1fr 70px;gap:6px;font-size:13px}.seeds{grid-template-columns:repeat(3,1fr)}.card{padding-left:8px}.cards{gap:8px}.card span{font-size:12px}.card b{font-size:13px}.line .score{font-size:13px}.lede{font-size:15px}}
+@media(max-width:590px){main{padding:16px 12px 26px}button,select{font-size:11px;padding:7px}.brand{font-size:18px}small{font-size:10px}.cards{grid-template-columns:1fr 1fr;gap:12px}.card:last-child{grid-column:1/-1}.card:last-child strong{display:inline-block;margin-left:10px;font-size:23px}.card:last-child span{display:block}.line{grid-template-columns:108px 1fr 55px;font-size:12px}.line .score{font-size:11px}.track{margin:0 6px}.axis .score,.axis .title,.ticks{font-size:10px}.seed{padding:8px}.seed span{font-size:11px}.seeds{grid-template-columns:repeat(2,1fr)}.seed b{font-size:16px}.key{font-size:11px}.wide{display:none}td,th{padding:8px 4px;font-size:12px}.filters{gap:6px}.choices{gap:4px}h2{font-size:25px}.note{font-size:13px}.label{font-size:11px}}
+.uncertainty{margin-top:10px;font-size:14px;color:var(--soft)}
+@media(max-width:430px){.ticks:nth-child(even){display:none}.axis .title{max-width:86px}.axis .track{margin:0 9px}.line.group{min-height:36px}}
+.plots{display:grid;gap:24px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
+.plots svg{width:100%;display:block;font-family:var(--mono);font-size:12px}
+.plots h3{font-size:15px;margin-bottom:5px}.series{width:20px;display:inline-block;vertical-align:middle;margin-right:6px;border-top:3px solid currentColor}
+.series.dash{border-top-style:dashed}.key .hybrid,.key .adam{font-weight:bold}
+@media(max-width:720px){.plots{grid-template-columns:minmax(0,1fr);gap:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><i class="mark"></i>WeightSmith</div><small>Replication · 5 pairs</small></header>
+<h1>Can Kimi give AdamW a head start?</h1>
+<p class="lede">Five independent Kimi sessions each made 200 weight edits to a 50M transformer. We then trained every layer for 200 steps. The matched control used AdamW for all 400 steps, on the same questions in the same order.</p>
+<div class="filters">
+<div class="choices" id="datasets"></div>
+<select aria-label="Scoring rule" id="metric"><option value="shared">Accuracy · shared ties</option><option value="strict">Unique correct</option><option value="loss">Choice loss · nats</option><option value="ties">Tie rate</option></select>
+</div>
+<div class="comparison">
+<div class="row"><div class="label">01 &nbsp; Compare two paths</div><select id="contrast" aria-label="Comparison"></select></div>
+<div class="cards" id="headline" aria-live="polite"></div>
+<div class="uncertainty" id="uncertainty"></div>
+<p class="note" id="meaning"></p>
+<div id="pairs" class="seeds"></div>
+<p class="caption">Differences use the left value minus the right. The numbers identify the AdamW seed paired with each independent Kimi session. Higher accuracy is better. Lower loss is better. The approximate 95% interval uses a paired t statistic across five runs on the same questions.</p>
+</div>
+<div class="label">02 &nbsp; All nine paths</div>
+<h2 id="heading"></h2>
+<div class="key"><span><i class="dot"></i>One run</span><span><i class="mean"></i>Mean</span><span>Range across five runs</span></div>
+<div id="plot" class="grid" role="group" aria-label="Run measurements"></div>
+<p class="caption">Kimi sees 3 questions per step. The dots span the full observed range. Batches of 16 follow the earlier training recipe. For 400 steps, the first 200 always use 3 questions. Reset gives both methods a new optimizer at the midpoint. Continuous keeps one optimizer and learning rate schedule.</p>
+<section style="margin-top:22px">
+<div class="row"><div class="label">03 &nbsp; During training</div>
+<select id="batch" aria-label="Second phase batch"><option value="3">3 questions per step</option><option value="16">16 questions per step</option></select></div>
+<h2>What happens when AdamW takes over?</h2>
+<p class="note">Both paths start a fresh optimizer after step 200. These plots track the next 200 updates on the same labeled batches. Each point averages 10 consecutive steps across all five runs.</p>
+<div class="key"><span class="hybrid"><i class="series"></i>Kimi → AdamW</span><span class="adam"><i class="series dash"></i>AdamW → AdamW</span></div>
+<div class="plots" id="training"></div>
+<p class="note">These are measurements on the current training batch before the update. The dashed horizontal guide marks the clipping threshold of 1.0. Evaluation used only the final checkpoints.</p>
+</section><section>
+<div class="label">04 &nbsp; Sudoku-Extreme</div>
+<h2>Reusing a solver and writing a new one</h2>
+<p class="note">We tested the original program and new attempts on the same 2,048 fresh grids. Each used the three original constraint blocks. Kimi supplied the other two. Only a complete valid grid with unambiguous predictions earns credit.</p>
+<table><thead><tr><th>Solver</th><th>Exact grids</th><th>Accuracy</th><th>Correct blanks</th><th class="wide">Non-finite</th></tr></thead><tbody id="sudoku"></tbody></table>
+<p class="note">Session 3 ran out of turns before choosing a solver. Its last measured attempt is diagnostic only. The supervised references use the same dimensions with four passes and no hand-written scaffold. The programmed solvers can run up to 40,000 passes.</p>
+</section>
+<footer>WeightSmith · All measurements are stored in this file. The reserved questions were scored in a previous study and remained hidden from the new programmers. The 570 development questions were used for fitting. Kimi had memory of its own actions with no performance feedback. The pretrained teacher, circuit templates and different compute budgets limit generalization claims.</footer>
+</main>
+<script>
+"use strict";
+const data={"seeds":[77,78,79,80,81],"qa":{"development":{"program":{"shared":[0.3394736842105263,0.34649122807017546,0.3555555555555555,0.4847953216374269,0.3267543859649123],"strict":[0.3298245614035088,0.3368421052631579,0.3385964912280702,0.47017543859649125,0.3157894736842105],"loss":[2.3985725854830378,2.530653997790939,2.240501539548342,1.2623348439358544,3.1675226449564144],"ties":[0.03859649122807018,0.04035087719298246,0.06315789473684211,0.05263157894736842,0.043859649122807015]},"matched":{"shared":[0.5885964912280702,0.5333333333333333,0.5470760233918128,0.4751461988304093,0.506140350877193],"strict":[0.5842105263157895,0.5333333333333333,0.5368421052631579,0.4649122807017544,0.5052631578947369],"loss":[1.3819199149553982,1.3421498659041424,1.3847164439279014,1.3806953397376212,1.3713218423735385],"ties":[0.017543859649122806,0.0,0.028070175438596492,0.02982456140350877,0.0035087719298245615]},"scratch":{"shared":[0.9982456140350877,0.9929824561403509,0.9964912280701754,0.9982456140350877,0.9964912280701754],"strict":[0.9982456140350877,0.9929824561403509,0.9964912280701754,0.9982456140350877,0.9964912280701754],"loss":[0.012764159819178361,0.019707924857476255,0.01209443738495827,0.013175817532129914,0.017271025336477366],"ties":[0.0,0.0,0.0,0.0,0.0]},"hybrid3":{"shared":[0.4165204678362573,0.4614035087719298,0.3960526315789474,0.38318713450292397,0.35423976608187135],"strict":[0.3929824561403509,0.45964912280701753,0.3929824561403509,0.3649122807017544,0.3385964912280702],"loss":[1.3858810645647268,1.2916215287570885,1.3629834238440206,1.385955528046568,1.3853331676540313],"ties":[0.08421052631578947,0.012280701754385965,0.012280701754385965,0.08771929824561403,0.056140350877192984]},"restart3":{"shared":[0.7508771929824561,0.7350877192982456,0.7017543859649122,0.6684210526315789,0.7421052631578947],"strict":[0.7508771929824561,0.7350877192982456,0.7017543859649122,0.6684210526315789,0.7421052631578947],"loss":[0.9434211389882365,1.1030135602126652,1.2122150354907304,1.094642788721498,1.1177511685854673],"ties":[0.0,0.0,0.0,0.0,0.0]},"hybrid16":{"shared":[0.9657894736842105,0.9671052631578947,0.9491228070175438,0.9736842105263158,0.9456140350877194],"strict":[0.9649122807017544,0.9666666666666667,0.9491228070175438,0.9736842105263158,0.9456140350877194],"loss":[0.17381626511457812,0.18254519979900255,0.20518055299567736,0.15684907759240757,0.23441470239323273],"ties":[0.005263157894736842,0.0017543859649122807,0.0,0.0,0.0017543859649122807]},"restart16":{"shared":[1.0,0.9982456140350877,0.9982456140350877,1.0,0.9947368421052631],"strict":[1.0,0.9982456140350877,0.9982456140350877,1.0,0.9947368421052631],"loss":[0.0032291173580258226,0.007034083236504667,0.006195755655458642,0.006639723937649327,0.012278625468585316],"ties":[0.0,0.0,0.0,0.0,0.0]},"continuous3":{"shared":[0.7649122807017544,0.6394736842105263,0.7456140350877193,0.7342105263157894,0.6175438596491228],"strict":[0.7649122807017544,0.6385964912280702,0.7456140350877193,0.7333333333333333,0.6175438596491228],"loss":[0.6756067687452161,0.9694286983482819,0.7525925840535381,0.7911534691443468,1.133037736423268],"ties":[0.0,0.0017543859649122807,0.0,0.0017543859649122807,0.0]},"continuous16":{"shared":[0.9929824561403509,0.980701754385965,0.9964912280701754,0.9912280701754386,0.9315789473684211],"strict":[0.9929824561403509,0.980701754385965,0.9964912280701754,0.9912280701754386,0.9315789473684211],"loss":[0.020007471063861554,0.06494633269592802,0.022819007207858875,0.027247929594394746,0.1896201269560405],"ties":[0.0,0.0,0.0,0.0,0.0]}},"easy":{"program":{"shared":[0.3221722846441948,0.32812734082397005,0.33273408239700375,0.35284644194756554,0.32468164794007487],"strict":[0.310561797752809,0.31685393258426964,0.3150561797752809,0.3352808988764045,0.3119101123595506],"loss":[2.5013619259624877,2.770825715973732,2.324177639715458,1.507582002800061,3.524044430614008],"ties":[0.04449438202247191,0.04269662921348315,0.07056179775280899,0.07370786516853933,0.048988764044943824]},"matched":{"shared":[0.2591760299625468,0.2640449438202247,0.2815355805243446,0.2692883895131086,0.2556554307116105],"strict":[0.25213483146067417,0.2638202247191011,0.26831460674157304,0.2642696629213483,0.25303370786516854],"loss":[1.3856718837579811,1.3863808056280467,1.385777542705716,1.3858329841597774,1.3852271570399861],"ties":[0.023820224719101123,0.0008988764044943821,0.04943820224719101,0.024269662921348314,0.00943820224719101]},"scratch":{"shared":[0.2795505617977528,0.28898876404494384,0.2791011235955056,0.28314606741573034,0.27775280898876403],"strict":[0.2795505617977528,0.28898876404494384,0.2791011235955056,0.28314606741573034,0.27775280898876403],"loss":[5.108433617842449,5.436773518785474,5.971010310832384,5.551915829067218,5.961386782068855],"ties":[0.0,0.0,0.0,0.0,0.0]},"hybrid3":{"shared":[0.300749063670412,0.2961423220973783,0.2807116104868914,0.3039325842696629,0.2867790262172285],"strict":[0.2759550561797753,0.2930337078651685,0.2746067415730337,0.27685393258426966,0.27415730337078653],"loss":[1.3857481814114598,1.5166956032517405,1.4065653380493652,1.385719196794671,1.3855024694343883],"ties":[0.09438202247191012,0.012584269662921348,0.024269662921348314,0.10921348314606742,0.04404494382022472]},"restart3":{"shared":[0.25348314606741573,0.278876404494382,0.2844943820224719,0.28337078651685393,0.27123595505617976],"strict":[0.25348314606741573,0.2786516853932584,0.2840449438202247,0.28314606741573034,0.27101123595505616],"loss":[1.4608322422765072,1.4191777635456555,1.3853805191371737,1.430507807344756,1.404956188457871],"ties":[0.0,0.0008988764044943821,0.001348314606741573,0.0008988764044943821,0.001348314606741573]},"hybrid16":{"shared":[0.33220973782771535,0.3277153558052434,0.30779026217228467,0.32704119850187263,0.31445692883895127],"strict":[0.33078651685393257,0.32719101123595506,0.30741573033707864,0.3258426966292135,0.3137078651685393],"loss":[2.3762559642297147,2.4621384413909473,2.388554807829426,2.7911739112405285,2.498661393042586],"ties":[0.006292134831460674,0.0022471910112359553,0.0035955056179775282,0.005393258426966292,0.0044943820224719105]},"restart16":{"shared":[0.28269662921348315,0.2840449438202247,0.2701123595505618,0.2804494382022472,0.2952808988764045],"strict":[0.28269662921348315,0.2840449438202247,0.2701123595505618,0.2804494382022472,0.2952808988764045],"loss":[6.862165191645351,6.31651272602065,7.063160547531443,6.265156708580164,5.50079337940779],"ties":[0.0,0.0,0.0,0.0,0.0]},"continuous3":{"shared":[0.2647191011235955,0.2750561797752809,0.27775280898876403,0.27415730337078653,0.27168539325842694],"strict":[0.2647191011235955,0.2750561797752809,0.27775280898876403,0.27415730337078653,0.27146067415730335],"loss":[2.0202006590504697,1.6821949521924897,1.7066050392437095,1.7072421571476937,1.4279909133829602],"ties":[0.0,0.0,0.0,0.0,0.00044943820224719103]},"continuous16":{"shared":[0.26741573033707866,0.28584269662921347,0.27685393258426966,0.2817977528089888,0.27146067415730335],"strict":[0.26741573033707866,0.28584269662921347,0.27685393258426966,0.2817977528089888,0.27146067415730335],"loss":[5.295391747810211,5.595623934581351,8.463930371459952,5.446772269538858,4.468372315707918],"ties":[0.0,0.0,0.0,0.0,0.0]}},"hard":{"program":{"shared":[0.23986486486486486,0.2424174174174174,0.24759759759759759,0.27777777777777773,0.23453453453453452],"strict":[0.21891891891891893,0.22252252252252253,0.22072072072072071,0.2531531531531532,0.21171171171171171],"loss":[2.9851545637623946,3.3669842526007634,2.761062010263089,1.5869525367885986,4.263598088533145],"ties":[0.07117117117117117,0.06846846846846846,0.09279279279279279,0.09099099099099099,0.08648648648648649]},"matched":{"shared":[0.23423423423423423,0.24549549549549549,0.2466966966966967,0.25563063063063063,0.2509009009009009],"strict":[0.22432432432432434,0.24414414414414415,0.22972972972972974,0.24594594594594596,0.24864864864864866],"loss":[1.3861493651461123,1.3866754342980727,1.3861451085985752,1.386251430096313,1.388443037509773],"ties":[0.02972972972972973,0.0045045045045045045,0.05945945945945946,0.032432432432432434,0.006306306306306306]},"scratch":{"shared":[0.2436936936936937,0.26216216216216215,0.25765765765765763,0.26576576576576577,0.2599099099099099],"strict":[0.24324324324324326,0.26126126126126126,0.25675675675675674,0.2648648648648649,0.2594594594594595],"loss":[5.377442048639843,5.544333266178541,6.070324098070931,5.6855580474640455,6.355676532760515],"ties":[0.0018018018018018018,0.0018018018018018018,0.0018018018018018018,0.0018018018018018018,0.0018018018018018018]},"hybrid3":{"shared":[0.2656156156156156,0.23648648648648649,0.22605105105105106,0.23370870870870872,0.25247747747747745],"strict":[0.23423423423423423,0.23063063063063063,0.21081081081081082,0.2036036036036036,0.22702702702702704],"loss":[1.386115664880486,1.5095590342278475,1.398128496750759,1.3861949324217,1.3860198804113084],"ties":[0.11261261261261261,0.02072072072072072,0.043243243243243246,0.13693693693693693,0.08558558558558559]},"restart3":{"shared":[0.24009009009009008,0.23963963963963963,0.2445945945945946,0.2671171171171171,0.21081081081081082],"strict":[0.23963963963963963,0.23873873873873874,0.24324324324324326,0.26576576576576577,0.2099099099099099],"loss":[1.4928689865749345,1.43147023886169,1.3962225835905933,1.4378768729882903,1.4412259917276773],"ties":[0.0018018018018018018,0.0018018018018018018,0.002702702702702703,0.002702702702702703,0.002702702702702703]},"hybrid16":{"shared":[0.243993993993994,0.2355855855855856,0.2641141141141141,0.262012012012012,0.2523273273273273],"strict":[0.24054054054054055,0.23243243243243245,0.26036036036036037,0.25765765765765763,0.24954954954954955],"loss":[2.7044270536705186,2.7466584340996403,2.4089671268966217,2.756083150764843,2.6549895404680135],"ties":[0.008108108108108109,0.009009009009009009,0.00990990990990991,0.011711711711711712,0.007207207207207207]},"restart16":{"shared":[0.22657657657657657,0.24054054054054055,0.2536036036036036,0.25675675675675674,0.24414414414414415],"strict":[0.22612612612612612,0.23963963963963963,0.2531531531531532,0.25585585585585585,0.24324324324324326],"loss":[7.1039625306841065,6.408063944759982,7.116328738078014,6.2767059114158705,5.931444387512453],"ties":[0.0018018018018018018,0.0018018018018018018,0.0018018018018018018,0.0018018018018018018,0.0018018018018018018]},"continuous3":{"shared":[0.24549549549549549,0.23738738738738738,0.23243243243243245,0.24684684684684685,0.21666666666666667],"strict":[0.24504504504504504,0.23693693693693693,0.23153153153153153,0.24594594594594596,0.21621621621621623],"loss":[1.990706441310737,1.705460508882328,1.7540860870917816,1.7442053079701199,1.4560645246829822],"ties":[0.0018018018018018018,0.0018018018018018018,0.0018018018018018018,0.0018018018018018018,0.0018018018018018018]},"continuous16":{"shared":[0.21441441441441442,0.2472972972972973,0.22882882882882882,0.27387387387387385,0.22252252252252253],"strict":[0.21441441441441442,0.24684684684684685,0.22792792792792793,0.27297297297297296,0.22162162162162163],"loss":[5.358269398463579,5.862921263022002,9.047084129304023,5.69289630176002,4.519882616701395],"ties":[0.0018018018018018018,0.0018018018018018018,0.0018018018018018018,0.0018018018018018018,0.0018018018018018018]}},"open":{"program":{"shared":[0.2248995983935743,0.22188755020080322,0.22958500669344042,0.24564926372155288,0.22991967871485944],"strict":[0.21285140562248997,0.20682730923694778,0.20883534136546184,0.21686746987951808,0.21285140562248997],"loss":[2.991591636537022,3.610899242163377,3.0743933173733264,1.8171934405083188,4.509560814103784],"ties":[0.04819277108433735,0.06827309236947791,0.08835341365461848,0.11244979919678715,0.06224899598393574]},"matched":{"shared":[0.27677376171352075,0.22690763052208834,0.20147255689424362,0.21954484605087013,0.26506024096385544],"strict":[0.2710843373493976,0.22690763052208834,0.1927710843373494,0.21887550200803213,0.26305220883534136],"loss":[1.3861282026743618,1.3966527068613086,1.3865231381669751,1.387631439442647,1.3878403580035015],"ties":[0.014056224899598393,0.0,0.030120481927710843,0.008032128514056224,0.004016064257028112]},"scratch":{"shared":[0.26907630522088355,0.22088353413654618,0.25301204819277107,0.24899598393574296,0.26305220883534136],"strict":[0.26907630522088355,0.22088353413654618,0.25301204819277107,0.24899598393574296,0.26305220883534136],"loss":[6.0921511549552605,7.314005999742449,6.938344995941377,6.601152280242873,6.9314940728377685],"ties":[0.0,0.0,0.0,0.0,0.0]},"hybrid3":{"shared":[0.2284136546184739,0.24564926372155288,0.25669344042838016,0.24531459170013387,0.2458165997322624],"strict":[0.20281124497991967,0.2429718875502008,0.25301204819277107,0.22289156626506024,0.23092369477911648],"loss":[1.386283168457373,1.5130936741689114,1.4169793350709137,1.386287713325941,1.386454633239884],"ties":[0.10240963855421686,0.018072289156626505,0.02610441767068273,0.10441767068273092,0.05823293172690763]},"restart3":{"shared":[0.21686746987951808,0.23092369477911648,0.24096385542168675,0.25903614457831325,0.23493975903614459],"strict":[0.21686746987951808,0.23092369477911648,0.24096385542168675,0.25903614457831325,0.23493975903614459],"loss":[1.5100603111128346,1.5161198038778143,1.4121406990266676,1.4592863021625004,1.478627726364129],"ties":[0.0,0.0,0.0,0.0,0.0]},"hybrid16":{"shared":[0.27275769745649264,0.26639892904953144,0.2536813922356091,0.24765729585006693,0.250669344042838],"strict":[0.26706827309236947,0.26305220883534136,0.25100401606425704,0.24497991967871485,0.24899598393574296],"loss":[2.5966777419103626,2.6442349739851982,2.5970047981792073,2.956719134030423,2.753051406315824],"ties":[0.02208835341365462,0.014056224899598393,0.012048192771084338,0.018072289156626505,0.020080321285140562]},"restart16":{"shared":[0.23092369477911648,0.2389558232931727,0.2389558232931727,0.2570281124497992,0.25301204819277107],"strict":[0.23092369477911648,0.2389558232931727,0.2389558232931727,0.2570281124497992,0.25301204819277107],"loss":[7.708533773362766,7.740476282413166,8.756005167338776,7.4612525755827175,6.754771265941767],"ties":[0.0,0.0,0.0,0.0,0.0]},"continuous3":{"shared":[0.25301204819277107,0.26104417670682734,0.25100401606425704,0.20682730923694778,0.20682730923694778],"strict":[0.25301204819277107,0.26104417670682734,0.25100401606425704,0.20682730923694778,0.20682730923694778],"loss":[2.4067415882419634,1.8599663287449462,1.8976428224134596,1.9049038402945428,1.5566543386967386],"ties":[0.0,0.0,0.0,0.0,0.0]},"continuous16":{"shared":[0.22289156626506024,0.2389558232931727,0.21485943775100402,0.25301204819277107,0.23493975903614459],"strict":[0.22289156626506024,0.2389558232931727,0.21485943775100402,0.25301204819277107,0.23493975903614459],"loss":[6.97652860258122,6.429282472574095,11.152178306019822,6.457916056052701,5.786471192170676],"ties":[0.0,0.0,0.0,0.0,0.0]}}},"training":{"hybrid3":{"nats":[2.3836888909339904,2.098233927488327,1.6050306463241577,1.6187574201822281,1.9205581271648406,1.7563364392518996,1.9695557022094727,1.6323170816898347,1.493649001121521,1.5601790380477905,1.4022070682048797,1.388478444814682,1.492600736618042,1.5913351893424987,1.6763021516799927,1.427395670413971,1.4434448373317719,1.4159540486335755,1.4221570694446564,1.3473272335529327],"grad_norm":[51183.46545684814,571.9399899291992,354.87993256419895,304.51940710194407,420.8993288977444,264.14503062151374,311.6397621008754,189.2658187864721,121.72344654083253,128.76161316245793,39.89113171212375,46.604068370386955,85.51512078814208,156.3969053129107,171.27201878361404,68.53224897257984,75.53636028960346,54.21397416800261,34.98366909086704,23.04456141464412]},"restart3":{"nats":[1.36897882938385,1.1862127339839936,0.9951226929575205,1.039737034738064,1.0525669575855137,1.1845269066095352,1.2382506132125854,1.362948784828186,1.3707291615009307,1.2337365424633027,1.4178742837905884,1.4068881964683533,1.3046090292930603,1.4236946105957031,1.3649525022506714,1.3673546504974365,1.4294214272499084,1.3894237220287322,1.3790505015850067,1.1670426988601685],"grad_norm":[0.3342550668865442,4.443494921922683,6.9882693243026734,12.108786391019821,13.827749675512313,7.4628839790821075,7.6641932654380795,4.111552410125732,3.9501105403900145,4.485194516181946,7.502949256896972,5.228549666404724,4.2875142931938175,4.297778031826019,3.2307990074157713,3.167369773387909,2.5657329201698302,2.371915533542633,2.1470760130882263,2.099790029525757]},"hybrid16":{"nats":[1.9196445369720458,1.5806002640724182,1.6756401526927949,1.4856568205356597,1.1209805721044541,1.243347580432892,1.1754473316669465,0.8838707059621811,0.8687401294708252,0.7983020782470703,0.6690524840354919,0.4262522840499878,0.5176180991530418,0.5265609529614449,0.3787913107872009,0.30547857731580735,0.27172844111919403,0.2551637184619904,0.23249731704592705,0.22104452915489672],"grad_norm":[9134.10491027832,258.35845428466797,246.952635345459,194.807500936985,180.00944763183594,237.13038040161132,196.6523979949951,172.39844200134277,205.73139038085938,176.6663260650635,127.12315284729004,92.96536796569825,121.87606979370118,139.59753978729248,78.9231303024292,78.60530323028564,75.06725912094116,69.72593105316162,49.76812557220459,49.0249165725708]},"restart16":{"nats":[1.3570965456962585,1.2799295055866242,1.3061118340492248,1.290297827720642,0.9441775238513946,1.0246115505695343,1.0131225717067718,0.5803731432557107,0.6012297064065933,0.4526399424672127,0.44226571850478646,0.13251193310978124,0.1334971471503377,0.17357398852705955,0.08434818316716701,0.03591436390503077,0.031056593341500047,0.02354606478220376,0.006177293351483968,0.012355253419482324],"grad_norm":[0.2095963503420353,4.121057623922825,2.4522620356082916,0.9635471859574318,5.084919958114624,5.847479903697968,4.172385201454163,4.144420285224914,10.020450353622437,5.46168799161911,4.2955763721466065,2.5753202995285394,3.6547038382291794,4.216914273500443,2.888135669231415,1.3153458499163388,1.4220188735297414,1.3518824063800274,0.268699035437312,0.2587613804126158]}},"sudoku":{"published":{"n":2048,"exact":2048,"blank":1.0,"failed":0,"fixed":2048},"no_undo":{"n":2048,"exact":369,"blank":0.39687125211194857,"failed":0,"fixed":2048},"run1":{"n":2048,"exact":770,"blank":0.505957227022437,"failed":6,"fixed":1049},"run2":{"n":2048,"exact":770,"blank":0.505957227022437,"failed":6,"fixed":1049},"unfinished3":{"n":2048,"exact":770,"blank":0.5057033554814367,"failed":10,"fixed":1049},"adam77":{"n":2048,"exact":0,"blank":0.11671962952263396,"failed":null,"fixed":null},"adam78":{"n":2048,"exact":0,"blank":0.11587047298894346,"failed":null,"fixed":null},"adam79":{"n":2048,"exact":0,"blank":0.1148374784428045,"failed":null,"fixed":null}}};
+const $=id=>document.getElementById(id);
+const labels={easy:"ARC-Easy",hard:"ARC-Challenge",open:"OpenBookQA",development:"Development"};
+const counts={easy:"2,225",hard:"1,110",open:"498",development:"570"};
+const methods={
+ program:["Kimi only","kimi"],matched:["AdamW · 3","adam"],scratch:["AdamW · 16","adam"],
+ hybrid3:["Kimi → AdamW · 3","hybrid"],restart3:["AdamW reset · 3","adam"],continuous3:["AdamW continuous · 3","adam"],
+ hybrid16:["Kimi → AdamW · 16","hybrid"],restart16:["AdamW reset · 16","adam"],continuous16:["AdamW continuous · 16","adam"]
+};
+const options=[
+ ["400 steps · 3 questions","hybrid3","restart3","Each method sees 1,200 labeled presentations. The second 200 steps use exactly the same optimizer and batches."],
+ ["400 steps · 16 in phase two","hybrid16","restart16","Each method sees 3,800 labeled presentations. The second half uses 16 questions per update."],
+ ["400 steps · continuous control","hybrid3","continuous3","The control keeps its optimizer state and uses a single 400-step schedule. Both see 1,200 presentations."],
+ ["400 steps · continuous, larger batches","hybrid16","continuous16","The control keeps its optimizer state and uses a single 400-step schedule. Both see 3,800 presentations."],
+ ["200 steps · original comparison","program","scratch","Kimi sees 600 labeled presentations. The conventional control sees 3,200. Each starts without English pretraining in the student."],
+ ["200 steps · same examples","program","matched","Both methods see the same 600 labeled presentations. Only the optimizer has gradients."],
+ ["Effect of training Kimi’s weights","hybrid3","program","The only change within a pair is 200 additional AdamW updates on the programmed weights, using batches of three."],
+ ["Effect of training · batches of 16","hybrid16","program","This comparison adds 200 AdamW updates on the programmed weights, with 16 questions per update."]
+];
+let split="easy";
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const loss=()=>$("metric").value==="loss";
+const val=n=>loss()?n.toFixed(3):(n*100).toFixed(2)+"%";
+const sign=v=>(v>0?"+":"")+(loss()?v.toFixed(3):(100*v).toFixed(2)).replace("-","−");
+const unit=()=>loss()?" nats":" pp";
+const fmt=v=>sign(v)+unit();
+const get=key=>data.qa[split][key][$("metric").value];
+function card(k){
+ const vals=get(k),[title,cls]=methods[k];
+ return '<div class="card '+cls+'"><b>'+title+'</b><strong>'+val(mean(vals))+'</strong><span>'+val(Math.min(...vals))+' – '+val(Math.max(...vals))+'</span></div>';
+}
+function draw(){
+ const [,a,b,note]=options[$("contrast").selectedIndex];
+ for(const el of $("datasets").children)el.setAttribute("aria-pressed",el.dataset.key===split);
+ const diffs=get(a).map((x,i)=>x-get(b)[i]);
+ const lower=loss()||$("metric").value==="ties";
+ const wins=diffs.filter(x=>(lower?-x:x)>1e-10).length;
+ const avg=mean(diffs);
+ const half=2.7764451052*Math.sqrt(mean(diffs.map(x=>(x-avg)**2))/4);
+ $("uncertainty").textContent="95% interval across runs  "+sign(avg-half)+" to "+fmt(avg+half);
+ $("headline").innerHTML=card(a)+card(b)+'<div class="card"><b>Mean difference</b><strong>'+fmt(mean(diffs))+'</strong><span>Left value '+(lower?'lower':'higher')+' in '+wins+' of 5 pairs</span></div>';
+ $("meaning").textContent=note;
+ $("pairs").innerHTML=diffs.map((x,i)=>'<div class="seed"><small>Pair '+data.seeds[i]+'</small><b>'+fmt(x)+'</b><span>'+val(get(a)[i])+' − '+val(get(b)[i])+'</span></div>').join("");
+ $("heading").textContent=labels[split]+" · "+counts[split]+" questions";
+ const all=Object.keys(methods).flatMap(get),low=Math.min(...all),high=Math.max(...all);
+ const span=high-low;
+ const unitSize=loss()?(span>3?1:.1):(span>.4?.1:span>.12?.05:.02);
+ const min=Math.floor(low/unitSize)*unitSize,max=Math.max(min+unitSize,Math.ceil(high/unitSize)*unitSize);
+ const pos=x=>100*(x-min)/(max-min),ts=[0,1,2,3,4];
+ const ticks=ts.map(i=>'<div class="tick" style="left:'+i*25+'%"></div>').join("");
+ function label(t){return loss()?Number(t.toFixed(2)):Number((t*100).toFixed(1))+'%'}
+ let html='<div class="line axis"><span class="title">200 steps</span><div class="track">'+ts.map(i=>'<span class="ticks" style="left:'+i*25+'%">'+label(min+(max-min)*i/4)+'</span>').join("")+'</div><span class="score">Mean</span></div>';
+ for(const [k,[title,cls]] of Object.entries(methods)){
+    if(k==='hybrid3'||k==='hybrid16')html+='<div class="line axis group"><span class="title">400 steps · '+(k==='hybrid3'?'3 → 3':'3 → 16')+'</span></div>';
+    const values=get(k),m=mean(values),q=Math.min(...values),h=Math.max(...values);
+    const points=values.map((v,i)=>'<span class="point" style="left:'+pos(v)+'%;top:'+(9+4.5*i)+'px" title="Pair '+data.seeds[i]+' · '+val(v)+'"></span>').join("");
+    html+='<div class="line '+cls+'" aria-label="'+title+' averaged '+val(m)+'"><span class="title">'+title+'</span><div class="track">'+ticks+'<div class="paint" style="left:'+pos(q)+'%;width:'+(pos(h)-pos(q))+'%"></div>'+points+'<div class="diamond" style="left:'+pos(m)+'%" title="Mean '+val(m)+'"></div></div><span class="score">'+val(m)+'</span></div>';
+ }
+ $("plot").innerHTML=html;
+}
+for(const [k,desc] of Object.entries(labels)){
+ const btn=document.createElement("button");btn.textContent=desc;btn.dataset.key=k;
+ btn.onclick=()=>{split=k;draw()};$("datasets").append(btn);
+}
+options.forEach(([t],i)=>$("contrast").add(new Option(t,i)));
+$("metric").onchange=draw;$("contrast").onchange=draw;
+function curves(){
+ const ids=["hybrid","restart"].map(k=>k+$("batch").value);
+ function plot(metric,title){
+    const log=metric==="grad_norm";
+    const transform=x=>log?Math.log10(Math.max(x,1e-9)):x;
+    const series=ids.map(k=>data.training[k][metric]);
+    const values=series.flat().map(transform);
+    const lo=log?Math.min(0,Math.floor(Math.min(...values))):0;
+    const hi=log?Math.max(1,Math.ceil(Math.max(...values))):Math.max(.25,Math.ceil(4*Math.max(...values))*.25);
+    const x=i=>53+368*i/19, y=v=>178-159*(v-lo)/(hi-lo);
+    const format=v=>v>=100?v.toFixed(0):v<.01&&v!==0?v.toExponential(1):v.toFixed(2);
+    let svg="";
+    const grid=log?Array.from({length:hi-lo+1},(_,j)=>lo+j):[0,.25,.50,.75,1].map(u=>hi*u);
+    grid.forEach(v=>{
+       const clip=log&&v===0;
+       svg+='<path d="M53 '+y(v)+'h368" stroke="'+(clip?'#4b6569':'#ccd5cd')+'" stroke-dasharray="'+(clip?'4 4':'none')+'"/><text x="43" y="'+(y(v)+4)+'" fill="#4b6569" text-anchor="end">'+(log?Number((10**v).toPrecision(3)):v.toFixed(2))+'</text>';
+    });
+    [0,4,9,14,19].forEach(i=>svg+='<text fill="#4b6569" x="'+x(i)+'" y="200" text-anchor="middle">'+(210+10*i)+'</text>');
+    let plain=title+". ";
+    series.forEach((vals,j)=>{
+      const color=j===0?'#ad4c21':'#594da5';
+      const coords=vals.map((value,i)=>[x(i),y(transform(value))]);
+      svg+='<polyline points="'+coords.map(t=>t.join(",")).join(" ")+'" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke="'+color+'" stroke-dasharray="'+(j?'6 4':'none')+'"/>';
+      const name=j?'AdamW then AdamW':'Kimi then AdamW';
+      plain+=name+" from "+format(vals[0])+" to "+format(vals[19])+". ";
+      coords.forEach(([a,b],i)=>svg+='<circle cx="'+a+'" cy="'+b+'" r="3" fill="'+color+'"><title>'+name+', steps '+(201+i*10)+'–'+(210+i*10)+', mean '+format(vals[i])+'</title></circle>');
+    });
+    return '<div><h3>'+title+'</h3><svg role="img" aria-label="'+plain+'" viewBox="0 0 450 212">'+svg+'</svg></div>';
+ }
+ $("training").innerHTML=plot("nats","Choice loss · nats")+plot("grad_norm","Gradient norm before clipping · log scale");
+}
+$("batch").onchange=curves;
+curves();
+const names={published:'Original solver',run1:'New session 1',run2:'New session 2',unfinished3:'Unselected attempt 3',no_undo:'Original without rollback',adam77:'AdamW · 77',adam78:'AdamW · 78',adam79:'AdamW · 79'};
+$("sudoku").innerHTML=Object.keys(names).map(k=>{
+ const s=data.sudoku[k];
+ return '<tr><td>'+names[k]+'</td><td>'+Number(s.exact).toLocaleString("en-US")+'</td><td><b>'+val(s.exact/s.n)+'</b></td><td>'+val(s.blank)+'</td><td class="wide">'+(s.failed===null?'–':s.failed)+'</td></tr>';
+}).join("");
+draw();
+</script>
+</body>
+</html>

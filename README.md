@@ -1,6 +1,6 @@
 # weightsmith
 
-[Sudoku replay](runs/2026-12-26-sudoku/replay.html?raw=1) · [200 edits vs. AdamW](runs/2026-12-26-feedback/README.md) · [Try the CPU demos](#try-a-program-written-by-kimi) · [24-run study](runs/2026-12-26-persistence/README.md) · [Write a weight program](experiments/CIRCUITS.md) · [Protect specific weights](experiments/PERSISTENCE.md)
+[Five-run replication](runs/2026-12-26-replication/README.md) · [Sudoku replay](runs/2026-12-26-sudoku/replay.html?raw=1) · [200 edits vs. AdamW](runs/2026-12-26-feedback/README.md) · [Try the CPU demos](#try-a-program-written-by-kimi) · [24-run study](runs/2026-12-26-persistence/README.md) · [Write a weight program](experiments/CIRCUITS.md) · [Protect specific weights](experiments/PERSISTENCE.md)
 
 WeightSmith lets a model inspect a neural network, write programs that change
 its weights, and measure what those edits do. You can run a frozen program
@@ -8,15 +8,18 @@ locally, turn specific attention heads off and compare against ordinary training
 
 ## A Sudoku solver in 1,976 nonzero weights
 
-**2,048 of 2,048 Sudoku-Extreme puzzles solved, with zero training steps.**
+**4,096 of 4,096 Sudoku-Extreme puzzles solved, with zero training steps.**
 We wrote three transformer blocks to track candidates, detect contradictions
 and choose a cell. Kimi K3.1 Pro wrote the two blocks that make decisions
 and undo failed guesses. The same five blocks run repeatedly.
 
-On the fresh sample, switching off one weight that enables rollback cut the
-score from 1,024 to 157 solved puzzles. The program uses a domain-specific
-network and up to 40,000 loops. It reached a fixed point within 4,984 loops
-on every puzzle we tested.
+In a [repeat study](runs/2026-12-26-replication/sudoku/README.md), the frozen
+solver solved 2,048 new puzzles. Disabling one rollback weight cut that to 369.
+The network can run up to 40,000 loops and needed at most 6,976 here.
+
+Writing the solver again was much less reliable. Two new Kimi sessions wrote
+different programs that each solved the same 770 grids (37.60%). A third
+session ran out of turns without choosing a solver.
 
 ```sh
 python -m pip install -r experiments/requirements.txt
@@ -26,6 +29,31 @@ python -m experiments.sudoku_demo --html replay.html
 [Watch it backtrack](runs/2026-12-26-sudoku/replay.html?raw=1) ·
 [Results and ablations](runs/2026-12-26-sudoku/README.md) ·
 [Read the weight programs](runs/2026-12-26-sudoku/programs.md)
+
+## Can Kimi give AdamW a head start?
+
+Across five new trials, **Kimi alone scored 33.21% on 2,225 reserved ARC-Easy
+questions**, beating ordinary AdamW at 28.17% in every pair. With three
+questions per step and 200 updates each, the matched AdamW score was 26.59%.
+The advantage did not carry over to ARC-Challenge or OpenBookQA.
+
+We then trained every programmed student for 200 more steps. In the control,
+one AdamW update replaced each Kimi turn on the same three labeled questions.
+Both paths started a fresh optimizer at step 201.
+
+| ARC-Easy after 400 steps | Kimi → AdamW | AdamW → AdamW | Wins |
+|---|---:|---:|---:|
+| 3 questions throughout | 29.37% | 27.43% | 4/5 |
+| 3 questions, then 16 | 32.18% | 28.25% | 5/5 |
+
+Both averages fell below Kimi alone. The smaller-batch advantage over AdamW
+was uncertain across runs and shrank from 1.94 to 0.49 points when we gave
+ties zero credit. These trials repeated the earlier questions with new
+programs and training seeds.
+
+[See all 45 results and intervals](runs/2026-12-26-replication/README.md) ·
+[Explore accuracy, loss and gradient norms](runs/2026-12-26-replication/replay.html?raw=1) ·
+[Reproduce the comparison](experiments/REPLICATION.md)
 
 ## After 200 edits, did seeing its mistakes help Kimi?
 

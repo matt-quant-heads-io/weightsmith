@@ -1,0 +1,226 @@
+{
+  "dense_cpu": {
+    "77": {
+      "cpu_easy": {
+        "n": 2225,
+        "accuracy": 0.3223970037453184,
+        "ties": 98,
+        "strict_correct": 692,
+        "nats": 2.5013615539696024,
+        "unrounded_accuracy": 0.3229213483146067
+      },
+      "gpu_easy": {
+        "n": 2225,
+        "accuracy": 0.3221722846441948,
+        "ties": 99,
+        "strict_correct": 691,
+        "nats": 2.5013619259624877,
+        "unrounded_accuracy": 0.32344569288389513
+      },
+      "comparison": {
+        "n": 8898,
+        "max_logit_error": 0.0002117156982421875,
+        "mean_logit_error": 1.0227160692885522e-05,
+        "different_credits": 3
+      }
+    },
+    "78": {
+      "cpu_easy": {
+        "n": 2225,
+        "accuracy": 0.32831460674157303,
+        "ties": 96,
+        "strict_correct": 705,
+        "nats": 2.7708269322317935,
+        "unrounded_accuracy": 0.32741573033707866
+      },
+      "gpu_easy": {
+        "n": 2225,
+        "accuracy": 0.32812734082397005,
+        "ties": 95,
+        "strict_correct": 705,
+        "nats": 2.770825715973732,
+        "unrounded_accuracy": 0.3292134831460674
+      },
+      "comparison": {
+        "n": 8898,
+        "max_logit_error": 0.0001850128173828125,
+        "mean_logit_error": 1.08434733363888e-05,
+        "different_credits": 2
+      }
+    },
+    "79": {
+      "cpu_easy": {
+        "n": 2225,
+        "accuracy": 0.332621722846442,
+        "ties": 153,
+        "strict_correct": 701,
+        "nats": 2.3241780777822414,
+        "unrounded_accuracy": 0.3315730337078652
+      },
+      "gpu_easy": {
+        "n": 2225,
+        "accuracy": 0.33273408239700375,
+        "ties": 157,
+        "strict_correct": 701,
+        "nats": 2.324177639715458,
+        "unrounded_accuracy": 0.330561797752809
+      },
+      "comparison": {
+        "n": 8898,
+        "max_logit_error": 0.00020885467529296875,
+        "mean_logit_error": 8.397493434489706e-06,
+        "different_credits": 1
+      }
+    },
+    "80": {
+      "cpu_easy": {
+        "n": 2225,
+        "accuracy": 0.3525093632958802,
+        "ties": 164,
+        "strict_correct": 745,
+        "nats": 1.5075824196247358,
+        "unrounded_accuracy": 0.35097378277153557
+      },
+      "gpu_easy": {
+        "n": 2225,
+        "accuracy": 0.35284644194756554,
+        "ties": 164,
+        "strict_correct": 746,
+        "nats": 1.507582002800061,
+        "unrounded_accuracy": 0.35385767790262174
+      },
+      "comparison": {
+        "n": 8898,
+        "max_logit_error": 0.00014162063598632812,
+        "mean_logit_error": 5.222698375273412e-06,
+        "different_credits": 2
+      }
+    },
+    "81": {
+      "cpu_easy": {
+        "n": 2225,
+        "accuracy": 0.3247940074906367,
+        "ties": 110,
+        "strict_correct": 693,
+        "nats": 3.52404537447037,
+        "unrounded_accuracy": 0.3255430711610487
+      },
+      "gpu_easy": {
+        "n": 2225,
+        "accuracy": 0.32468164794007487,
+        "ties": 109,
+        "strict_correct": 694,
+        "nats": 3.524044430614008,
+        "unrounded_accuracy": 0.3252808988764045
+      },
+      "comparison": {
+        "n": 8898,
+        "max_logit_error": 0.00017070770263671875,
+        "mean_logit_error": 1.1175127795873148e-05,
+        "different_credits": 3
+      }
+    }
+  },
+  "fast_cpu": {
+    "77": {
+      "easy": {
+        "n": 8898,
+        "max_logit_error": 0.00025844573974609375,
+        "mean_logit_error": 1.042868654525851e-05,
+        "different_credits": 3
+      },
+      "hard": {
+        "n": 4440,
+        "max_logit_error": 0.0001468658447265625,
+        "mean_logit_error": 1.0143612261394132e-05,
+        "different_credits": 3
+      },
+      "open": {
+        "n": 1992,
+        "max_logit_error": 0.0003314018249511719,
+        "mean_logit_error": 1.111446754962746e-05,
+        "different_credits": 2
+      }
+    },
+    "78": {
+      "easy": {
+        "n": 8898,
+        "max_logit_error": 0.000232696533203125,
+        "mean_logit_error": 1.0930460996461818e-05,
+        "different_credits": 4
+      },
+      "hard": {
+        "n": 4440,
+        "max_logit_error": 0.00017261505126953125,
+        "mean_logit_error": 1.0383897339436686e-05,
+        "different_credits": 4
+      },
+      "open": {
+        "n": 1992,
+        "max_logit_error": 0.0001850128173828125,
+        "mean_logit_error": 1.1332875161873134e-05,
+        "different_credits": 3
+      }
+    },
+    "79": {
+      "easy": {
+        "n": 8898,
+        "max_logit_error": 0.0001468658447265625,
+        "mean_logit_error": 8.67696362167662e-06,
+        "different_credits": 1
+      },
+      "hard": {
+        "n": 4440,
+        "max_logit_error": 0.00012969970703125,
+        "mean_logit_error": 8.574697900055495e-06,
+        "different_credits": 5
+      },
+      "open": {
+        "n": 1992,
+        "max_logit_error": 0.00020837783813476562,
+        "mean_logit_error": 9.964686936276013e-06,
+        "different_credits": 0
+      }
+    },
+    "80": {
+      "easy": {
+        "n": 8898,
+        "max_logit_error": 0.0001392364501953125,
+        "mean_logit_error": 5.152372678325615e-06,
+        "different_credits": 2
+      },
+      "hard": {
+        "n": 4440,
+        "max_logit_error": 0.00015354156494140625,
+        "mean_logit_error": 4.736333074330358e-06,
+        "different_credits": 1
+      },
+      "open": {
+        "n": 1992,
+        "max_logit_error": 0.0003294944763183594,
+        "mean_logit_error": 6.6414539338289475e-06,
+        "different_credits": 1
+      }
+    },
+    "81": {
+      "easy": {
+        "n": 8898,
+        "max_logit_error": 0.000217437744140625,
+        "mean_logit_error": 1.1464996334732745e-05,
+        "different_credits": 4
+      },
+      "hard": {
+        "n": 4440,
+        "max_logit_error": 0.00014781951904296875,
+        "mean_logit_error": 1.1152575940964648e-05,
+        "different_credits": 4
+      },
+      "open": {
+        "n": 1992,
+        "max_logit_error": 0.00031566619873046875,
+        "mean_logit_error": 1.243471371564396e-05,
+        "different_credits": 0
+      }
+    }
+  }
+}

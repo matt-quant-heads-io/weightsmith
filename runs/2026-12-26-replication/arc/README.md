@@ -12,7 +12,7 @@ We used the original LM50 scaffold and tokenizer. Each accepted change had to yi
 | [80](80/control/audit.json) | 233 | 5 | +18.07 | +5.41 | 48.48% |
 | [81](81/control/audit.json) | 221 | 3 | +14.00 | −6.23 | 32.76% |
 
-The two gain columns sum the changes in development accuracy in percentage points over 200 turns. At each turn we separate credit changes on the three visible questions from changes on the other 567. Add both columns to the initial 25% to recover the final fit, up to rounding. The other questions include items seen on different turns. Only the separate evaluation splits measure held-out performance.
+The two gain columns sum the changes in development accuracy in percentage points over 200 turns. At each turn we separate credit changes on the three visible questions from changes on the other 567. Add both columns to the initial 24.997% to recover the final fit, up to rounding. The other questions include items seen on different turns. Only the separate evaluation splits measure held-out performance.
 
 The five programs required 1,111 calls to Kimi K3.1 Pro, including repairs and reads. The 1,094 write calls comprised 1,077 patch proposals and 17 single-circuit repair calls. The harness accepted exactly 1,000 writes with 1,000 distinct resulting model hashes. Every session completed on its first launch. We replayed every edit locally, checking all weights and development measurements against the original records before evaluating on reserved questions.
 
@@ -20,4 +20,4 @@ The five programs required 1,111 calls to Kimi K3.1 Pro, including repairs and r
 
 The numbered folders contain the exact opening request, accepted edits with public notes, aggregate tool usage, explicit recall requests where present, final weights as a reproducible program, and the replay audit. The numbers identify the paired AdamW seeds. They do not seed the API. The directory name `control` follows the original comparison between two programmers with different feedback access.
 
-[Protocol](../plan.md) · [Reproduction instructions](../../../experiments/REPLICATION.md) · [Example opening](77/control/header.json) · [Edit history](77/control/ledger.jsonl) · [Final program](77/control/lock.json)
+[Results](../README.md) · [Protocol](../plan.md) · [Reproduction instructions](../../../experiments/REPLICATION.md) · [Example opening](77/control/header.json) · [Edit history](77/control/ledger.jsonl) · [Final program](77/control/lock.json)
