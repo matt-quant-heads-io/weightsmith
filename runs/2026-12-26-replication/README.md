@@ -54,7 +54,7 @@ Each cell summarizes five trials. SD measures variation across runs in percentag
 | Kimi vs AdamW × 3 | +6.62 | 5/5 | +5.16 to +8.07 | +4.82 to +8.35 |
 | Kimi → AdamW × 3 vs reset | +1.94 | 4/5 | −0.33 to +4.21 | +0.50 to +3.31 |
 | Kimi → AdamW × 3 vs continuous | +2.10 | 5/5 | +0.50 to +3.70 | +0.79 to +3.36 |
-| Kimi → AdamW × 3 vs Kimi alone | −3.85 | 0/5 | −5.40 to −2.29 | −5.27 to −2.47 |
+| Kimi → AdamW × 3 vs Kimi alone | −3.84 | 0/5 | −5.40 to −2.29 | −5.27 to −2.47 |
 | Kimi → AdamW × 16 vs reset | +3.93 | 5/5 | +2.43 to +5.43 | +2.54 to +5.34 |
 | Kimi → AdamW × 16 vs continuous | +4.52 | 5/5 | +2.99 to +6.04 | +3.04 to +5.96 |
 | Kimi → AdamW × 16 vs Kimi alone | −1.03 | 1/5 | −2.96 to +0.90 | −2.75 to +0.68 |
