@@ -1,0 +1,1 @@
+If a programmer runs out of turns after measuring a candidate but before selecting a program, keep that session as an unsuccessful selection. Also measure its last valid candidate as a separate diagnostic. This rule was added after seeing development attempts and before generating the test sample. It never replaces or upgrades the original outcome.
