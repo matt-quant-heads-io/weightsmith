@@ -1,0 +1,2270 @@
+[
+  {
+    "seed": 0,
+    "arm": "P",
+    "checkpoint": "8557ed77629fe0c87d6ba7baff47191e295bbce0e8fd318661327fbc94e3e87f",
+    "probe": "ordinary",
+    "channels": [
+      128,
+      192
+    ],
+    "final_margin_error": {
+      "intact": 1.430511474609375e-06,
+      "disabled": 9.5367431640625e-07
+    },
+    "disabled": [
+      {
+        "layer": 0,
+        "all": {
+          "log_odds": 0.0005909358151257038,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0006315187783911824,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -4.060287028551102e-05,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 1,
+        "all": {
+          "log_odds": 0.0006885561160743237,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0007075818721204996,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -1.9080936908721924e-05,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 2,
+        "all": {
+          "log_odds": 0.0009609239641577005,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.00042413128539919853,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.0005368408747017384,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 3,
+        "all": {
+          "log_odds": 0.00018016225658357143,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0002673009585123509,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -8.716573938727379e-05,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 4,
+        "all": {
+          "log_odds": -0.000775448395870626,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0001357695582555607,
+          "both_swaps": 0.0078125
+        },
+        "other": {
+          "log_odds": -0.0009112810948863626,
+          "both_swaps": 0.0078125
+        }
+      },
+      {
+        "layer": 5,
+        "all": {
+          "log_odds": -0.0007743882015347481,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 1.592002809047699e-05,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -0.0007902998477220535,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 6,
+        "all": {
+          "log_odds": 0.0914478451013565,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.007242801133543253,
+          "both_swaps": 0.0078125
+        },
+        "other": {
+          "log_odds": 0.08420505374670029,
+          "both_swaps": 0.0078125
+        }
+      },
+      {
+        "layer": 7,
+        "all": {
+          "log_odds": 0.08516085147857666,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.007188104093074799,
+          "both_swaps": 0.015625
+        },
+        "other": {
+          "log_odds": 0.07797279953956604,
+          "both_swaps": 0.015625
+        }
+      },
+      {
+        "layer": 8,
+        "all": {
+          "log_odds": 2.5631847381591797,
+          "both_swaps": 0.296875
+        },
+        "designated": {
+          "log_odds": 0.15802328288555145,
+          "both_swaps": 0.2109375
+        },
+        "other": {
+          "log_odds": 2.405161142349243,
+          "both_swaps": 0.234375
+        }
+      },
+      {
+        "layer": 9,
+        "all": {
+          "log_odds": 5.318765640258789,
+          "both_swaps": 0.625
+        },
+        "designated": {
+          "log_odds": 0.35413193702697754,
+          "both_swaps": 0.3671875
+        },
+        "other": {
+          "log_odds": 4.964634418487549,
+          "both_swaps": 0.6015625
+        }
+      },
+      {
+        "layer": 10,
+        "all": {
+          "log_odds": 6.1686577796936035,
+          "both_swaps": 0.7890625
+        },
+        "designated": {
+          "log_odds": 0.38192087411880493,
+          "both_swaps": 0.34375
+        },
+        "other": {
+          "log_odds": 5.786737442016602,
+          "both_swaps": 0.765625
+        }
+      },
+      {
+        "layer": 11,
+        "all": {
+          "log_odds": 6.0373077392578125,
+          "both_swaps": 0.9296875
+        },
+        "designated": {
+          "log_odds": 0.4453343451023102,
+          "both_swaps": 0.4140625
+        },
+        "other": {
+          "log_odds": 5.591972827911377,
+          "both_swaps": 0.90625
+        }
+      }
+    ],
+    "layers": [
+      {
+        "layer": 0,
+        "all": {
+          "log_odds": 0.0005909358151257038,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0006315187783911824,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -4.060287028551102e-05,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 1,
+        "all": {
+          "log_odds": 0.0006585642695426941,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0007050338317640126,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -4.646379966288805e-05,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 2,
+        "all": {
+          "log_odds": 0.0009303293190896511,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.00042156444396823645,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.0005088048055768013,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 3,
+        "all": {
+          "log_odds": 0.00012054853141307831,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.00025786698097363114,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -0.00013726809993386269,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 4,
+        "all": {
+          "log_odds": -0.0008245150092989206,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.00012729225272778422,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -0.0009518158622086048,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 5,
+        "all": {
+          "log_odds": -0.0008075321093201637,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 8.928458555601537e-06,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -0.0008164104074239731,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 6,
+        "all": {
+          "log_odds": 0.09049960970878601,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0071687339805066586,
+          "both_swaps": 0.0078125
+        },
+        "other": {
+          "log_odds": 0.0833309218287468,
+          "both_swaps": 0.0078125
+        }
+      },
+      {
+        "layer": 7,
+        "all": {
+          "log_odds": 0.08428777009248734,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0071113938465714455,
+          "both_swaps": 0.0078125
+        },
+        "other": {
+          "log_odds": 0.07717639952898026,
+          "both_swaps": 0.015625
+        }
+      },
+      {
+        "layer": 8,
+        "all": {
+          "log_odds": 2.530128240585327,
+          "both_swaps": 0.296875
+        },
+        "designated": {
+          "log_odds": 0.15572041273117065,
+          "both_swaps": 0.1953125
+        },
+        "other": {
+          "log_odds": 2.374408006668091,
+          "both_swaps": 0.2265625
+        }
+      },
+      {
+        "layer": 9,
+        "all": {
+          "log_odds": 5.268777847290039,
+          "both_swaps": 0.6171875
+        },
+        "designated": {
+          "log_odds": 0.3503205478191376,
+          "both_swaps": 0.375
+        },
+        "other": {
+          "log_odds": 4.91845703125,
+          "both_swaps": 0.6015625
+        }
+      },
+      {
+        "layer": 10,
+        "all": {
+          "log_odds": 6.119126796722412,
+          "both_swaps": 0.7890625
+        },
+        "designated": {
+          "log_odds": 0.37802866101264954,
+          "both_swaps": 0.359375
+        },
+        "other": {
+          "log_odds": 5.741098403930664,
+          "both_swaps": 0.765625
+        }
+      },
+      {
+        "layer": 11,
+        "all": {
+          "log_odds": 5.986144542694092,
+          "both_swaps": 0.9140625
+        },
+        "designated": {
+          "log_odds": 0.4408394694328308,
+          "both_swaps": 0.40625
+        },
+        "other": {
+          "log_odds": 5.545304775238037,
+          "both_swaps": 0.90625
+        }
+      }
+    ]
+  },
+  {
+    "seed": 0,
+    "arm": "H",
+    "checkpoint": "019bde545359f55862c77a4a951c8677e88ea15c8f7b9fe9871ecd5a3791df4a",
+    "probe": "ambiguous",
+    "channels": [
+      145,
+      193
+    ],
+    "final_margin_error": {
+      "intact": 1.0728836059570312e-06,
+      "disabled": 5.960464477539062e-07
+    },
+    "disabled": [
+      {
+        "layer": 0,
+        "all": {
+          "log_odds": -7.862108759582043e-05,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -7.862108759582043e-05,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 1,
+        "all": {
+          "log_odds": 0.0015803598798811436,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": -1.425254906499765e-13,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.0015803598798811436,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 2,
+        "all": {
+          "log_odds": -0.0020924792625010014,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0002696429437492043,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -0.0023621474392712116,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 3,
+        "all": {
+          "log_odds": 3.632879815995693e-05,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.00020221975864842534,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -0.000165893929079175,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 4,
+        "all": {
+          "log_odds": -0.0002343899104744196,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.00012034637620672584,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -0.0003546937368810177,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 5,
+        "all": {
+          "log_odds": -0.0005943507421761751,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.000178067188244313,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -0.0007724224124103785,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 6,
+        "all": {
+          "log_odds": 0.5030442476272583,
+          "both_swaps": 0.0546875
+        },
+        "designated": {
+          "log_odds": 0.24331608414649963,
+          "both_swaps": 0.2421875
+        },
+        "other": {
+          "log_odds": 0.25972816348075867,
+          "both_swaps": 0.0078125
+        }
+      },
+      {
+        "layer": 7,
+        "all": {
+          "log_odds": 0.4879279136657715,
+          "both_swaps": 0.0390625
+        },
+        "designated": {
+          "log_odds": 0.23426231741905212,
+          "both_swaps": 0.234375
+        },
+        "other": {
+          "log_odds": 0.253665566444397,
+          "both_swaps": 0.0234375
+        }
+      },
+      {
+        "layer": 8,
+        "all": {
+          "log_odds": 0.9298714995384216,
+          "both_swaps": 0.0859375
+        },
+        "designated": {
+          "log_odds": 0.3111739456653595,
+          "both_swaps": 0.296875
+        },
+        "other": {
+          "log_odds": 0.6186975240707397,
+          "both_swaps": 0.046875
+        }
+      },
+      {
+        "layer": 9,
+        "all": {
+          "log_odds": 0.9548760652542114,
+          "both_swaps": 0.1015625
+        },
+        "designated": {
+          "log_odds": 0.30777809023857117,
+          "both_swaps": 0.3046875
+        },
+        "other": {
+          "log_odds": 0.6470979452133179,
+          "both_swaps": 0.0859375
+        }
+      },
+      {
+        "layer": 10,
+        "all": {
+          "log_odds": 1.219788670539856,
+          "both_swaps": 0.1484375
+        },
+        "designated": {
+          "log_odds": 0.36606940627098083,
+          "both_swaps": 0.3203125
+        },
+        "other": {
+          "log_odds": 0.8537194728851318,
+          "both_swaps": 0.1015625
+        }
+      },
+      {
+        "layer": 11,
+        "all": {
+          "log_odds": 1.6862066984176636,
+          "both_swaps": 0.3984375
+        },
+        "designated": {
+          "log_odds": 0.602916955947876,
+          "both_swaps": 0.3359375
+        },
+        "other": {
+          "log_odds": 1.0832898616790771,
+          "both_swaps": 0.2421875
+        }
+      }
+    ],
+    "layers": [
+      {
+        "layer": 0,
+        "all": {
+          "log_odds": -7.862108759582043e-05,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -7.862108759582043e-05,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 1,
+        "all": {
+          "log_odds": 0.0015916916308924556,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 1.068332267095684e-06,
+          "both_swaps": 1.0
+        },
+        "other": {
+          "log_odds": 0.0015906377229839563,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 2,
+        "all": {
+          "log_odds": 0.04010539501905441,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.03961164504289627,
+          "both_swaps": 0.0625
+        },
+        "other": {
+          "log_odds": 0.0004937474150210619,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 3,
+        "all": {
+          "log_odds": 0.02607150189578533,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.024481292814016342,
+          "both_swaps": 0.0078125
+        },
+        "other": {
+          "log_odds": 0.0015901869628578424,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 4,
+        "all": {
+          "log_odds": 0.022090692073106766,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.020987946540117264,
+          "both_swaps": 0.0234375
+        },
+        "other": {
+          "log_odds": 0.001102777780033648,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 5,
+        "all": {
+          "log_odds": 0.020672351121902466,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.020160257816314697,
+          "both_swaps": 0.0234375
+        },
+        "other": {
+          "log_odds": 0.0005121752619743347,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 6,
+        "all": {
+          "log_odds": 0.5210729837417603,
+          "both_swaps": 0.0546875
+        },
+        "designated": {
+          "log_odds": 0.26070818305015564,
+          "both_swaps": 0.25
+        },
+        "other": {
+          "log_odds": 0.2603648900985718,
+          "both_swaps": 0.0078125
+        }
+      },
+      {
+        "layer": 7,
+        "all": {
+          "log_odds": 0.5057377815246582,
+          "both_swaps": 0.046875
+        },
+        "designated": {
+          "log_odds": 0.2510257363319397,
+          "both_swaps": 0.2578125
+        },
+        "other": {
+          "log_odds": 0.2547121047973633,
+          "both_swaps": 0.0234375
+        }
+      },
+      {
+        "layer": 8,
+        "all": {
+          "log_odds": 0.9460867643356323,
+          "both_swaps": 0.0859375
+        },
+        "designated": {
+          "log_odds": 0.3266388475894928,
+          "both_swaps": 0.3125
+        },
+        "other": {
+          "log_odds": 0.6194477677345276,
+          "both_swaps": 0.046875
+        }
+      },
+      {
+        "layer": 9,
+        "all": {
+          "log_odds": 0.971088707447052,
+          "both_swaps": 0.1015625
+        },
+        "designated": {
+          "log_odds": 0.32291674613952637,
+          "both_swaps": 0.3125
+        },
+        "other": {
+          "log_odds": 0.6481720209121704,
+          "both_swaps": 0.078125
+        }
+      },
+      {
+        "layer": 10,
+        "all": {
+          "log_odds": 1.2339011430740356,
+          "both_swaps": 0.15625
+        },
+        "designated": {
+          "log_odds": 0.37972986698150635,
+          "both_swaps": 0.3203125
+        },
+        "other": {
+          "log_odds": 0.8541713953018188,
+          "both_swaps": 0.09375
+        }
+      },
+      {
+        "layer": 11,
+        "all": {
+          "log_odds": 1.704081654548645,
+          "both_swaps": 0.3984375
+        },
+        "designated": {
+          "log_odds": 0.6196677684783936,
+          "both_swaps": 0.3359375
+        },
+        "other": {
+          "log_odds": 1.084414005279541,
+          "both_swaps": 0.2421875
+        }
+      }
+    ]
+  },
+  {
+    "seed": 1,
+    "arm": "P",
+    "checkpoint": "f41cbfe2c682372ed8e4c34fc6c84f70a7915d872150b5c3ac86bad27b594eb7",
+    "probe": "ordinary",
+    "channels": [
+      128,
+      192
+    ],
+    "final_margin_error": {
+      "intact": 1.430511474609375e-06,
+      "disabled": 9.5367431640625e-07
+    },
+    "disabled": [
+      {
+        "layer": 0,
+        "all": {
+          "log_odds": 0.0017074295319616795,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0007159158121794462,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.0009915090631693602,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 1,
+        "all": {
+          "log_odds": 0.0016854706918820739,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0007683847798034549,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.0009171147830784321,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 2,
+        "all": {
+          "log_odds": 0.0006408730987459421,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.00045775558101013303,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.00018310215091332793,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 3,
+        "all": {
+          "log_odds": 0.0006768470630049706,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.00037877264549024403,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.0002980780554935336,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 4,
+        "all": {
+          "log_odds": 0.02989266999065876,
+          "both_swaps": 0.0078125
+        },
+        "designated": {
+          "log_odds": 0.004878214094787836,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.02501445636153221,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 5,
+        "all": {
+          "log_odds": 0.029129596427083015,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.004481944255530834,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.02464766427874565,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 6,
+        "all": {
+          "log_odds": 0.025154829025268555,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.004330908879637718,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.020823966711759567,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 7,
+        "all": {
+          "log_odds": 2.17026686668396,
+          "both_swaps": 0.2265625
+        },
+        "designated": {
+          "log_odds": 0.1681109070777893,
+          "both_swaps": 0.234375
+        },
+        "other": {
+          "log_odds": 2.0021560192108154,
+          "both_swaps": 0.1484375
+        }
+      },
+      {
+        "layer": 8,
+        "all": {
+          "log_odds": 3.3557982444763184,
+          "both_swaps": 0.3125
+        },
+        "designated": {
+          "log_odds": 0.27258414030075073,
+          "both_swaps": 0.3828125
+        },
+        "other": {
+          "log_odds": 3.083214044570923,
+          "both_swaps": 0.265625
+        }
+      },
+      {
+        "layer": 9,
+        "all": {
+          "log_odds": 4.138908863067627,
+          "both_swaps": 0.4296875
+        },
+        "designated": {
+          "log_odds": 0.33207789063453674,
+          "both_swaps": 0.3828125
+        },
+        "other": {
+          "log_odds": 3.806831121444702,
+          "both_swaps": 0.3984375
+        }
+      },
+      {
+        "layer": 10,
+        "all": {
+          "log_odds": 6.1908183097839355,
+          "both_swaps": 0.7265625
+        },
+        "designated": {
+          "log_odds": 0.433682918548584,
+          "both_swaps": 0.359375
+        },
+        "other": {
+          "log_odds": 5.757135391235352,
+          "both_swaps": 0.6796875
+        }
+      },
+      {
+        "layer": 11,
+        "all": {
+          "log_odds": 5.889743804931641,
+          "both_swaps": 0.8828125
+        },
+        "designated": {
+          "log_odds": 0.47350573539733887,
+          "both_swaps": 0.328125
+        },
+        "other": {
+          "log_odds": 5.416237831115723,
+          "both_swaps": 0.8125
+        }
+      }
+    ],
+    "layers": [
+      {
+        "layer": 0,
+        "all": {
+          "log_odds": 0.0017074295319616795,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0007159158121794462,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.0009915090631693602,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 1,
+        "all": {
+          "log_odds": 0.0016668398166075349,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0007527093403041363,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.000914132921025157,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 2,
+        "all": {
+          "log_odds": 0.0006104453932493925,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.00044529407750815153,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.00016507809050381184,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 3,
+        "all": {
+          "log_odds": 0.0006527437944896519,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.00036988340434618294,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.0002828434808179736,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 4,
+        "all": {
+          "log_odds": 0.029962051659822464,
+          "both_swaps": 0.0078125
+        },
+        "designated": {
+          "log_odds": 0.00487963343039155,
+          "both_swaps": 0.0078125
+        },
+        "other": {
+          "log_odds": 0.025082441046833992,
+          "both_swaps": 0.0078125
+        }
+      },
+      {
+        "layer": 5,
+        "all": {
+          "log_odds": 0.02919592708349228,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.004496317822486162,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.024699626490473747,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 6,
+        "all": {
+          "log_odds": 0.02521529421210289,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.004359062761068344,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.020856212824583054,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 7,
+        "all": {
+          "log_odds": 2.179527521133423,
+          "both_swaps": 0.2265625
+        },
+        "designated": {
+          "log_odds": 0.1690034121274948,
+          "both_swaps": 0.2421875
+        },
+        "other": {
+          "log_odds": 2.010523796081543,
+          "both_swaps": 0.1484375
+        }
+      },
+      {
+        "layer": 8,
+        "all": {
+          "log_odds": 3.3686327934265137,
+          "both_swaps": 0.328125
+        },
+        "designated": {
+          "log_odds": 0.2739011347293854,
+          "both_swaps": 0.3828125
+        },
+        "other": {
+          "log_odds": 3.0947318077087402,
+          "both_swaps": 0.2578125
+        }
+      },
+      {
+        "layer": 9,
+        "all": {
+          "log_odds": 4.148874759674072,
+          "both_swaps": 0.421875
+        },
+        "designated": {
+          "log_odds": 0.3331857919692993,
+          "both_swaps": 0.3828125
+        },
+        "other": {
+          "log_odds": 3.8156888484954834,
+          "both_swaps": 0.3984375
+        }
+      },
+      {
+        "layer": 10,
+        "all": {
+          "log_odds": 6.1804986000061035,
+          "both_swaps": 0.7265625
+        },
+        "designated": {
+          "log_odds": 0.43368542194366455,
+          "both_swaps": 0.359375
+        },
+        "other": {
+          "log_odds": 5.746813774108887,
+          "both_swaps": 0.671875
+        }
+      },
+      {
+        "layer": 11,
+        "all": {
+          "log_odds": 5.873966693878174,
+          "both_swaps": 0.8828125
+        },
+        "designated": {
+          "log_odds": 0.47309258580207825,
+          "both_swaps": 0.328125
+        },
+        "other": {
+          "log_odds": 5.400874137878418,
+          "both_swaps": 0.8125
+        }
+      }
+    ]
+  },
+  {
+    "seed": 1,
+    "arm": "H",
+    "checkpoint": "da65e7bd7873ad34d937b92da24b77bc833bdea70cabf5d8c5fa297a0d2692e5",
+    "probe": "ambiguous",
+    "channels": [
+      145,
+      193
+    ],
+    "final_margin_error": {
+      "intact": 1.430511474609375e-06,
+      "disabled": 1.1920928955078125e-06
+    },
+    "disabled": [
+      {
+        "layer": 0,
+        "all": {
+          "log_odds": 0.0005027975421398878,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.0005027975421398878,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 1,
+        "all": {
+          "log_odds": 0.0010343203321099281,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": -1.9175060031548924e-13,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.0010343203321099281,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 2,
+        "all": {
+          "log_odds": 0.0012323823757469654,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": -0.0004068307753186673,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.0016392362304031849,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 3,
+        "all": {
+          "log_odds": 0.0009464386384934187,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": -0.00015815492952242494,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.0011045807041227818,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 4,
+        "all": {
+          "log_odds": 0.0005327359540387988,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": -0.0001553838374093175,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.0006881410954520106,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 5,
+        "all": {
+          "log_odds": 0.0025821072049438953,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.00012686924310401082,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.0024552324321120977,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 6,
+        "all": {
+          "log_odds": 0.0028557153418660164,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 7.846762309782207e-05,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.0027772639878094196,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 7,
+        "all": {
+          "log_odds": 0.5598604679107666,
+          "both_swaps": 0.0625
+        },
+        "designated": {
+          "log_odds": 0.2541450262069702,
+          "both_swaps": 0.2265625
+        },
+        "other": {
+          "log_odds": 0.3057154417037964,
+          "both_swaps": 0.0390625
+        }
+      },
+      {
+        "layer": 8,
+        "all": {
+          "log_odds": 1.256485939025879,
+          "both_swaps": 0.125
+        },
+        "designated": {
+          "log_odds": 0.4907519817352295,
+          "both_swaps": 0.375
+        },
+        "other": {
+          "log_odds": 0.7657339572906494,
+          "both_swaps": 0.078125
+        }
+      },
+      {
+        "layer": 9,
+        "all": {
+          "log_odds": 1.6653305292129517,
+          "both_swaps": 0.1953125
+        },
+        "designated": {
+          "log_odds": 0.5381209850311279,
+          "both_swaps": 0.3828125
+        },
+        "other": {
+          "log_odds": 1.1272095441818237,
+          "both_swaps": 0.1171875
+        }
+      },
+      {
+        "layer": 10,
+        "all": {
+          "log_odds": 1.7390601634979248,
+          "both_swaps": 0.28125
+        },
+        "designated": {
+          "log_odds": 0.5335779786109924,
+          "both_swaps": 0.34375
+        },
+        "other": {
+          "log_odds": 1.2054821252822876,
+          "both_swaps": 0.1875
+        }
+      },
+      {
+        "layer": 11,
+        "all": {
+          "log_odds": 2.3045856952667236,
+          "both_swaps": 0.46875
+        },
+        "designated": {
+          "log_odds": 0.817344069480896,
+          "both_swaps": 0.4140625
+        },
+        "other": {
+          "log_odds": 1.4872416257858276,
+          "both_swaps": 0.3828125
+        }
+      }
+    ],
+    "layers": [
+      {
+        "layer": 0,
+        "all": {
+          "log_odds": 0.0005027975421398878,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.0005027975421398878,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 1,
+        "all": {
+          "log_odds": 0.0010222259443253279,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 9.811524250835646e-07,
+          "both_swaps": 1.0
+        },
+        "other": {
+          "log_odds": 0.0010212340857833624,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 2,
+        "all": {
+          "log_odds": 0.04704826697707176,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.04156633839011192,
+          "both_swaps": 0.0234375
+        },
+        "other": {
+          "log_odds": 0.00548193883150816,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 3,
+        "all": {
+          "log_odds": 0.02889733761548996,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.025998329743742943,
+          "both_swaps": 0.0390625
+        },
+        "other": {
+          "log_odds": 0.002899019978940487,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 4,
+        "all": {
+          "log_odds": 0.025525115430355072,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.02301524579524994,
+          "both_swaps": 0.0234375
+        },
+        "other": {
+          "log_odds": 0.0025098598562180996,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 5,
+        "all": {
+          "log_odds": 0.02531430684030056,
+          "both_swaps": 0.0078125
+        },
+        "designated": {
+          "log_odds": 0.0211154967546463,
+          "both_swaps": 0.03125
+        },
+        "other": {
+          "log_odds": 0.004198829643428326,
+          "both_swaps": 0.0078125
+        }
+      },
+      {
+        "layer": 6,
+        "all": {
+          "log_odds": 0.024251660332083702,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.020110830664634705,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.0041408417746424675,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 7,
+        "all": {
+          "log_odds": 0.5799235105514526,
+          "both_swaps": 0.0703125
+        },
+        "designated": {
+          "log_odds": 0.27256327867507935,
+          "both_swaps": 0.234375
+        },
+        "other": {
+          "log_odds": 0.30736029148101807,
+          "both_swaps": 0.0390625
+        }
+      },
+      {
+        "layer": 8,
+        "all": {
+          "log_odds": 1.274770975112915,
+          "both_swaps": 0.125
+        },
+        "designated": {
+          "log_odds": 0.5070418119430542,
+          "both_swaps": 0.3828125
+        },
+        "other": {
+          "log_odds": 0.7677291631698608,
+          "both_swaps": 0.078125
+        }
+      },
+      {
+        "layer": 9,
+        "all": {
+          "log_odds": 1.6830942630767822,
+          "both_swaps": 0.1953125
+        },
+        "designated": {
+          "log_odds": 0.553593635559082,
+          "both_swaps": 0.3828125
+        },
+        "other": {
+          "log_odds": 1.1295005083084106,
+          "both_swaps": 0.1171875
+        }
+      },
+      {
+        "layer": 10,
+        "all": {
+          "log_odds": 1.7555642127990723,
+          "both_swaps": 0.28125
+        },
+        "designated": {
+          "log_odds": 0.5482288002967834,
+          "both_swaps": 0.359375
+        },
+        "other": {
+          "log_odds": 1.2073354721069336,
+          "both_swaps": 0.1796875
+        }
+      },
+      {
+        "layer": 11,
+        "all": {
+          "log_odds": 2.3222198486328125,
+          "both_swaps": 0.4609375
+        },
+        "designated": {
+          "log_odds": 0.8337262272834778,
+          "both_swaps": 0.421875
+        },
+        "other": {
+          "log_odds": 1.488493800163269,
+          "both_swaps": 0.390625
+        }
+      }
+    ]
+  },
+  {
+    "seed": 2,
+    "arm": "P",
+    "checkpoint": "8f726165a13e9869c579863c70063907304fe5fec85198f932b31b4c993d96a0",
+    "probe": "ordinary",
+    "channels": [
+      128,
+      192
+    ],
+    "final_margin_error": {
+      "intact": 2.86102294921875e-06,
+      "disabled": 2.86102294921875e-06
+    },
+    "disabled": [
+      {
+        "layer": 0,
+        "all": {
+          "log_odds": 0.000489149009808898,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0005335194291546941,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -4.4396379962563515e-05,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 1,
+        "all": {
+          "log_odds": 0.0007407808443531394,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0005921138217672706,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.00014868658035993576,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 2,
+        "all": {
+          "log_odds": 0.0005770777352154255,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0003617179172579199,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.00021541246678680182,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 3,
+        "all": {
+          "log_odds": 0.00037510553374886513,
+          "both_swaps": 0.0078125
+        },
+        "designated": {
+          "log_odds": 8.0744648585096e-05,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.00029437628109008074,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 4,
+        "all": {
+          "log_odds": -0.0013828547671437263,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": -7.438836473738775e-05,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -0.0013084813253954053,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 5,
+        "all": {
+          "log_odds": -0.0006102137267589569,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": -0.0002656505675986409,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -0.00034453696571290493,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 6,
+        "all": {
+          "log_odds": -0.00038168043829500675,
+          "both_swaps": 0.0078125
+        },
+        "designated": {
+          "log_odds": -0.00028302602004259825,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -9.868433699011803e-05,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 7,
+        "all": {
+          "log_odds": 2.871687173843384,
+          "both_swaps": 0.3125
+        },
+        "designated": {
+          "log_odds": 0.2524527311325073,
+          "both_swaps": 0.2109375
+        },
+        "other": {
+          "log_odds": 2.619234561920166,
+          "both_swaps": 0.28125
+        }
+      },
+      {
+        "layer": 8,
+        "all": {
+          "log_odds": 3.9850385189056396,
+          "both_swaps": 0.4375
+        },
+        "designated": {
+          "log_odds": 0.3507598042488098,
+          "both_swaps": 0.359375
+        },
+        "other": {
+          "log_odds": 3.6342785358428955,
+          "both_swaps": 0.3984375
+        }
+      },
+      {
+        "layer": 9,
+        "all": {
+          "log_odds": 4.551142692565918,
+          "both_swaps": 0.546875
+        },
+        "designated": {
+          "log_odds": 0.40489447116851807,
+          "both_swaps": 0.4140625
+        },
+        "other": {
+          "log_odds": 4.1462483406066895,
+          "both_swaps": 0.5078125
+        }
+      },
+      {
+        "layer": 10,
+        "all": {
+          "log_odds": 5.888777256011963,
+          "both_swaps": 0.7421875
+        },
+        "designated": {
+          "log_odds": 0.4800177812576294,
+          "both_swaps": 0.46875
+        },
+        "other": {
+          "log_odds": 5.408759117126465,
+          "both_swaps": 0.6953125
+        }
+      },
+      {
+        "layer": 11,
+        "all": {
+          "log_odds": 6.303769111633301,
+          "both_swaps": 0.9296875
+        },
+        "designated": {
+          "log_odds": 0.6135202050209045,
+          "both_swaps": 0.515625
+        },
+        "other": {
+          "log_odds": 5.690249443054199,
+          "both_swaps": 0.9296875
+        }
+      }
+    ],
+    "layers": [
+      {
+        "layer": 0,
+        "all": {
+          "log_odds": 0.000489149009808898,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0005335194291546941,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -4.4396379962563515e-05,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 1,
+        "all": {
+          "log_odds": 0.0007746636401861906,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0005947110475972295,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.00017999671399593353,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 2,
+        "all": {
+          "log_odds": 0.0006145068909972906,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.00036581704625859857,
+          "both_swaps": 0.0078125
+        },
+        "other": {
+          "log_odds": 0.00024867954198271036,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 3,
+        "all": {
+          "log_odds": 0.0004019271582365036,
+          "both_swaps": 0.0078125
+        },
+        "designated": {
+          "log_odds": 8.046085713431239e-05,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.00032143795397132635,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 4,
+        "all": {
+          "log_odds": -0.001377906184643507,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": -7.000111509114504e-05,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -0.0013078713091090322,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 5,
+        "all": {
+          "log_odds": -0.0006011109799146652,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": -0.0002618054859340191,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -0.0003392864018678665,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 6,
+        "all": {
+          "log_odds": -0.00033967732451856136,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": -0.0002796545159071684,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -6.003514863550663e-05,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 7,
+        "all": {
+          "log_odds": 2.8561434745788574,
+          "both_swaps": 0.3125
+        },
+        "designated": {
+          "log_odds": 0.25085532665252686,
+          "both_swaps": 0.21875
+        },
+        "other": {
+          "log_odds": 2.60528826713562,
+          "both_swaps": 0.28125
+        }
+      },
+      {
+        "layer": 8,
+        "all": {
+          "log_odds": 3.9630126953125,
+          "both_swaps": 0.4375
+        },
+        "designated": {
+          "log_odds": 0.3483946919441223,
+          "both_swaps": 0.3671875
+        },
+        "other": {
+          "log_odds": 3.6146180629730225,
+          "both_swaps": 0.3984375
+        }
+      },
+      {
+        "layer": 9,
+        "all": {
+          "log_odds": 4.524881362915039,
+          "both_swaps": 0.546875
+        },
+        "designated": {
+          "log_odds": 0.4021993577480316,
+          "both_swaps": 0.4140625
+        },
+        "other": {
+          "log_odds": 4.122682571411133,
+          "both_swaps": 0.5
+        }
+      },
+      {
+        "layer": 10,
+        "all": {
+          "log_odds": 5.856118202209473,
+          "both_swaps": 0.7421875
+        },
+        "designated": {
+          "log_odds": 0.4770929217338562,
+          "both_swaps": 0.4609375
+        },
+        "other": {
+          "log_odds": 5.379025459289551,
+          "both_swaps": 0.6953125
+        }
+      },
+      {
+        "layer": 11,
+        "all": {
+          "log_odds": 6.2674174308776855,
+          "both_swaps": 0.9296875
+        },
+        "designated": {
+          "log_odds": 0.6094382405281067,
+          "both_swaps": 0.5234375
+        },
+        "other": {
+          "log_odds": 5.6579790115356445,
+          "both_swaps": 0.9140625
+        }
+      }
+    ]
+  },
+  {
+    "seed": 2,
+    "arm": "H",
+    "checkpoint": "ffefbb4647e89e26f60fde0c6efe201d98e6ad8bbf5d3e4b219db5692c054169",
+    "probe": "ambiguous",
+    "channels": [
+      145,
+      193
+    ],
+    "final_margin_error": {
+      "intact": 0.0,
+      "disabled": 2.384185791015625e-07
+    },
+    "disabled": [
+      {
+        "layer": 0,
+        "all": {
+          "log_odds": -0.00048719183541834354,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -0.00048719183541834354,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 1,
+        "all": {
+          "log_odds": -0.0004436930175870657,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": -3.944724592547938e-13,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -0.0004436930175870657,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 2,
+        "all": {
+          "log_odds": -0.0022360230796039104,
+          "both_swaps": 0.0078125
+        },
+        "designated": {
+          "log_odds": 0.00023967187735252082,
+          "both_swaps": 0.0078125
+        },
+        "other": {
+          "log_odds": -0.002475683344528079,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 3,
+        "all": {
+          "log_odds": -0.0017276806756854057,
+          "both_swaps": 0.0078125
+        },
+        "designated": {
+          "log_odds": 0.0001392874401062727,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -0.0018669696291908622,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 4,
+        "all": {
+          "log_odds": -0.003268921747803688,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 6.113987183198333e-05,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -0.003330051200464368,
+          "both_swaps": 0.0078125
+        }
+      },
+      {
+        "layer": 5,
+        "all": {
+          "log_odds": -0.0020992793142795563,
+          "both_swaps": 0.015625
+        },
+        "designated": {
+          "log_odds": 3.0941053410060704e-05,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -0.0021302374079823494,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 6,
+        "all": {
+          "log_odds": 0.0011258102022111416,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": -9.137438610196114e-05,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": 0.0012171920388936996,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 7,
+        "all": {
+          "log_odds": -0.0002517696702852845,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": -0.0001224874285981059,
+          "both_swaps": 0.0078125
+        },
+        "other": {
+          "log_odds": -0.00012929271906614304,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 8,
+        "all": {
+          "log_odds": 0.8791705369949341,
+          "both_swaps": 0.0703125
+        },
+        "designated": {
+          "log_odds": 0.2314760833978653,
+          "both_swaps": 0.21875
+        },
+        "other": {
+          "log_odds": 0.64769446849823,
+          "both_swaps": 0.0625
+        }
+      },
+      {
+        "layer": 9,
+        "all": {
+          "log_odds": 1.6086536645889282,
+          "both_swaps": 0.1328125
+        },
+        "designated": {
+          "log_odds": 0.45360231399536133,
+          "both_swaps": 0.375
+        },
+        "other": {
+          "log_odds": 1.1550512313842773,
+          "both_swaps": 0.1015625
+        }
+      },
+      {
+        "layer": 10,
+        "all": {
+          "log_odds": 1.7607860565185547,
+          "both_swaps": 0.203125
+        },
+        "designated": {
+          "log_odds": 0.4726797640323639,
+          "both_swaps": 0.3828125
+        },
+        "other": {
+          "log_odds": 1.2881064414978027,
+          "both_swaps": 0.171875
+        }
+      },
+      {
+        "layer": 11,
+        "all": {
+          "log_odds": 2.01912522315979,
+          "both_swaps": 0.4453125
+        },
+        "designated": {
+          "log_odds": 0.6201215982437134,
+          "both_swaps": 0.40625
+        },
+        "other": {
+          "log_odds": 1.3990037441253662,
+          "both_swaps": 0.3046875
+        }
+      }
+    ],
+    "layers": [
+      {
+        "layer": 0,
+        "all": {
+          "log_odds": -0.00048719183541834354,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.0,
+          "both_swaps": 0.0
+        },
+        "other": {
+          "log_odds": -0.00048719183541834354,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 1,
+        "all": {
+          "log_odds": -0.0005178182618692517,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 1.2487990943554905e-06,
+          "both_swaps": 1.0
+        },
+        "other": {
+          "log_odds": -0.0005190589581616223,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 2,
+        "all": {
+          "log_odds": 0.05735497176647186,
+          "both_swaps": 0.015625
+        },
+        "designated": {
+          "log_odds": 0.05593321844935417,
+          "both_swaps": 0.0703125
+        },
+        "other": {
+          "log_odds": 0.0014217258431017399,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 3,
+        "all": {
+          "log_odds": 0.03508199378848076,
+          "both_swaps": 0.0078125
+        },
+        "designated": {
+          "log_odds": 0.034150149673223495,
+          "both_swaps": 0.0234375
+        },
+        "other": {
+          "log_odds": 0.0009318884694948792,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 4,
+        "all": {
+          "log_odds": 0.02994353137910366,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.030310655012726784,
+          "both_swaps": 0.046875
+        },
+        "other": {
+          "log_odds": -0.0003671004087664187,
+          "both_swaps": 0.0078125
+        }
+      },
+      {
+        "layer": 5,
+        "all": {
+          "log_odds": 0.027408212423324585,
+          "both_swaps": 0.0234375
+        },
+        "designated": {
+          "log_odds": 0.027151543647050858,
+          "both_swaps": 0.03125
+        },
+        "other": {
+          "log_odds": 0.0002567088231444359,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 6,
+        "all": {
+          "log_odds": 0.028107712045311928,
+          "both_swaps": 0.0078125
+        },
+        "designated": {
+          "log_odds": 0.025089992210268974,
+          "both_swaps": 0.0390625
+        },
+        "other": {
+          "log_odds": 0.0030177675653249025,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 7,
+        "all": {
+          "log_odds": 0.02586309425532818,
+          "both_swaps": 0.0
+        },
+        "designated": {
+          "log_odds": 0.024608321487903595,
+          "both_swaps": 0.0234375
+        },
+        "other": {
+          "log_odds": 0.001254793256521225,
+          "both_swaps": 0.0
+        }
+      },
+      {
+        "layer": 8,
+        "all": {
+          "log_odds": 0.9036489725112915,
+          "both_swaps": 0.0703125
+        },
+        "designated": {
+          "log_odds": 0.25492843985557556,
+          "both_swaps": 0.2421875
+        },
+        "other": {
+          "log_odds": 0.6487205028533936,
+          "both_swaps": 0.0625
+        }
+      },
+      {
+        "layer": 9,
+        "all": {
+          "log_odds": 1.630637526512146,
+          "both_swaps": 0.1328125
+        },
+        "designated": {
+          "log_odds": 0.47432199120521545,
+          "both_swaps": 0.390625
+        },
+        "other": {
+          "log_odds": 1.156315565109253,
+          "both_swaps": 0.1015625
+        }
+      },
+      {
+        "layer": 10,
+        "all": {
+          "log_odds": 1.7811833620071411,
+          "both_swaps": 0.2109375
+        },
+        "designated": {
+          "log_odds": 0.49175721406936646,
+          "both_swaps": 0.390625
+        },
+        "other": {
+          "log_odds": 1.289426326751709,
+          "both_swaps": 0.171875
+        }
+      },
+      {
+        "layer": 11,
+        "all": {
+          "log_odds": 2.0390892028808594,
+          "both_swaps": 0.4453125
+        },
+        "designated": {
+          "log_odds": 0.6386435627937317,
+          "both_swaps": 0.4296875
+        },
+        "other": {
+          "log_odds": 1.400445580482483,
+          "both_swaps": 0.3046875
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WeightSmith · Circuit protection</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142f3d;--muted:#4e6572;--line:#d6e0e1;--teal:#006e61;--clay:#b64b26}
+body{margin:0;background:#f5f7f6;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{margin:auto;max-width:1130px;padding:34px}
+header,.controls,.readings{display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px}
+.brand{color:var(--teal);font-weight:750;letter-spacing:.1em;font-size:14px}
+.sub,p,small,label,footer{color:var(--muted)}
+.sub{font-size:13px}
+h1{font-size:clamp(26px,3.4vw,42px);line-height:1.12;letter-spacing:-.045em;margin:30px 0 8px}
+h2{font-size:22px;margin:30px 0 4px}
+p{margin:5px 0 21px;font-size:15px}
+label{display:block;min-width:0;flex:1 1 185px;font-size:13px;font-weight:600}
+select{width:100%;display:block;font:500 15px system-ui;background:white;color:var(--ink);padding:10px;margin-top:5px;border:1px solid #bdcccf;border-radius:6px}
+label.a, .a{color:var(--teal)}label.b, .b{color:var(--clay)}
+.panel{background:white;padding:20px 24px;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+.readings{font-size:15px;justify-content:space-between;gap:8px}
+b,td,output{font-variant-numeric:tabular-nums}
+.readings b{font-size:21px;display:inline-block;margin-left:6px}
+#chart{display:block;width:100%;touch-action:pan-y;cursor:crosshair;margin-top:10px}
+input{width:100%;accent-color:var(--teal);cursor:pointer;margin:4px 0 10px}
+#hint{font-size:14px;margin:0;min-height:22px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:white;font-size:14px;white-space:nowrap}
+td,th{padding:9px 14px;text-align:right;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left}
+th{font-size:13px;color:var(--muted)}
+tr.active{background:#e6f4ef}tr.alt{background:#fbeee5}
+footer{font-size:13px;margin-top:16px}
+@media(max-width:650px){main{padding:17px}.panel{padding:12px}.controls{gap:10px}label{flex-basis:45%}select{font-size:13px;padding:6px}.readings,.readings b{font-size:14px}.sub{font-size:12px}header{gap:4px}#hint{font-size:12px}}
+</style>
+<main>
+<header><div class="brand">WEIGHTSMITH</div><span class="sub">LM50 &nbsp; / &nbsp; FineWeb-Edu &nbsp; / &nbsp; 24 training runs</span></header>
+<h1>Does a protected circuit keep working?</h1>
+<p>H and U start from the same weights. H keeps the circuit fixed. Choose two models and compare them at each update.</p>
+<div class="controls">
+<label class="a">First model<select id="left"></select></label>
+<label class="b">Second model<select id="right"></select></label>
+<label>Measurement<select id="metric">
+<option value="ambiguous">Ambiguous copying</option><option value="ordinary">Ordinary copying</option>
+<option value="validation">Validation loss vs A</option><option value="train">Training loss vs A</option>
+<option value="feedback">Feedback loss vs A</option>
+<option value="repeat_hit">Same continuation vs A</option><option value="repeat_miss">Conflicting continuation vs A</option>
+<option value="novel">New suffix vs A</option>
+</select></label>
+<label>Initialization seed<select id="seed"><option value="all">Three-seed mean</option><option value="0">Seed 0</option><option value="1">Seed 1</option><option value="2">Seed 2</option></select></label>
+</div>
+<section class="panel">
+<div class="readings"><output id="at"></output><span id="one" class="a"></span><span id="two" class="b"></span></div>
+<svg id="chart" role="img" aria-label="Measured scores by update. Use the slider to read each value."></svg>
+<input aria-label="Training measurement" id="cursor" type="range" min="0" value="2">
+<p id="hint"></p>
+</section>
+<h2>Results after 4,000 updates</h2>
+<p>The crossing is the first three-point validation average at or below A’s mean at updates 2,800–3,000. Lower losses and earlier crossings are better.</p>
+<div class="scroll"><table><thead><tr><th>Model</th><th>Fixed weights</th><th>Crossing, M tokens</th><th>Validation</th><th>Fresh test</th><th>Perplexity</th></tr></thead><tbody id="results"></tbody></table></div>
+<section id="diagnostic" hidden>
+<h2>Inside the protected two-token model</h2>
+<p>On the same ambiguous prompts, did head 0 in the second block attend to the right successor? Compare the strength of the signal before and after the gate. RMS measures the typical magnitude of the activations.</p>
+<div class="scroll"><table><thead><tr><th>Measurement for H</th><th>Before training</th><th>After 4,000 updates</th></tr></thead><tbody id="matcher"></tbody></table></div>
+</section>
+<footer>All losses are in nats per token. The final test covers <span id="tokens"></span> tokens from <span id="documents"></span> previously unused documents. Perplexity is the exponential of mean loss. All data are embedded in this file.</footer>
+</main>
+<script>
+"use strict";
+const data=/*MEASUREMENTS*/;
+const $=id=>document.getElementById(id), series=Object.entries(data.names);
+const seeds=()=> $("seed").value==="all"?Object.values(data.entries):[data.entries[$("seed").value]];
+const mean=xs=>xs.includes(null)?null:xs.reduce((u,v)=>u+v,0)/xs.length;
+function values(arm,field) {
+ const rows=seeds().map(d=>d[arm][field]);
+ return Array.isArray(rows[0])?rows[0].map((_,i)=>mean(rows.map(r=>r[i]))):mean(rows);
+}
+let times=[], width, x, pad;
+for(const id of ["left","right"]){
+ for(const [key,name] of series) $(id).add(new Option(key+" · "+name,key));
+ $(id).value=id==="left"?"H":"U";
+}
+function draw(reset=false){
+ const a=$("left").value,b=$("right").value,metric=$("metric").value;
+ const probe=metric==="ordinary"||metric==="ambiguous",train=metric==="train";
+ const old=times[+$("cursor").value]??100;
+ times=metric==="validation"||train?Array.from({length:train?40:41},(_,i)=>100*(i+Number(train))):data.times;
+ $("cursor").max=times.length-1;
+ if(reset)$("cursor").value=times.reduce((k,t,i)=>Math.abs(t-old)<Math.abs(times[k]-old)?i:k,0);
+ const idx=+$("cursor").value;
+ const lines=[];
+ for (const [model,color] of [[a,"#007769"],[b,"#bd4b24"]]){
+  if (probe){
+   lines.push({color,vs:values(model,metric+"_intact")},{color,vs:values(model,metric+"_disabled"),muted:true});
+  }else{
+   const base=values("A",metric);
+   lines.push({color,vs:values(model,metric).map((v,i)=>v-base[i])});
+  }
+ }
+ const all=lines.flatMap(l=>l.vs);
+ const lo=probe?0:Math.min(0,...all),hi=probe?1:Math.max(0,...all)||0.001;
+ const fmt=v=>probe?(100*v).toFixed(1)+"%":(v>0?"+":"")+v.toFixed(4);
+ $("at").innerHTML="Update <b>"+times[idx].toLocaleString("en")+"</b>";
+ $("one").innerHTML=a+" <b>"+fmt(lines[0].vs[idx])+"</b>";
+ $("two").innerHTML=b+" <b>"+fmt(lines[probe?2:1].vs[idx])+"</b>";
+ $("cursor").setAttribute("aria-valuetext","Update "+times[idx]+", "+a+" "+fmt(lines[0].vs[idx])+", "+b+" "+fmt(lines[probe?2:1].vs[idx]));
+ const svg=$("chart");
+ width=Math.round(svg.getBoundingClientRect().width);
+ pad=width<480?48:60;
+ const height=width<480?236:290, bottom=height-33;
+ svg.setAttribute("viewBox","0 0 "+width+" "+height);
+ x=i=>pad+i*(width-pad-18)/(times.length-1);
+ const y=v=>bottom-(v-lo)*(bottom-20)/(hi-lo);
+ const label=(c,r,t,align="middle")=>'<text x="'+c+'" y="'+r+'" text-anchor="'+align+'" font-size="'+(width<480?10:12)+'" fill="#516975">'+t+'</text>';
+ const rule=(x1,y1,x2,y2,color)=>'<line x1="'+x1+'" x2="'+x2+'" y1="'+y1+'" y2="'+y2+'" stroke="'+color+'"/>';
+ let parts=[];
+ for(let i=0;i<=4;i++){
+  const tick=lo+i*(hi-lo)/4;
+  parts.push(rule(x(0),y(tick),x(times.length-1),y(tick),"#dde5e7"),
+   label(pad-9,y(tick)+4,probe?Math.round(tick*100)+"%":tick.toFixed(3),"end"));
+ }
+ if(!probe) parts.push(rule(x(0),y(0),x(times.length-1),y(0),"#627886"));
+ for (const [i,t] of times.entries()) if(times.length===8||t%1000===0) {
+  parts.push(label(x(i),height-9,t>=1000?t/1000+"k":t));
+ }
+ parts.push(rule(x(idx),10,x(idx),bottom,"#647885"));
+ for (const l of lines) {
+  const points=l.vs.map((v,i)=>x(i)+","+y(v)).join(" ");
+  parts.push('<polyline fill="none" points="'+points+'" stroke="'+l.color+'" stroke-linejoin="round" '+(l.muted?'stroke-width="1.7" stroke-dasharray="5 4"':'stroke-width="2.7"')+'/>');
+  l.vs.forEach((v,i)=>{if(i===idx||times.length===8)parts.push('<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(i===idx?5:2.8)+'" fill="'+(l.muted?"white":l.color)+'" stroke="'+l.color+'" stroke-width="1.8"/>')});
+ }
+ svg.innerHTML=parts.join("");
+ $("hint").textContent=probe?
+ "Dashed lines turn off the matching heads. At this update, "+a+" scores "+fmt(lines[1].vs[idx])+" and "+b+" scores "+fmt(lines[3].vs[idx])+" with those heads off. Each tick represents 128 pairs. Both swaps must rank correctly."+(metric==="ambiguous"?" Both possible matches end in the same token.":""):
+ "Negative values improve on A. "+(train?"Training points average the previous 100 updates.":metric==="validation"?"Validation was measured every 100 updates.":"Each tick is a scheduled feedback check. The previous two tokens define the suffix.");
+}
+function diagnostics(){
+ const subset=data.matcher.filter(row=>$("seed").value==="all"||String(row.seed)===$("seed").value);
+ $("diagnostic").hidden=!subset.length;
+ if(!subset.length) return;
+ const fields=[
+  ["correct_location","Correct location gets most attention",true],
+  ["mean_target_attention","Attention on correct location",true],
+  ["first_block_rms","First block residual RMS"],
+  ["retrieval_rms","Retrieval RMS"],
+  ["gate_output_rms","Gate output RMS"],
+  ["normalized_output_rms","Normalized gate output RMS"],
+  ["designated_margin","Target margin from programmed channels"]
+ ];
+ $("matcher").innerHTML=fields.map(([key,label,isPct])=>{
+   const values=["initial","trained"].map(stage=>{
+     const v=mean(subset.map(row=>row[stage][key]));
+     return isPct?(v*100).toFixed(1)+"%":v.toPrecision(4);
+   });
+   return "<tr><td>"+label+"</td><td>"+values.join("</td><td>")+"</td></tr>";
+ }).join("");
+}
+for (const field of ["tokens","documents"]) $(field).textContent=data[field].toLocaleString("en");
+function refresh(){
+ diagnostics();
+ if($("left").value===$("right").value) $("right").value=$("left").value==="A"?"K":"A";
+ draw(true);
+ $("results").innerHTML=series.map(([a,name])=>{
+  const metric=field=>values(a,field),tok=metric("crossing_tokens");
+  const cells=[a+" · "+name,metric("protected").toLocaleString("en"),tok===null?"Unreached":(tok/1e6).toFixed(2),metric("validation_nats").toFixed(4),metric("test_nats").toFixed(4),Math.exp(metric("test_nats")).toFixed(2)];
+  return '<tr class="'+(a===$("left").value?"active":a===$("right").value?"alt":"")+'">'+cells.map(t=>'<td>'+t+'</td>').join("")+'</tr>';
+ }).join("");
+}
+for(const id of ["metric","seed","left","right"]) $(id).addEventListener("change",refresh);
+$("cursor").addEventListener("input",()=>draw());
+$("chart").addEventListener("pointermove",e=>{
+ const f=(e.clientX-$("chart").getBoundingClientRect().left-pad)/(width-pad-18);
+ $("cursor").value=Math.round(f*(times.length-1)); draw();
+});
+window.addEventListener("resize",()=>draw());
+refresh();
+</script>
+</html>

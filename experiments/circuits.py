@@ -155,7 +155,7 @@ def rollout(trainer, candidate_net, stream, feedback, steps):
 
 
 @torch.no_grad()
-def induction(trainer, seed=2509, pairs=64, distance=12, *, challenge=False):
+def copy_batch(trainer, seed, pairs, distance, *, challenge):
     """Swap X and Y in A B X ... C D Y ... A B using new single-token symbols per pair."""
     c = trainer.cfg
     if challenge and pairs % 2:
@@ -180,6 +180,13 @@ def induction(trainer, seed=2509, pairs=64, distance=12, *, challenge=False):
         answer = answer.clone()
         distractor = distractor.clone()
         answer[1::2], distractor[1::2] = batch[1::2, 6], batch[1::2, 3]
+    return batch, answer, distractor
+
+
+@torch.no_grad()
+def induction(trainer, seed=2509, pairs=64, distance=12, *, challenge=False):
+    """Measure the target against an exchanged continuation on both inputs."""
+    batch, answer, distractor = copy_batch(trainer, seed, pairs, distance, challenge=challenge)
     logits = torch.cat([trainer.net(b)[:, -1].float().clone() for b in batch.split(16)])
     indices = torch.arange(len(batch), device=trainer.device)
     margin = logits[indices, answer] - logits[indices, distractor]

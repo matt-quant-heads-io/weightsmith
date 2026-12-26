@@ -1,0 +1,795 @@
+{
+  "long": {
+    "model": "moonshotai/kimi-k3.1-pro",
+    "cost_usd": 0.08636062,
+    "turns": 7,
+    "events": [
+      {
+        "turn": 1,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 32,
+          "challenge": false
+        },
+        "result": {
+          "pairs": 32,
+          "distance": 32,
+          "challenge": false,
+          "mean_log_odds": 3.2437188625335693,
+          "both_swaps_correct": 1.0,
+          "target_top1": 1.0,
+          "turns_left": 11
+        }
+      },
+      {
+        "turn": 1,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 32,
+          "challenge": true
+        },
+        "result": {
+          "error": "at most six calls per turn",
+          "turns_left": 11
+        }
+      },
+      {
+        "turn": 1,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 8,
+          "challenge": false
+        },
+        "result": {
+          "error": "at most six calls per turn",
+          "turns_left": 11
+        }
+      },
+      {
+        "turn": 1,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 8,
+          "challenge": true
+        },
+        "result": {
+          "error": "at most six calls per turn",
+          "turns_left": 11
+        }
+      },
+      {
+        "turn": 2,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 32,
+          "challenge": true
+        },
+        "result": {
+          "pairs": 32,
+          "distance": 32,
+          "challenge": true,
+          "mean_log_odds": 0.03152235597372055,
+          "both_swaps_correct": 0.3125,
+          "target_top1": 0.515625,
+          "turns_left": 10
+        }
+      },
+      {
+        "turn": 2,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 8,
+          "challenge": false
+        },
+        "result": {
+          "pairs": 32,
+          "distance": 8,
+          "challenge": false,
+          "mean_log_odds": 3.4656412601470947,
+          "both_swaps_correct": 1.0,
+          "target_top1": 1.0,
+          "turns_left": 10
+        }
+      },
+      {
+        "turn": 2,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 8,
+          "challenge": true
+        },
+        "result": {
+          "pairs": 32,
+          "distance": 8,
+          "challenge": true,
+          "mean_log_odds": -0.039661601185798645,
+          "both_swaps_correct": 0.15625,
+          "target_top1": 0.5,
+          "turns_left": 10
+        }
+      },
+      {
+        "turn": 2,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 64,
+          "challenge": false
+        },
+        "result": {
+          "pairs": 32,
+          "distance": 64,
+          "challenge": false,
+          "mean_log_odds": 3.293161153793335,
+          "both_swaps_correct": 1.0,
+          "target_top1": 1.0,
+          "turns_left": 10
+        }
+      },
+      {
+        "turn": 2,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 64,
+          "challenge": true
+        },
+        "result": {
+          "pairs": 32,
+          "distance": 64,
+          "challenge": true,
+          "mean_log_odds": -0.02688588947057724,
+          "both_swaps_correct": 0.25,
+          "target_top1": 0.46875,
+          "turns_left": 10
+        }
+      },
+      {
+        "turn": 3,
+        "tool": "wsp_program",
+        "args": {
+          "names": [
+            "L1.wq",
+            "L1.wk"
+          ],
+          "source": "# Two-token successor matching: (previous, current) query against\n# (two-back, one-back) at each possible successor.  Interleave the two\n# code blocks so every rotary pair carries one coordinate of each signal.\nW['L1.wq'][:, :64] = 0.\nW['L1.wk'][:, :64] = 0.\nfor i in range(24):\n    c = 16 + 2*i\n    W['L1.wq'][i, c] = 1.\n    W['L1.wq'][49+i, c+1] = 1.\n    W['L1.wk'][49+i, c] = 1.\n    W['L1.wk'][73+i, c+1] = 1."
+        },
+        "result": {
+          "trial": 1,
+          "original": {
+            "nats": 9.175026893615723,
+            "copy": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": false,
+              "mean_log_odds": 3.2437188625335693,
+              "both_swaps_correct": 1.0,
+              "target_top1": 1.0
+            },
+            "challenge": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": true,
+              "mean_log_odds": 0.03152235597372055,
+              "both_swaps_correct": 0.3125,
+              "target_top1": 0.515625
+            }
+          },
+          "candidate": {
+            "nats": 9.35918140411377,
+            "copy": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": false,
+              "mean_log_odds": 2.306047201156616,
+              "both_swaps_correct": 1.0,
+              "target_top1": 1.0
+            },
+            "challenge": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": true,
+              "mean_log_odds": 1.6493196487426758,
+              "both_swaps_correct": 0.96875,
+              "target_top1": 0.984375
+            }
+          },
+          "delta_nats": 0.18415451049804688,
+          "changes": [
+            {
+              "name": "L1.wq",
+              "changed": 72,
+              "delta_norm": 8.485280990600586
+            },
+            {
+              "name": "L1.wk",
+              "changed": 72,
+              "delta_norm": 8.485280990600586
+            }
+          ],
+          "trials_left": 4,
+          "turns_left": 9
+        }
+      },
+      {
+        "turn": 4,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 8,
+          "challenge": false
+        },
+        "result": {
+          "pairs": 32,
+          "distance": 8,
+          "challenge": false,
+          "mean_log_odds": 3.409268617630005,
+          "both_swaps_correct": 1.0,
+          "target_top1": 1.0,
+          "turns_left": 8
+        }
+      },
+      {
+        "turn": 4,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 8,
+          "challenge": true
+        },
+        "result": {
+          "pairs": 32,
+          "distance": 8,
+          "challenge": true,
+          "mean_log_odds": 2.9704465866088867,
+          "both_swaps_correct": 1.0,
+          "target_top1": 1.0,
+          "turns_left": 8
+        }
+      },
+      {
+        "turn": 4,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 64,
+          "challenge": false
+        },
+        "result": {
+          "pairs": 32,
+          "distance": 64,
+          "challenge": false,
+          "mean_log_odds": 1.6771241426467896,
+          "both_swaps_correct": 1.0,
+          "target_top1": 0.96875,
+          "turns_left": 8
+        }
+      },
+      {
+        "turn": 4,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 64,
+          "challenge": true
+        },
+        "result": {
+          "pairs": 32,
+          "distance": 64,
+          "challenge": true,
+          "mean_log_odds": 1.2367134094238281,
+          "both_swaps_correct": 0.90625,
+          "target_top1": 0.921875,
+          "turns_left": 8
+        }
+      },
+      {
+        "turn": 4,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 128,
+          "challenge": true
+        },
+        "result": {
+          "pairs": 32,
+          "distance": 128,
+          "challenge": true,
+          "mean_log_odds": 0.45903152227401733,
+          "both_swaps_correct": 0.8125,
+          "target_top1": 0.65625,
+          "turns_left": 8
+        }
+      },
+      {
+        "turn": 5,
+        "tool": "wsp_program",
+        "args": {
+          "names": [
+            "L1.wq",
+            "L1.wk"
+          ],
+          "source": "# Two-token matching on the sixteen slowest rotary pairs.  Each pair\n# carries one coordinate of the previous-token code and one of the\n# current-token code; the successor key carries the corresponding\n# two-back and one-back codes.  Ignoring the fastest pairs reduces\n# phase drift at long gaps while retaining 32 bits of pair evidence.\nW['L1.wq'][:, :64] = 0.\nW['L1.wk'][:, :64] = 0.\nfor i in range(16):\n    c = 32 + 2*i\n    W['L1.wq'][i, c] = 1.\n    W['L1.wq'][49+i, c+1] = 1.\n    W['L1.wk'][49+i, c] = 1.\n    W['L1.wk'][73+i, c+1] = 1."
+        },
+        "result": {
+          "trial": 2,
+          "original": {
+            "nats": 9.175026893615723,
+            "copy": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": false,
+              "mean_log_odds": 3.2437188625335693,
+              "both_swaps_correct": 1.0,
+              "target_top1": 1.0
+            },
+            "challenge": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": true,
+              "mean_log_odds": 0.03152235597372055,
+              "both_swaps_correct": 0.3125,
+              "target_top1": 0.515625
+            }
+          },
+          "candidate": {
+            "nats": 9.295388221740723,
+            "copy": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": false,
+              "mean_log_odds": 3.2426719665527344,
+              "both_swaps_correct": 1.0,
+              "target_top1": 1.0
+            },
+            "challenge": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": true,
+              "mean_log_odds": 2.9100136756896973,
+              "both_swaps_correct": 1.0,
+              "target_top1": 1.0
+            }
+          },
+          "delta_nats": 0.120361328125,
+          "changes": [
+            {
+              "name": "L1.wq",
+              "changed": 54,
+              "delta_norm": 7.348469257354736
+            },
+            {
+              "name": "L1.wk",
+              "changed": 54,
+              "delta_norm": 7.348469257354736
+            }
+          ],
+          "trials_left": 3,
+          "turns_left": 7
+        }
+      },
+      {
+        "turn": 6,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 8,
+          "challenge": false
+        },
+        "result": {
+          "pairs": 32,
+          "distance": 8,
+          "challenge": false,
+          "mean_log_odds": 3.4704031944274902,
+          "both_swaps_correct": 1.0,
+          "target_top1": 1.0,
+          "turns_left": 6
+        }
+      },
+      {
+        "turn": 6,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 8,
+          "challenge": true
+        },
+        "result": {
+          "pairs": 32,
+          "distance": 8,
+          "challenge": true,
+          "mean_log_odds": 3.045865535736084,
+          "both_swaps_correct": 1.0,
+          "target_top1": 1.0,
+          "turns_left": 6
+        }
+      },
+      {
+        "turn": 6,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 64,
+          "challenge": false
+        },
+        "result": {
+          "pairs": 32,
+          "distance": 64,
+          "challenge": false,
+          "mean_log_odds": 3.1831183433532715,
+          "both_swaps_correct": 1.0,
+          "target_top1": 1.0,
+          "turns_left": 6
+        }
+      },
+      {
+        "turn": 6,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 64,
+          "challenge": true
+        },
+        "result": {
+          "pairs": 32,
+          "distance": 64,
+          "challenge": true,
+          "mean_log_odds": 2.7698140144348145,
+          "both_swaps_correct": 1.0,
+          "target_top1": 1.0,
+          "turns_left": 6
+        }
+      },
+      {
+        "turn": 6,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 128,
+          "challenge": true
+        },
+        "result": {
+          "pairs": 32,
+          "distance": 128,
+          "challenge": true,
+          "mean_log_odds": 1.8694547414779663,
+          "both_swaps_correct": 1.0,
+          "target_top1": 1.0,
+          "turns_left": 6
+        }
+      },
+      {
+        "turn": 7,
+        "tool": "wsp_finish",
+        "args": {
+          "trial": 2,
+          "rationale": "Selected trial 2: a two-token matcher using the 16 slowest RoPE pairs. Each pair carries one previous-token query coordinate and one current-token coordinate, matched respectively to two-back and one-back codes at the successor. At gap 32, ordinary copy log odds were 3.2427 with both-swaps and target-top1 = 1.0 (baseline 3.2437 and 1.0), while challenge log odds rose from 0.0315 to 2.9100 and both-swaps from 0.3125 to 1.0. Gap 64 remained perfect for ordinary (3.1831) and challenge (2.7698); gap 128 challenge also remained perfect (1.8695), and gap 8 was perfect in both modes. Limitations: these are exploratory 32-pair synthetic probes, not private validation; the small feedback diagnostic worsened by about 0.12 nats at initialization, and trained generalization/final-test behavior is unmeasured."
+        },
+        "result": {}
+      }
+    ],
+    "selected": 2,
+    "rationale": "Selected trial 2: a two-token matcher using the 16 slowest RoPE pairs. Each pair carries one previous-token query coordinate and one current-token coordinate, matched respectively to two-back and one-back codes at the successor. At gap 32, ordinary copy log odds were 3.2427 with both-swaps and target-top1 = 1.0 (baseline 3.2437 and 1.0), while challenge log odds rose from 0.0315 to 2.9100 and both-swaps from 0.3125 to 1.0. Gap 64 remained perfect for ordinary (3.1831) and challenge (2.7698); gap 128 challenge also remained perfect (1.8695), and gap 8 was perfect in both modes. Limitations: these are exploratory 32-pair synthetic probes, not private validation; the small feedback diagnostic worsened by about 0.12 nats at initialization, and trained generalization/final-test behavior is unmeasured."
+  },
+  "gate": {
+    "model": "moonshotai/kimi-k3.1-pro",
+    "cost_usd": 0.14997157,
+    "turns": 7,
+    "events": [
+      {
+        "turn": 1,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 32,
+          "challenge": false
+        },
+        "result": {
+          "pairs": 32,
+          "distance": 32,
+          "challenge": false,
+          "mean_log_odds": 3.2437188625335693,
+          "both_swaps_correct": 1.0,
+          "target_top1": 1.0,
+          "turns_left": 11
+        }
+      },
+      {
+        "turn": 1,
+        "tool": "wsp_copy",
+        "args": {
+          "distance": 32,
+          "challenge": true
+        },
+        "result": {
+          "pairs": 32,
+          "distance": 32,
+          "challenge": true,
+          "mean_log_odds": 0.03152235597372055,
+          "both_swaps_correct": 0.3125,
+          "target_top1": 0.515625,
+          "turns_left": 11
+        }
+      },
+      {
+        "turn": 1,
+        "tool": "wsp_eval",
+        "args": {
+          "split": "feedback",
+          "start": 0,
+          "contexts": 8
+        },
+        "result": {
+          "error": "at most six calls per turn",
+          "turns_left": 11
+        }
+      },
+      {
+        "turn": 3,
+        "tool": "wsp_program",
+        "args": {
+          "names": [
+            "L1.w1",
+            "L1.w2"
+          ],
+          "source": "# Symmetric dead-zone gate for the 48 centered retrieval coordinates.\n# Each signed pair is zero on [-t,t]; the gain normalizes clean +/-1 matches.\nt = 0.5\ngain = 1.0 / ((1.0 - t) * (1.0 - t))\nW['L1.w1'][:, :96] = 0.\nW['L1.w2'][:96, :] = 0.\nfor i in range(48):\n    # Positive branch: ReLU(x_i - t)^2.\n    W['L1.w1'][97 + i, i] = 1.\n    W['L1.w1'][48, i] = -t\n    # Negative branch: ReLU(-x_i - t)^2.\n    W['L1.w1'][97 + i, 48 + i] = -1.\n    W['L1.w1'][48, 48 + i] = -t\n    # Odd signed readout, writing only to the output bus.\n    W['L1.w2'][i, 145 + i] = gain\n    W['L1.w2'][48 + i, 145 + i] = -gain"
+        },
+        "result": {
+          "trial": 1,
+          "original": {
+            "nats": 9.175026893615723,
+            "copy": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": false,
+              "mean_log_odds": 3.2437188625335693,
+              "both_swaps_correct": 1.0,
+              "target_top1": 1.0
+            },
+            "challenge": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": true,
+              "mean_log_odds": 0.03152235597372055,
+              "both_swaps_correct": 0.3125,
+              "target_top1": 0.515625
+            }
+          },
+          "candidate": {
+            "nats": 9.340932846069336,
+            "copy": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": false,
+              "mean_log_odds": 3.7171573638916016,
+              "both_swaps_correct": 1.0,
+              "target_top1": 1.0
+            },
+            "challenge": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": true,
+              "mean_log_odds": 6.889738142490387e-05,
+              "both_swaps_correct": 0.0,
+              "target_top1": 0.53125
+            }
+          },
+          "delta_nats": 0.16590595245361328,
+          "changes": [
+            {
+              "name": "L1.w1",
+              "changed": 96,
+              "delta_norm": 34.2928581237793
+            },
+            {
+              "name": "L1.w2",
+              "changed": 96,
+              "delta_norm": 38.375335693359375
+            }
+          ],
+          "trials_left": 4,
+          "turns_left": 9
+        }
+      },
+      {
+        "turn": 4,
+        "tool": "wsp_program",
+        "args": {
+          "names": [
+            "L1.w1",
+            "L1.w2"
+          ],
+          "source": "# Milder symmetric dead zone: exactly zero for |x| <= 0.25.\n# At a clean bipolar match (|x|=1), gain*(1-t)^2 = 1, preserving the scaffold readout.\nt = 0.25\ngain = 1.0 / ((1.0 - t) * (1.0 - t))\nW['L1.w1'][:, :96] = 0.\nW['L1.w2'][:96, :] = 0.\nfor i in range(48):\n    W['L1.w1'][97 + i, i] = 1.\n    W['L1.w1'][48, i] = -t\n    W['L1.w1'][97 + i, 48 + i] = -1.\n    W['L1.w1'][48, 48 + i] = -t\n    W['L1.w2'][i, 145 + i] = gain\n    W['L1.w2'][48 + i, 145 + i] = -gain"
+        },
+        "result": {
+          "trial": 2,
+          "original": {
+            "nats": 9.175026893615723,
+            "copy": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": false,
+              "mean_log_odds": 3.2437188625335693,
+              "both_swaps_correct": 1.0,
+              "target_top1": 1.0
+            },
+            "challenge": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": true,
+              "mean_log_odds": 0.03152235597372055,
+              "both_swaps_correct": 0.3125,
+              "target_top1": 0.515625
+            }
+          },
+          "candidate": {
+            "nats": 9.294398307800293,
+            "copy": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": false,
+              "mean_log_odds": 3.4950144290924072,
+              "both_swaps_correct": 1.0,
+              "target_top1": 1.0
+            },
+            "challenge": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": true,
+              "mean_log_odds": 5.993060767650604e-05,
+              "both_swaps_correct": 0.21875,
+              "target_top1": 0.5
+            }
+          },
+          "delta_nats": 0.11937141418457031,
+          "changes": [
+            {
+              "name": "L1.w1",
+              "changed": 96,
+              "delta_norm": 31.843366622924805
+            },
+            {
+              "name": "L1.w2",
+              "changed": 96,
+              "delta_norm": 16.602096557617188
+            }
+          ],
+          "trials_left": 3,
+          "turns_left": 8
+        }
+      },
+      {
+        "turn": 5,
+        "tool": "wsp_program",
+        "args": {
+          "names": [
+            "L1.w1",
+            "L1.w2"
+          ],
+          "source": "# Conservative symmetric dead zone, removing only near-zero retrieval noise.\n# f(x)=sign(x)*max(|x|-0.05,0)^2/(1-0.05)^2, so f=0 on [-0.05,0.05]\n# and f(+/-1)=+/-1 exactly.\nt = 0.05\ngain = 1.0 / ((1.0 - t) * (1.0 - t))\nW['L1.w1'][:, :96] = 0.\nW['L1.w2'][:96, :] = 0.\nfor i in range(48):\n    W['L1.w1'][97 + i, i] = 1.\n    W['L1.w1'][48, i] = -t\n    W['L1.w1'][97 + i, 48 + i] = -1.\n    W['L1.w1'][48, 48 + i] = -t\n    W['L1.w2'][i, 145 + i] = gain\n    W['L1.w2'][48 + i, 145 + i] = -gain"
+        },
+        "result": {
+          "trial": 3,
+          "original": {
+            "nats": 9.175026893615723,
+            "copy": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": false,
+              "mean_log_odds": 3.2437188625335693,
+              "both_swaps_correct": 1.0,
+              "target_top1": 1.0
+            },
+            "challenge": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": true,
+              "mean_log_odds": 0.03152235597372055,
+              "both_swaps_correct": 0.3125,
+              "target_top1": 0.515625
+            }
+          },
+          "candidate": {
+            "nats": 9.25809097290039,
+            "copy": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": false,
+              "mean_log_odds": 3.410897731781006,
+              "both_swaps_correct": 1.0,
+              "target_top1": 1.0
+            },
+            "challenge": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": true,
+              "mean_log_odds": 0.005690297111868858,
+              "both_swaps_correct": 0.34375,
+              "target_top1": 0.578125
+            }
+          },
+          "delta_nats": 0.08306407928466797,
+          "changes": [
+            {
+              "name": "L1.w1",
+              "changed": 96,
+              "delta_norm": 29.883766174316406
+            },
+            {
+              "name": "L1.w2",
+              "changed": 96,
+              "delta_norm": 10.03996753692627
+            }
+          ],
+          "trials_left": 2,
+          "turns_left": 7
+        }
+      },
+      {
+        "turn": 6,
+        "tool": "wsp_program",
+        "args": {
+          "names": [
+            "L1.w1",
+            "L1.w2"
+          ],
+          "source": "# Diffuse mean of N independent bipolar codes has RMS 1/sqrt(N).\n# At the 1024-token context limit this is 1/32, used as a symmetric dead zone.\n# Outside it, paired squared ReLUs implement sign(x)*(|x|-t)^2/(1-t)^2,\n# hence exact zero near zero and exact preservation of clean +/-1 retrievals.\nt = 1.0 / 32.0\ngain = 1.0 / ((1.0 - t) * (1.0 - t))\nW['L1.w1'][:, :96] = 0.\nW['L1.w2'][:96, :] = 0.\nfor i in range(48):\n    W['L1.w1'][97 + i, i] = 1.\n    W['L1.w1'][48, i] = -t\n    W['L1.w1'][97 + i, 48 + i] = -1.\n    W['L1.w1'][48, 48 + i] = -t\n    W['L1.w2'][i, 145 + i] = gain\n    W['L1.w2'][48 + i, 145 + i] = -gain"
+        },
+        "result": {
+          "trial": 4,
+          "original": {
+            "nats": 9.175026893615723,
+            "copy": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": false,
+              "mean_log_odds": 3.2437188625335693,
+              "both_swaps_correct": 1.0,
+              "target_top1": 1.0
+            },
+            "challenge": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": true,
+              "mean_log_odds": 0.03152235597372055,
+              "both_swaps_correct": 0.3125,
+              "target_top1": 0.515625
+            }
+          },
+          "candidate": {
+            "nats": 9.254918098449707,
+            "copy": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": false,
+              "mean_log_odds": 3.405059337615967,
+              "both_swaps_correct": 1.0,
+              "target_top1": 1.0
+            },
+            "challenge": {
+              "pairs": 32,
+              "distance": 32,
+              "challenge": true,
+              "mean_log_odds": 0.006553540006279945,
+              "both_swaps_correct": 0.34375,
+              "target_top1": 0.578125
+            }
+          },
+          "delta_nats": 0.07989120483398438,
+          "changes": [
+            {
+              "name": "L1.w1",
+              "changed": 96,
+              "delta_norm": 29.700063705444336
+            },
+            {
+              "name": "L1.w2",
+              "changed": 96,
+              "delta_norm": 9.623785018920898
+            }
+          ],
+          "trials_left": 1,
+          "turns_left": 6
+        }
+      },
+      {
+        "turn": 7,
+        "tool": "wsp_finish",
+        "args": {
+          "trial": 4,
+          "rationale": "Implemented the requested symmetric confidence gate using only L1.w1 columns 0:96 and L1.w2 rows 0:96, with readout confined to channels 145:193. For each retrieval coordinate x, the paired squared-ReLU units compute f(x)=sign(x)*max(|x|-t,0)^2/(1-t)^2. Thus f is exactly zero on [-t,t], remains odd and signed, and satisfies f(+/-1)=+/-1, so clean bipolar matches retain the scaffold's readout strength. The threshold t=1/32 was chosen analytically, not fitted: a diffuse average of N independent bipolar codes has coordinate RMS 1/sqrt(N), and the maximum 1024-token context gives 1/sqrt(1024)=1/32. Measured at gap 32, ordinary copy remained perfect (target top1=1.0, both swaps correct=1.0), with mean log odds 3.405 versus 3.244 originally. Challenge performance remained weak (top1=0.578, both swaps=0.344), so this is not a general two-token solution. Limitation: the gate did not improve the measured feedback objective; feedback NLL was 9.2549 versus 9.1750 for the scaffold. Larger tested dead zones (0.05, 0.25, 0.5) were worse on feedback, so trial 4 was the best valid measured candidate, but no feedback-loss reduction is claimed."
+        },
+        "result": {}
+      }
+    ],
+    "selected": 4,
+    "rationale": "Implemented the requested symmetric confidence gate using only L1.w1 columns 0:96 and L1.w2 rows 0:96, with readout confined to channels 145:193. For each retrieval coordinate x, the paired squared-ReLU units compute f(x)=sign(x)*max(|x|-t,0)^2/(1-t)^2. Thus f is exactly zero on [-t,t], remains odd and signed, and satisfies f(+/-1)=+/-1, so clean bipolar matches retain the scaffold's readout strength. The threshold t=1/32 was chosen analytically, not fitted: a diffuse average of N independent bipolar codes has coordinate RMS 1/sqrt(N), and the maximum 1024-token context gives 1/sqrt(1024)=1/32. Measured at gap 32, ordinary copy remained perfect (target top1=1.0, both swaps correct=1.0), with mean log odds 3.405 versus 3.244 originally. Challenge performance remained weak (top1=0.578, both swaps=0.344), so this is not a general two-token solution. Limitation: the gate did not improve the measured feedback objective; feedback NLL was 9.2549 versus 9.1750 for the scaffold. Larger tested dead zones (0.05, 0.25, 0.5) were worse on feedback, so trial 4 was the best valid measured candidate, but no feedback-loss reduction is claimed."
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+  "shard": "sample/10BT/000_00000.parquet",
+  "source_sha256": "b1ba7b2ce4cb5ea6ef42dca40263eabb85f37700d01693a68e9b30a31d78e871",
+  "tokenizer_train_docs": 7705,
+  "tokenizer_sha256": "88ed09fe9c3fd37c4609736b7d93e90d6c44557301166fb379c184372f38c54b",
+  "vocab_size": 12288,
+  "bos": 0,
+  "eos": 1,
+  "dtype": "<u2",
+  "splits": {
+    "train": {
+      "tokens": 131072000,
+      "sha256": "a5285a89402b4505bd4cc990903eeb66099ba5ecd8cdd62f19ec326220db6f64",
+      "documents": 112149,
+      "documents_sha256": "b5650aa57fc890cb6ad00c4a566c5c4a15cd735736973f145fa68000cd59ca4f"
+    },
+    "feedback": {
+      "tokens": 262144,
+      "sha256": "aa9d7861d95bad4e34d1504e89f5f81ccc3cf5ae848d607a91a284a636e990ca",
+      "documents": 209,
+      "documents_sha256": "02acb7ee10fa4a7547f40c4ef9adf06e728457fffcff6e426d0562861f209a30"
+    },
+    "validation": {
+      "tokens": 1048576,
+      "sha256": "2343272c50f6d3d933fd64cee4e6ab0b1852c0d735c41ca90a02ec8a90a3c900",
+      "documents": 921,
+      "documents_sha256": "6033f72551b364913c37917026d5eba9690576902ec439190d52ec8b83e1350f"
+    },
+    "test": {
+      "tokens": 2097152,
+      "sha256": "77956b0a20ab0ef73fc35c04e22f733126da91dac88e8cd3b89c5537f2b9fdcf",
+      "documents": 1861,
+      "documents_sha256": "25898726d98c9f037431781a77812b56defb00436bfc09b84e7e5321e6f32e9d"
+    }
+  }
+}

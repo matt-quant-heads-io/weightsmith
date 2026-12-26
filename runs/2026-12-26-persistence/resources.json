@@ -1,0 +1,36 @@
+{
+  "reservations": [
+    {
+      "usage": "seed 0",
+      "gpu": "RTX 5090",
+      "count": 8,
+      "seconds": 1029.3082201480865,
+      "instance_hour_usd": 6.413888888888889
+    },
+    {
+      "usage": "seed 1",
+      "gpu": "RTX 5090",
+      "count": 8,
+      "seconds": 1103.8332855701447,
+      "instance_hour_usd": 6.413888888888889
+    },
+    {
+      "usage": "seed 2",
+      "gpu": "RTX 5090",
+      "count": 8,
+      "seconds": 1100.8580362796783,
+      "instance_hour_usd": 5.875925925925927
+    },
+    {
+      "usage": "startup failure",
+      "gpu": "RTX 5090",
+      "count": 8,
+      "seconds": 82.64731454849243,
+      "instance_hour_usd": 4.49388888888889
+    }
+  ],
+  "reserved_gpu_hours": 7.370326347880893,
+  "estimated_rent_usd": 5.700472424066533,
+  "openrouter_usd": 0.23633219,
+  "excludes": "bandwidth, fees and local CPU work"
+}

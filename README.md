@@ -1,6 +1,27 @@
 # weightsmith
 
-[Try the CPU demos](#try-a-program-written-by-kimi) · [50M experiment](runs/2026-12-26-circuits/README.md) · [Write a weight program](experiments/CIRCUITS.md)
+[Try the CPU demos](#try-a-program-written-by-kimi) · [24-run study](runs/2026-12-26-persistence/README.md) · [Write a weight program](experiments/CIRCUITS.md) · [Protect specific weights](experiments/PERSISTENCE.md)
+
+WeightSmith lets a model inspect a neural network, write programs that change
+its weights, and measure what those edits do. You can run a frozen program
+locally, turn specific attention heads off and compare against ordinary training.
+
+**Can a copy circuit survive pretraining?** We gave Kimi a scaffold for a 50M
+language model and asked it to program a two-token matcher and a gate. After 100
+updates, the model with protected weights solved **93.2%** of ambiguous copy
+pairs. With the identical starting weights left free to train, it solved **26.3%**.
+After training, the protected head still gave the correct position the most
+attention on every probe, yet its gate output had shrunk about 143,000-fold.
+Switching off that head barely changed the final score. On FineWeb-Edu the
+protected model needed **12.2% more tokens** to reach the baseline’s English
+validation target across three seeds.
+
+[See the evidence](runs/2026-12-26-persistence/README.md) ·
+[Read the prompts](runs/2026-12-26-persistence/prompts.md) ·
+[Download the interactive comparison](runs/2026-12-26-persistence/comparison.html?raw=1) ·
+[Run the comparison on CPU](experiments/PERSISTENCE.md#run-the-initial-model-on-cpu)
+
+## Original byte-level experiments
 
 Can an LLM build a language model by writing its weights by hand, the way a
 scientist would, and how does that compare with gradient descent? This repo
@@ -41,6 +62,7 @@ ordinary initialization to reach the same English validation target.
 python -m pip install -r experiments/requirements.txt
 python -m experiments.circuit_demo sudoku
 python -m experiments.circuit_demo lm50
+python -m experiments.persistence_demo --arm H
 ```
 
 [Three-seed results](runs/2026-12-26-circuits/README.md) ·

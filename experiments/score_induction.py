@@ -49,7 +49,7 @@ def validate_test(test, data):
     return meta, np.memmap(path, dtype="<u2", mode="r")
 
 
-def read_arm(folder, seed, arm, test, recipes):
+def read_arm(folder, seed, arm, test, recipes, *, programmed="CD"):
     log = read(folder / "log.json")
     if (log["arm"], log["seed"], log["finished"], log["data_id"]) != (
         arm,
@@ -62,7 +62,7 @@ def read_arm(folder, seed, arm, test, recipes):
         r["step"] != i or not math.isfinite(r["nats"]) for i, r in enumerate(log["train"], 1)
     ):
         raise ValueError(f"incomplete training history in {folder}")
-    if log["recipe_sha256"] not in (recipes if arm in "CD" else {None}):
+    if log["recipe_sha256"] not in (recipes if arm in programmed else {None}):
         raise ValueError(f"wrong decision in {folder}")
     meta = read(folder / "test.json")
     checkpoint = read(folder / "checkpoint.json")["sha256"]
@@ -103,9 +103,9 @@ def summarize(logs, test_scores):
     return scores
 
 
-def aggregate(results):
+def aggregate(results, arms=ARMS):
     summary = {}
-    for arm in ARMS:
+    for arm in arms:
         rows = [s["arms"][arm] for s in results]
         row = dict(goal_met=sum(r["goal_met"] for r in rows))
         for key in (

@@ -1,0 +1,95 @@
+[
+  {
+    "seed": 0,
+    "arm": "H",
+    "checkpoint": "019bde545359f55862c77a4a951c8677e88ea15c8f7b9fe9871ecd5a3791df4a",
+    "initial": {
+      "prompts": 256,
+      "correct_location": 1.0,
+      "mean_target_attention": 0.8429945707321167,
+      "embedding_rms": 0.8457740545272827,
+      "first_block_rms": 0.8819584250450134,
+      "second_block_rms": 0.9913007616996765,
+      "shifted_code_rms": 0.8166069984436035,
+      "retrieval_rms": 0.9504958987236023,
+      "gate_output_rms": 1.1319780349731445,
+      "normalized_output_rms": 1.139877200126648,
+      "designated_margin": 2.671205997467041
+    },
+    "trained": {
+      "prompts": 256,
+      "correct_location": 1.0,
+      "mean_target_attention": 0.839697003364563,
+      "embedding_rms": 0.882495105266571,
+      "first_block_rms": 13.076681137084961,
+      "second_block_rms": 16.711130142211914,
+      "shifted_code_rms": 0.7866958379745483,
+      "retrieval_rms": 0.06441233307123184,
+      "gate_output_rms": 7.87510634836508e-06,
+      "normalized_output_rms": 5.533360649678798e-07,
+      "designated_margin": 1.068332267095684e-06
+    }
+  },
+  {
+    "seed": 1,
+    "arm": "H",
+    "checkpoint": "da65e7bd7873ad34d937b92da24b77bc833bdea70cabf5d8c5fa297a0d2692e5",
+    "initial": {
+      "prompts": 256,
+      "correct_location": 1.0,
+      "mean_target_attention": 0.8453444838523865,
+      "embedding_rms": 0.8497869372367859,
+      "first_block_rms": 0.885694146156311,
+      "second_block_rms": 0.9940305948257446,
+      "shifted_code_rms": 0.8152956962585449,
+      "retrieval_rms": 0.9502436518669128,
+      "gate_output_rms": 1.1265990734100342,
+      "normalized_output_rms": 1.130004644393921,
+      "designated_margin": 2.83693528175354
+    },
+    "trained": {
+      "prompts": 256,
+      "correct_location": 1.0,
+      "mean_target_attention": 0.8423478603363037,
+      "embedding_rms": 0.8844791054725647,
+      "first_block_rms": 13.449341773986816,
+      "second_block_rms": 14.868608474731445,
+      "shifted_code_rms": 0.7849827408790588,
+      "retrieval_rms": 0.06173161789774895,
+      "gate_output_rms": 6.832167855463922e-06,
+      "normalized_output_rms": 4.810882501260494e-07,
+      "designated_margin": 9.811524250835646e-07
+    }
+  },
+  {
+    "seed": 2,
+    "arm": "H",
+    "checkpoint": "ffefbb4647e89e26f60fde0c6efe201d98e6ad8bbf5d3e4b219db5692c054169",
+    "initial": {
+      "prompts": 256,
+      "correct_location": 1.0,
+      "mean_target_attention": 0.8525919914245605,
+      "embedding_rms": 0.8475459218025208,
+      "first_block_rms": 0.882819414138794,
+      "second_block_rms": 0.9928334951400757,
+      "shifted_code_rms": 0.806877613067627,
+      "retrieval_rms": 0.953296959400177,
+      "gate_output_rms": 1.1367815732955933,
+      "normalized_output_rms": 1.1431386470794678,
+      "designated_margin": 2.886322021484375
+    },
+    "trained": {
+      "prompts": 256,
+      "correct_location": 1.0,
+      "mean_target_attention": 0.8491328954696655,
+      "embedding_rms": 0.8810561299324036,
+      "first_block_rms": 12.003921508789062,
+      "second_block_rms": 18.01276397705078,
+      "shifted_code_rms": 0.7756156921386719,
+      "retrieval_rms": 0.07003878802061081,
+      "gate_output_rms": 8.995768439490348e-06,
+      "normalized_output_rms": 6.014138307364192e-07,
+      "designated_margin": 1.2487990943554905e-06
+    }
+  }
+]
