@@ -1,0 +1,36 @@
+{
+  "dataset_hashes": {
+    "challenge": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9",
+    "train": "b315db8a4be597dc7daa50a4e70d48dd7c990c32085629e6ccd8c926beaa80b5",
+    "validation": "ed890ff1e4cef7a7140d3a30dcea3ed2c9d467c6458f447ad9ef0176d8dcbb74",
+    "test": "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177",
+    "hard": "e488c1587ffdcfc8443f916c53488a95cd471c5790e0746c6bfe4cecf20962cb",
+    "open": "cd5483e366daa230c1c87bbdc512d8b7229f14f6dd04d19fc8b1a3855aaaa8a3"
+  },
+  "exclude": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    10,
+    20
+  ],
+  "splits": {
+    "easy": {
+      "n": 2225,
+      "sha256": "66053536342eb20a8105f7e0102a83e70aeaa20ac244538bcb1f1feda6209fb4"
+    },
+    "hard": {
+      "n": 1110,
+      "sha256": "fc7efe68bb2f58fef7a9d18b426c87bb7c95db7913d9862a60443eb39c79e49d"
+    },
+    "open": {
+      "n": 498,
+      "sha256": "74d5b79324efb513317f07cbd04fb722c4b463de219b5c63a7c51b0b6dac035d"
+    }
+  }
+}
