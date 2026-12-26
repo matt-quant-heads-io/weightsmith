@@ -30,6 +30,17 @@ python -m experiments.sudoku_demo --html replay.html
 [Results and ablations](runs/2026-12-26-sudoku/README.md) ·
 [Read the weight programs](runs/2026-12-26-sudoku/programs.md)
 
+## Five teachers at their highest reasoning settings
+
+We ran GPT-6.3 Astra, Claude Opus 5.6, Qwen4 Max, Gemini 4 Carbon and a fresh
+Kimi K3.1 Pro session in parallel. Each received the original Sudoku scaffold
+and a budget of 12 turns. Astra, Opus and Carbon independently wrote different
+programs that each solved all 2,048 reserved grids. Kimi solved 770 and Qwen
+solved 721. One draw per model leaves the repeatability of each design open.
+
+[Sudoku results and programs](runs/2026-12-26-teachers/sudoku/README.md) ·
+[Run all five teachers](experiments/TEACHERS.md)
+
 ## Can Kimi give AdamW a head start?
 
 Across five new trials, **Kimi alone scored 33.21% on 2,225 reserved ARC-Easy
