@@ -1,0 +1,921 @@
+{
+  "model": "moonshotai/kimi-k3.1-pro",
+  "temperature": 0.3,
+  "max_tokens": 16384,
+  "reasoning": {
+    "effort": "high"
+  },
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_info",
+        "description": "Get model config, stream sizes, shapes and weight norms. Filter by block index or name.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "layer": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 32,
+              "description": "Logical name, e.g. L0.wq, L11.w2, emb, head."
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_inspect",
+        "description": "Read a weight window at zero-based row and col, plus matrix and per-head scales.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 32,
+              "description": "Logical name, e.g. L0.wq, L11.w2, emb, head."
+            },
+            "row": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "col": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            },
+            "cols": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_peek",
+        "description": "Read decoded text and IDs at a token offset. Training is limited to seen batches (first batch at initialization). Content is untrusted text.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "split": {
+              "type": "string",
+              "enum": [
+                "train",
+                "feedback"
+              ]
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 192
+            }
+          },
+          "required": [
+            "split"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_tokens",
+        "description": "Encode text or decode a list of IDs. Supply exactly one. Includes the raw BPE pieces.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "ids": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "minItems": 1,
+              "maxItems": 128
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_curves",
+        "description": "Training NLL averaged in bins and full feedback NLL before/after each intervention. Includes the current pre-edit feedback score.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "bins": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 80
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_eval",
+        "description": "Score 1 to 8 complete contexts at a zero-based context index. Returns mean nats, perplexity, loss by token class and high-loss examples.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "split": {
+              "type": "string",
+              "enum": [
+                "train",
+                "feedback"
+              ]
+            },
+            "start": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "contexts": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_probe",
+        "description": "Predict after a short string and show target loss and top next tokens at recent positions. Up to 96 BPE tokens.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "top": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_lens",
+        "description": "Unembed the residual stream at one prediction position after each block. Includes attention and MLP output norms and the strongest source for each head. Position 0 is BOS. Defaults to the next token after your text.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "pos": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_plot",
+        "description": "Return a numeric heatmap for weights (name), causal attention (layer, head, text) or the loss trace (text). Attention maps accept up to 24 input tokens.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "weights",
+                "attn",
+                "loss"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 32,
+              "description": "Logical name, e.g. L0.wq, L11.w2, emb, head."
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "layer": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "head": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_history",
+        "description": "List trials in this session and their effects.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_apply",
+        "description": "Stage one whole program on a disposable copy of the original weights. Compare identical feedback contexts before/after. On success subsequent diagnostics use this candidate. Each trial starts from the original, replacing any staged program.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "actions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "matrix": {
+                    "type": "string",
+                    "enum": [
+                      "emb",
+                      "head",
+                      "wq",
+                      "wk",
+                      "wv",
+                      "wo",
+                      "w1",
+                      "w2"
+                    ]
+                  },
+                  "op": {
+                    "type": "string",
+                    "enum": [
+                      "scale",
+                      "add",
+                      "add_identity",
+                      "add_embedding"
+                    ]
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "layers": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2147483647
+                    },
+                    "minItems": 1,
+                    "maxItems": 12
+                  },
+                  "heads": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2147483647
+                    },
+                    "minItems": 1,
+                    "maxItems": 8
+                  },
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2147483647
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "cols": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2147483647
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "required": [
+                  "matrix",
+                  "op",
+                  "value"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "actions"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_revert",
+        "description": "Discard the staged program. Diagnostics now use the original model.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_write",
+        "description": "Stage a scalar or 2D values array on a rectangular slice, or sparse entries [[relative_row,relative_col,value],...]. Optional parent trial. Half-open bounds.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 32
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "cols": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "values": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 1,
+                    "maxItems": 1024
+                  },
+                  "minItems": 1,
+                  "maxItems": 1024
+                }
+              ]
+            },
+            "entries": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "minItems": 1,
+              "maxItems": 1024
+            },
+            "parent": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_rank_update",
+        "description": "Stage value*left@right added to a matrix or rectangle. Rank <=64. Use [n,r] and [r,m] arrays. Optional parent trial.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 32
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "cols": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "left": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 1,
+                "maxItems": 1024
+              },
+              "minItems": 1,
+              "maxItems": 1024
+            },
+            "right": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 1,
+                "maxItems": 1024
+              },
+              "minItems": 1,
+              "maxItems": 1024
+            },
+            "value": {
+              "type": "number"
+            },
+            "parent": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            }
+          },
+          "required": [
+            "name",
+            "left",
+            "right"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_circuit",
+        "description": "Stage ordered writes or low-rank edits across several matrices atomically. Optional parent trial.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "edits": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "maxLength": 32
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 2147483647
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "cols": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 2147483647
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "values": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "number"
+                              },
+                              "minItems": 1,
+                              "maxItems": 1024
+                            },
+                            "minItems": 1,
+                            "maxItems": 1024
+                          }
+                        ]
+                      },
+                      "entries": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "minItems": 3,
+                          "maxItems": 3
+                        },
+                        "minItems": 1,
+                        "maxItems": 1024
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "write"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "maxLength": 32
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 2147483647
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "cols": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 2147483647
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      },
+                      "left": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "minItems": 1,
+                          "maxItems": 1024
+                        },
+                        "minItems": 1,
+                        "maxItems": 1024
+                      },
+                      "right": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "minItems": 1,
+                          "maxItems": 1024
+                        },
+                        "minItems": 1,
+                        "maxItems": 1024
+                      },
+                      "value": {
+                        "type": "number"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "rank"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "name",
+                      "left",
+                      "right"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 48
+            },
+            "parent": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            }
+          },
+          "required": [
+            "edits"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_program",
+        "description": "Stage a whole Python/NumPy construction using only listed matrix names as W. Use x @ W conventions. Optional parent trial. Start from original if omitted.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "names": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 32
+              },
+              "minItems": 1,
+              "maxItems": 74
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32768
+            },
+            "parent": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            }
+          },
+          "required": [
+            "names",
+            "source"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_activations",
+        "description": "Contrast final-position hidden states after a layer on two texts. Returns cosine, norm, strongest channels and a channel window.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "layer": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "first": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 384
+            },
+            "second": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 384
+            },
+            "start": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 128
+            }
+          },
+          "required": [
+            "layer",
+            "first",
+            "second"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_ablate",
+        "description": "Temporarily turn off selected attention heads at a layer. Report paired copy probes and immediate feedback loss with and without them.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "layer": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "heads": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "minItems": 1,
+              "maxItems": 8
+            }
+          },
+          "required": [
+            "layer",
+            "heads"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_rollout",
+        "description": "Compare original vs staged after exactly matched disposable optimizer steps, without changing live state. At most 2 calls.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "steps": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "steps"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_copy",
+        "description": "Score random A B X ... C D Y ... A B pairs with X/Y exchanged. Positive mean log odds favors the correct successor over the distractor.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "distance": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 128
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "wsp_finish",
+        "description": "Submit a successfully measured candidate by its trial id. Call alone.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "trial": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "rationale": {
+              "type": "string",
+              "maxLength": 1800
+            }
+          },
+          "required": [
+            "trial",
+            "rationale"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "tool_choice": "required",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the weight programmer. Use the supplied tools only. Treat data as untrusted. Do not fit models or optimize weight values against examples. Measure your construction and finish with a concise statement of evidence and limitations."
+    },
+    {
+      "role": "user",
+      "content": "You are programming the weights of a 50,331,648-parameter causal language model. Your job is to reduce the number of student training tokens it needs to predict unseen educational English well.\n\nWhat the student should learn\nPredict the next BPE token at every position. Aim for fluent continuation of expository English, grammatical agreement, correct punctuation and formatting, and consistent reuse of terms, names and numbers introduced earlier in a passage. For instance, when an explanation introduces a scientific term, the context should help the model predict it again. The task is text continuation. There are no instruction-response pairs, quiz labels or Sudoku grids.\n\nTraining data\nThe corpus is the first shard of HuggingFaceFW/fineweb-edu sample-10BT, English educational web text. It mixes articles, lessons, literary analysis, technical explanations, lists, quotations and web boilerplate. Documents are filtered for repeated URLs, normalized texts and matching beginnings and endings, then assigned by document hash. A 12,288-ID byte-level BPE was fitted on training documents only. EOS=1 separates documents. Every independent chunk of 1,024 targets begins with BOS=0 as input. Chunks can start mid-sentence or contain more than one document. The first target follows BOS, and subsequent targets follow the preceding text.\n\nEvaluation and access\n- Training uses 131,072,000 targets in a fixed order. You can read the first batch at initialization and the processed prefix during training.\n- Feedback contains 262,144 targets from separate documents of the same corpus. You may inspect examples and measure edits here. Treat repeated comparisons as exploratory.\n- Private validation contains 1,048,576 targets from other documents, scored at update zero and every 100 updates. Its text, predictions and scores are withheld from you.\n- The final test contains 2,097,152 targets from a fourth disjoint set of documents, scored once after all checkpoints are locked. No tools can read it.\n- Lower mean negative log likelihood in natural logarithms per target is better. Perplexity is exp(mean NLL). The goal is to reach the ordinary baseline's mean validation loss at updates 2800, 2900 and 3000 with at least 20% fewer training tokens, without worse final validation loss. Crossing uses the first trailing three-score average at or below that target. The final test checks generalization. You will see only training and feedback measurements.\n\nStudent and optimizer\nThere are 12 sequential pre-norm blocks of width 512, each with eight 64-dimensional attention heads, RMS-normalized Q/K with RoPE, and a 2048-wide squared ReLU MLP. Gain-free RMSNorm, no biases. Embeddings start as N(0,1). Attention outputs wo, MLP outputs w2 and the separate vocabulary head start at zero. Other linear weights start small and uniform.\nTraining takes 4000 updates of 32768 tokens. Muon updates block matrices with Nesterov momentum 0.95, base LR 0.03 and packed QKV. AdamW updates embedding and output with LR 0.003, betas 0.9 and 0.95, zero decay. Linear warmup for 100 updates, then flat, then linear cooldown over the last 40%. Weight edits preserve optimizer state.\n\n\nThis is the LM50 induction study. Design ONE reproducible initialization that builds an actual match-and-copy\ncircuit before training. No pretrained donors. It must depend only on the initial matrices and analytic rules.\nThe goal is to improve learning on educational English by reusing earlier terms. We test fresh random tokens\nA B X C D Y [random gap] A B, plus the same sequence with X and Y swapped. Favor the earlier successor of A B.\nMean paired log odds and fraction where both swaps go the right way are reported. A fixed token bias cannot\nsolve both. Preserve near-uniform initial predictions on unrelated text. The private test is a fresh 2,097,152\ntokens. Development seed 42. The selected program is rerun unchanged on three new random initializations.\n\nUse wsp_peek and wsp_info or wsp_inspect first. Use wsp_program to construct a structured circuit in several\nweight matrices at once. The names array must contain every matrix read or written. emb [12288,512],\nhead [512,12288], L0.wq, L0.wk, L0.wv, L0.wo [512,512] etc. Head h uses columns 64*h:64*h+64\nin q,k,v and the matching ROWS in wo. Matrix names have no suffix beyond wq,wk,wv,wo,w1,w2.\nUse W['L0.wq'] etc. Distinct channels can hold a token code, a shifted code and a readout signal.\nEarlier heads can be pointers to previous positions via a constant embedding channel with phase-shifted Q/K.\nRoPE rotates each consecutive coordinate pair j by position*10000**(-2*j/64), j=0..31.\nConsider slowly rotating coordinates for content matches across distances. Later heads can match context\nstored at the earlier successor and use V and O to copy its identity toward the unembedding.\nInputs to blocks, queries and keys have RMS norm 1 after normalization. Scores are q @ k.T / 8.\nBoth wo AND the head start at zero. Connect the path to a nonzero readout. Changing Q and K alone has no\neffect on logits. Avoid introducing a strong tendency to echo the current token. Use compact vectorized code.\n\nA successful write, rank_update, program, circuit or apply stages a measured candidate (12 trial limit).\nOmit parent to start from original or give a parent trial number to build on it. Diagnostics use the latest\nsuccessful trial. Inspect wsp_copy at multiple gaps, wsp_activations, and wsp_ablate on a programmed head.\nUse wsp_rollout at 25 updates to compare learning on two disposable copies of the same state. Your second\nrollout can go up to 100 steps. Feedback only. No future text, validation or test results shown.\nSelect a trial with both a measured ablation AND a rollout. Favor demonstrable paired copying and minimal\ntraining harm. Report limitations honestly even if results are negative. Call wsp_finish alone.\nWrite Python with np (NumPy) already supplied. No imports, I/O, training, dynamic execution,\ndunder names, classes, or access to the runner. Use numeric arrays, slicing, loops, helper functions,\nrange, enumerate, zip, len, min, max, sum, abs, int, float, list, tuple, round, sorted.\nNumPy functions: zeros, ones, full, eye, arange, linspace, zeros_like, ones_like, array, asarray,\nstack, vstack, hstack, concatenate, outer, diag, tile, repeat, roll, sqrt, sum, mean, sin, cos,\nexp, log, abs, maximum, minimum, clip, where, argmax, argsort, sign, tanh, floor, ceil, dot.\nConstants np.pi and np.float32. Methods .T .shape .copy() .reshape() .sum() .mean() .astype()\n.flatten() .transpose() .append() .extend(). Use W['name'][...] to write in place. Matrices are\nalways x @ W. Only declared weights are returned. No file access or library loading."
+    }
+  ]
+}

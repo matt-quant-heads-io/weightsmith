@@ -1,5 +1,7 @@
 # WeightSmith LM50
 
+For the newer [circuit study](CIRCUITS.md), see the [programs, prompts and results](../runs/2026-12-26-circuits/README.md). The arm labels below describe the earlier coaching experiment.
+
 This experiment tests how many student training tokens a weight program can save at the same held-out loss. It also isolates the effect of access to the latest gradient tensor, given the same initial program, optimizer state and training stream. The original byte-level lab and enwik8 coach still run separately.
 
 | Run | Start | Feedback during training |

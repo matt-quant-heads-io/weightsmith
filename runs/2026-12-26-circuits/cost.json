@@ -1,0 +1,50 @@
+{
+  "sudoku": 0.864355542,
+  "lm50": 0.20055967,
+  "rental_estimate_usd": 2.617232674617002,
+  "gpu_hours_reserved": 3.983259750670857,
+  "instances": [
+    {
+      "gpu": "RTX 5090",
+      "count": 4,
+      "instance_hourly_usd": 2.913111111111111,
+      "seconds": 965.62,
+      "job": "seed 0"
+    },
+    {
+      "gpu": "RTX 5090",
+      "count": 4,
+      "instance_hourly_usd": 2.582444444444444,
+      "seconds": 1160.91,
+      "job": "seed 1"
+    },
+    {
+      "gpu": "RTX 5090",
+      "count": 4,
+      "instance_hourly_usd": 2.5024444444444445,
+      "seconds": 1156.64,
+      "job": "seed 2"
+    },
+    {
+      "gpu": "RTX 5090",
+      "count": 4,
+      "instance_hourly_usd": 2.253888888888889,
+      "seconds": 89.9,
+      "job": "unreachable"
+    },
+    {
+      "gpu": "RTX 5090",
+      "count": 4,
+      "instance_hourly_usd": 2.733888888888889,
+      "seconds": 161.41,
+      "job": "unreachable"
+    },
+    {
+      "gpu": "RTX 4090",
+      "count": 1,
+      "instance_hourly_usd": 0.3605555555555556,
+      "seconds": 201.82,
+      "job": "pilot"
+    }
+  ]
+}

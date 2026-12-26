@@ -1,5 +1,7 @@
 # weightsmith
 
+[Try the CPU demos](#try-a-program-written-by-kimi) · [50M experiment](runs/2026-12-26-circuits/README.md) · [Write a weight program](experiments/CIRCUITS.md)
+
 Can an LLM build a language model by writing its weights by hand, the way a
 scientist would, and how does that compare with gradient descent? This repo
 holds a harness for **weight-space programming** on the
@@ -21,6 +23,29 @@ gzip only with a lot of debugging, and putting an LLM expert inside the
 training loop made training slightly worse, not better.
 
 ![gradient descent vs hand-programming](runs/gd-vs-hand.png)
+
+## Try a program written by Kimi
+
+[Two frozen weight programs](runs/2026-12-26-circuits/programs.md) run locally on CPU.
+One constructs a recurrent Sudoku network from zeros. The other changes ten matrices
+in a 50M language model so it can retrieve a previous token’s successor before
+training. Switch the programmed heads off to check which parts matter.
+
+On fresh 32-token-gap probes, Kimi’s model picked the right continuation under
+both swaps 71.1% of the time before training. Turning off the matching heads
+took it to 0%. Across three seeds it needed **4.4% more training tokens** than
+ordinary initialization to reach the same English validation target.
+
+```sh
+# Linux, Python 3.11+ and libseccomp2
+python -m pip install -r experiments/requirements.txt
+python -m experiments.circuit_demo sudoku
+python -m experiments.circuit_demo lm50
+```
+
+[Three-seed results](runs/2026-12-26-circuits/README.md) ·
+[Exact prompts](runs/2026-12-26-circuits/prompts.md) ·
+[Tools and reproduction](experiments/CIRCUITS.md)
 
 ## Give Kimi a 50M language model to inspect
 

@@ -1,0 +1,80 @@
+{
+  "0": {
+    "intact": {
+      "pairs": 128,
+      "distance": 32,
+      "challenge": false,
+      "mean_log_odds": 2.760366201400757,
+      "both_swaps_correct": 0.734375,
+      "target_top1": 0.37890625
+    },
+    "no_match": {
+      "pairs": 128,
+      "distance": 32,
+      "challenge": false,
+      "mean_log_odds": -0.040059879422187805,
+      "both_swaps_correct": 0.0,
+      "target_top1": 0.0
+    },
+    "no_shift": {
+      "pairs": 128,
+      "distance": 32,
+      "challenge": false,
+      "mean_log_odds": -0.03491143882274628,
+      "both_swaps_correct": 0.03125,
+      "target_top1": 0.0
+    }
+  },
+  "1": {
+    "intact": {
+      "pairs": 128,
+      "distance": 32,
+      "challenge": false,
+      "mean_log_odds": 2.605691909790039,
+      "both_swaps_correct": 0.6953125,
+      "target_top1": 0.34765625
+    },
+    "no_match": {
+      "pairs": 128,
+      "distance": 32,
+      "challenge": false,
+      "mean_log_odds": -0.038512103259563446,
+      "both_swaps_correct": 0.0,
+      "target_top1": 0.0
+    },
+    "no_shift": {
+      "pairs": 128,
+      "distance": 32,
+      "challenge": false,
+      "mean_log_odds": -0.004044029396027327,
+      "both_swaps_correct": 0.0234375,
+      "target_top1": 0.0
+    }
+  },
+  "2": {
+    "intact": {
+      "pairs": 128,
+      "distance": 32,
+      "challenge": false,
+      "mean_log_odds": 2.8458547592163086,
+      "both_swaps_correct": 0.703125,
+      "target_top1": 0.39453125
+    },
+    "no_match": {
+      "pairs": 128,
+      "distance": 32,
+      "challenge": false,
+      "mean_log_odds": -0.0398533008992672,
+      "both_swaps_correct": 0.0,
+      "target_top1": 0.0
+    },
+    "no_shift": {
+      "pairs": 128,
+      "distance": 32,
+      "challenge": false,
+      "mean_log_odds": -0.0019082739017903805,
+      "both_swaps_correct": 0.015625,
+      "target_top1": 0.0
+    }
+  }
+}
