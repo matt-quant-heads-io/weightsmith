@@ -110,13 +110,28 @@ class GradientTests(unittest.TestCase):
             self.assertEqual("wsp_gradients" in text, mode == "full")
             self.assertIn("dev bits/byte", text)
 
+    def test_program_cli_strips_credentials_even_with_a_fixed_hash_seed(self):
+        settings = dict.fromkeys(lab.PROVIDER_KEYS, "dummy")
+        with patch.dict(os.environ, {**settings, "PYTHONHASHSEED": "0"}), \
+                patch.object(lab.os, "execve", side_effect=SystemExit) as launch:
+            with self.assertRaises(SystemExit):
+                lab.main()
+            child = launch.call_args.args[2]
+            self.assertTrue(set(settings).isdisjoint(child))
+            self.assertEqual(child["PYTHONHASHSEED"], "0")
+            self.assertEqual(child[gradients.ENV], str(self.directory))
+
     def test_expert_drops_inherited_snapshot_and_tool_unless_enabled(self):
         with patch.object(coach.subprocess, "Popen") as start, patch("builtins.open", mock_open()), \
+                patch.dict(os.environ, dict.fromkeys(lab.PROVIDER_KEYS, "dummy")), \
                 patch.object(coach.threading, "Thread"):
             for directory in (None, self.directory.parent / "fresh"):
                 coach.Expert("unused", None, "unused", gradient_dir=directory)
                 cmd = start.call_args.args[0]
                 env = start.call_args.kwargs["env"]
+                self.assertNotIn("VAST_API_KEY", env)
+                self.assertNotIn("VASTAI_API_KEY", env)
+                self.assertEqual(env["OPENROUTER_API_KEY"], "dummy")
                 tools = cmd[cmd.index("--tools") + 1].split(",")
                 self.assertEqual("wsp_gradients" in tools, directory is not None)
                 self.assertEqual(env.get(gradients.ENV), str(directory) if directory else None)

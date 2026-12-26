@@ -88,11 +88,14 @@ class Expert:
     def __init__(self, model, thinking, log_path, session=None, gradient_dir=None):
         env = dict(os.environ, WSP_PYTHON=sys.executable)
         env.pop(gradients.ENV, None)
+        for key in ("VAST_API_KEY", "VASTAI_API_KEY"):
+            env.pop(key, None)
         tools = TOOLS
         if gradient_dir is not None:
             env[gradients.ENV] = str(gradient_dir)
             tools += ",wsp_gradients"
-        cmd = ["pi", "-e", ".pi/extensions/weightsmith.ts", "--tools", tools, "--append-system-prompt", "AGENTS.md",
+        cmd = ["pi", "--no-mcp", "--no-extensions", "-e", ".pi/extensions/weightsmith.ts",
+               "--tools", tools, "--append-system-prompt", "AGENTS.md",
                "--model", model, "--mode", "rpc"] + (["--thinking", thinking] if thinking else []) \
             + (["--session", session] if session else [])
         self.p = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(log_path + ".err", "a"),

@@ -1,0 +1,24 @@
+title = "WeightSmith release checks"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "weightsmith-openrouter"
+description = "OpenRouter credential"
+regex = '''(?i)\bsk-or-(?:v[0-9]+-|provisioning-)?[a-z0-9_-]{16,}'''
+keywords = ["sk-or-"]
+
+[[rules]]
+id = "weightsmith-vast"
+description = "Vast.ai credential in configuration or a request URL"
+regex = '''(?i)(?:\bvast[._-]?(?:ai[._-]?)?(?:api[._-]?)?(?:key|token)\b|vast\.ai[^\s"']{0,150}[?&]api_key)["'\s]{0,5}[:=]["'\s]{0,6}([a-z0-9_+/=.-]{16,})'''
+secretGroup = 1
+keywords = ["vast"]
+
+# The same published tokenizer fingerprint appears in three experiment manifests.
+# Match only this exact JSON line. Other values and adjacent fields remain in scope.
+[[allowlists]]
+description = "SHA-256 of runs/2026-12-26-arc/tokenizer.json"
+regexTarget = "line"
+regexes = ['''^\s*"tokenizer_sha256": "88ed09fe9c3fd37c4609736b7d93e90d6c44557301166fb379c184372f38c54b",?\s*$''']

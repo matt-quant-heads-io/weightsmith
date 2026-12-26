@@ -50,6 +50,9 @@ REFERENCES = [  # bits per byte on the last 5 MB of enwik8
     ("GPT-2 small (trained, 117M)", 1.16),
 ]
 
+# The provider client authenticates upstream. Generated Python needs none of these.
+PROVIDER_KEYS = ("OPENROUTER_API_KEY", "VAST_API_KEY", "VASTAI_API_KEY")
+
 BYTE_CLASSES = [
     ("lowercase a-z", lambda b: 97 <= b <= 122),
     ("uppercase A-Z", lambda b: 65 <= b <= 90),
@@ -440,9 +443,10 @@ def cmd_build(a):
 
 def main(argv=None):
     # Programs may iterate over sets/dicts of strings; fix hash order so `build` is bit-exact.
-    if os.environ.get("PYTHONHASHSEED") != "0" and argv is None:
+    if argv is None and (os.environ.get("PYTHONHASHSEED") != "0" or any(k in os.environ for k in PROVIDER_KEYS)):
+        env = {k: v for k, v in os.environ.items() if k not in PROVIDER_KEYS}
         os.execve(sys.executable, [sys.executable, "-m", "wsp.lab", *sys.argv[1:]],
-                  {**os.environ, "PYTHONHASHSEED": "0"})
+                  {**env, "PYTHONHASHSEED": "0"})
     ap = argparse.ArgumentParser(prog="wsp")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("init")

@@ -8,7 +8,7 @@
  */
 
 import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { Type } from "typebox";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
@@ -88,7 +88,7 @@ export default function (pi: ExtensionAPI) {
 			message: Type.String({ description: "One line: what this program builds and why" }),
 		}),
 		async execute(id, p, signal, _u, ctx) {
-			const dir = join(ctx.cwd, "lab", "pending");
+			const dir = resolve(ctx.cwd, process.env.WSP_ROOT || ".", "lab", "pending");
 			await mkdir(dir, { recursive: true });
 			const f = join(dir, `${id.replace(/[^A-Za-z0-9_-]/g, "_")}.py`);
 			await writeFile(f, p.code);
@@ -170,7 +170,7 @@ export default function (pi: ExtensionAPI) {
 			const r = await lab(args, ctx.cwd, signal);
 			if (!r.ok) return text(r.text, { ok: false });
 			const path = r.text.split("\n").pop()!.trim();
-			const data = (await readFile(join(ctx.cwd, path))).toString("base64");
+			const data = (await readFile(resolve(ctx.cwd, path))).toString("base64");
 			return {
 				content: [
 					{ type: "text" as const, text: `plot saved to ${path}` },
