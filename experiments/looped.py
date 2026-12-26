@@ -83,11 +83,13 @@ def run(weights, tokens, loops, *, device="cpu", timeout=90, stop_on_fixed_point
 
 
 @torch.inference_mode()
-def run_compact(weights, tokens, loops, *, device="cpu", interval=8, timeout=1200):
+def run_compact(weights, tokens, loops, *, device="cpu", interval=8, timeout=1200, return_nonfinite=False):
     """Remove rows whose entire state exactly repeated in the last step, preserving input order.
 
     Counts are check times, rounded up to a multiple of interval. A cap hit without
     convergence still returns the actual logits and an explicit False in the third result.
+    Only a scorer that explicitly counts nonfinite predictions as failures should opt in
+    to receiving these raw outputs.
     """
     if not 1 <= loops <= 40000 or interval < 1 or not len(tokens):
         raise ValueError("invalid loop count, interval or batch")
@@ -116,6 +118,6 @@ def run_compact(weights, tokens, loops, *, device="cpu", interval=8, timeout=120
         if time.monotonic() - start > timeout:
             raise TimeoutError("recurrent batch timed out")
     logits = final @ w["head"]
-    if not torch.isfinite(logits).all():
+    if not return_nonfinite and not torch.isfinite(logits).all():
         raise ValueError("nonfinite recurrent output")
     return logits.cpu(), ends.cpu(), fixed.cpu()

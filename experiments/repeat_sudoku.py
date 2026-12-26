@@ -166,12 +166,24 @@ def predict(source, destination, device="cpu", update=None):
             if update:
                 update(name)
             runs = [
-                run_compact(w, t, CAP, device=device, interval=8)
+                run_compact(w, t, CAP, device=device, interval=8, return_nonfinite=True)
                 for t in tokens.split(2048 if device == "cuda" else 64)
             ]
             for tag, vals in zip(("logits", "ends", "fixed"), zip(*runs, strict=True), strict=True):
                 results[name + "_" + tag] = torch.cat(vals).numpy()
     np.savez_compressed(destination, **results)
+
+
+def score_program(x, y, z, ends, fixed):
+    # Preserve the denominator. An invalid row has no decided cells and cannot earn credit.
+    invalid = ~torch.isfinite(z).flatten(1).all(1)
+    if invalid.any():
+        z = z.clone()
+        z[invalid] = 0
+    fixed = fixed & ~invalid
+    stats, ok = score(x, y, z, ends, fixed)
+    stats["nonfinite"] = int(invalid.sum())
+    return stats, ok, fixed, invalid
 
 
 def evaluate(root, data=DATA):
@@ -189,12 +201,13 @@ def evaluate(root, data=DATA):
             for k, v in w.items():
                 np.testing.assert_array_equal(packet[name + "_" + k], v)
             z, ends, fixed = [torch.from_numpy(output[name + "_" + k]) for k in ("logits", "ends", "fixed")]
-            stats, ok = score(x, y, z, ends, fixed)
+            stats, ok, fixed, invalid = score_program(x, y, z, ends, fixed)
             summary[name] = dict(**stats, nonzero=sum(int(np.count_nonzero(v)) for v in w.values()))
             for i, r in enumerate(rows):
                 r[name] = int(ok[i])
                 r[name + "_loops"] = int(ends[i])
                 r[name + "_fixed"] = int(fixed[i])
+                r[name + "_nonfinite"] = int(invalid[i])
     for seed in SEEDS:
         name = f"adam{seed}"
         with np.load(root / (name + ".npz")) as saved:

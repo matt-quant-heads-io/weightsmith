@@ -1,0 +1,123 @@
+{
+  "selected": 2,
+  "model": "moonshotai/kimi-k3.1-pro",
+  "calls": 12,
+  "errors": 0,
+  "usd": 0.27189715999999997,
+  "trials": [
+    {
+      "source": "for name in ['L3.up','L3.b','L3.down','L4.up','L4.b','L4.down']:\n    W[name][...] = 0\n\ndef put3(i, terms, bias, outs):\n    for c, v in terms:\n        W['L3.up'][c, i] = v\n    W['L3.b'][i] = bias\n    for c, v in outs:\n        W['L3.down'][i, c] = v\n\ndef put4(i, terms, bias, outs):\n    for c, v in terms:\n        W['L4.up'][c, i] = v\n    W['L4.b'][i] = bias\n    for c, v in outs:\n        W['L4.down'][i, c] = v\n    return i + 1\n\n# Local undo at the latest nonzero depth.\nput3(0, [(114, 1), (120, -1), (124, -1)], 0, [(125, 1)])\n# Local pending retry on a valid loop.\nput3(1, [(120, 1), (122, -1), (11, 1)], -1, [(126, 1)])\n# Local branch winner: valid, no retry/forced move, blank, distance zero.\nterms = [(120, 1), (122, 1), (121, 1), (119, -2)]\nfor d in range(9):\n    terms.append((d, -1))\nput3(2, terms, -2, [(127, 1)])\n\ni = 0\n# Remove every scratch channel, including the three temporary control flags.\nfor c in range(49, 128):\n    i = put4(i, [(c, 1)], 0, [(c, -1)])\n\n# Roll back all digits assigned at the latest decision depth.\nfor d in range(9):\n    i = put4(i, [(d, 1), (125, 1)], -1, [(d, -1)])\n\n# Retry and branching both commit the lowest legal digit M.\nfor d in range(9):\n    i = put4(i, [(105 + d, 1), (126, 1), (127, 1)], -1, [(d, 1)])\n\n# On an ordinary valid loop, commit every forced digit simultaneously.\nfor d in range(9):\n    i = put4(i, [(96 + d, 1), (120, 1), (122, 1), (121, -1)], -2, [(d, 1)])\n\n# Pending bans never survive the current loop.\nfor j in range(9):\n    i = put4(i, [(11 + j, 1)], 0, [(11 + j, -1)])\n\n# Replace them only at the undone guessed cell by its new digit prefix ban.\nfor j in range(9):\n    terms = [(125, 1), (9, 1)]\n    for d in range(j, 9):\n        terms.append((d, 1))\n    i = put4(i, terms, -2, [(11 + j, 1)])\n\n# Roll back the guess bit; set it only for a retry or a new branch guess.\ni = put4(i, [(9, 1), (125, 1)], -1, [(9, -1)])\ni = put4(i, [(126, 1), (127, 1)], 0, [(9, 1)])\n\n# Clear timestamps at undone cells, using a offset larger than every depth.\ni = put4(i, [(10, 1), (125, 128)], -128, [(10, -1)])\n# Retry and branch guesses are stamped directly with D+1.\ni = put4(i, [(58, 1), (126, 128), (127, 128)], -127, [(10, 1)])\n# A cell with a forced move is stamped directly with D.\ni = put4(i, [(58, 1), (120, 128), (122, 128), (121, -128), (123, -128)], -256, [(10, 1)])",
+      "measurement": {
+        "trial": 1,
+        "steps": 1500,
+        "score": {
+          "solved": 7,
+          "puzzles": 16,
+          "correct_blanks": 531,
+          "blanks": 892,
+          "changed_givens": 0,
+          "undecided_blanks": 239,
+          "uncertain_correct": 29,
+          "unique_correct": 502,
+          "unique_wrong": 151,
+          "exact_with_ties": 0
+        },
+        "per_grid_correct": [
+          45,
+          36,
+          38,
+          81,
+          64,
+          38,
+          39,
+          35,
+          81,
+          34,
+          81,
+          81,
+          81,
+          81,
+          81,
+          39
+        ],
+        "per_grid_placed": [
+          54,
+          42,
+          58,
+          81,
+          72,
+          71,
+          45,
+          43,
+          81,
+          48,
+          81,
+          81,
+          81,
+          81,
+          81,
+          57
+        ],
+        "nonzero": 1831,
+        "turns_left": 10
+      }
+    },
+    {
+      "source": "for name in ['L3.up','L3.b','L3.down','L4.up','L4.b','L4.down']:\n    W[name][...] = 0\n\ndef put3(i, terms, bias, outs):\n    for c, v in terms:\n        W['L3.up'][c, i] = v\n    W['L3.b'][i] = bias\n    for c, v in outs:\n        W['L3.down'][i, c] = v\n\ndef put4(i, terms, bias, outs):\n    for c, v in terms:\n        W['L4.up'][c, i] = v\n    W['L4.b'][i] = bias\n    for c, v in outs:\n        W['L4.down'][i, c] = v\n    return i + 1\n\nput3(0, [(114, 1), (120, -1), (124, -1)], 0, [(125, 1)])\nput3(1, [(120, 1), (122, -1), (11, 1)], -1, [(126, 1)])\nterms = [(120, 1), (122, 1), (121, 1), (119, -2)]\nfor d in range(9):\n    terms.append((d, -1))\nput3(2, terms, -2, [(127, 1)])\n\ni = 0\nfor c in range(49, 128):\n    i = put4(i, [(c, 1)], 0, [(c, -1)])\nfor d in range(9):\n    i = put4(i, [(d, 1), (125, 1)], -1, [(d, -1)])\nfor d in range(9):\n    i = put4(i, [(105 + d, 1), (126, 1), (127, 1)], -1, [(d, 1)])\n# Commit forced digits only into blank cells.  The blank margin also prevents\n# any stale forced flag from accumulating a second copy at an assigned cell.\nfor d in range(9):\n    terms = [(96 + d, 1), (120, 1), (122, 1), (121, -1)]\n    for a in range(9):\n        terms.append((a, -1))\n    i = put4(i, terms, -2, [(d, 1)])\nfor j in range(9):\n    i = put4(i, [(11 + j, 1)], 0, [(11 + j, -1)])\nfor j in range(9):\n    terms = [(125, 1), (9, 1)]\n    for d in range(j, 9):\n        terms.append((d, 1))\n    i = put4(i, terms, -2, [(11 + j, 1)])\ni = put4(i, [(9, 1), (125, 1)], -1, [(9, -1)])\ni = put4(i, [(126, 1), (127, 1)], 0, [(9, 1)])\ni = put4(i, [(10, 1), (125, 128)], -128, [(10, -1)])\ni = put4(i, [(58, 1), (126, 128), (127, 128)], -127, [(10, 1)])\ni = put4(i, [(58, 1), (120, 128), (122, 128), (121, -128), (123, -128)], -256, [(10, 1)])",
+      "measurement": {
+        "trial": 2,
+        "steps": 1500,
+        "score": {
+          "solved": 7,
+          "puzzles": 16,
+          "correct_blanks": 531,
+          "blanks": 892,
+          "changed_givens": 0,
+          "undecided_blanks": 239,
+          "uncertain_correct": 29,
+          "unique_correct": 502,
+          "unique_wrong": 151,
+          "exact_with_ties": 0
+        },
+        "per_grid_correct": [
+          45,
+          36,
+          38,
+          81,
+          64,
+          38,
+          39,
+          35,
+          81,
+          34,
+          81,
+          81,
+          81,
+          81,
+          81,
+          39
+        ],
+        "per_grid_placed": [
+          54,
+          42,
+          58,
+          81,
+          72,
+          71,
+          45,
+          43,
+          81,
+          48,
+          81,
+          81,
+          81,
+          81,
+          81,
+          57
+        ],
+        "nonzero": 1912,
+        "turns_left": 1
+      }
+    }
+  ]
+}

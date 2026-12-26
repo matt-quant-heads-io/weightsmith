@@ -1,0 +1,180 @@
+{
+  "selected": null,
+  "model": "moonshotai/kimi-k3.1-pro",
+  "calls": 12,
+  "errors": 0,
+  "usd": 0.42832322,
+  "trials": [
+    {
+      "source": "def put(name, i, ins, bias, outs):\n    for c, v in ins:\n        W[name + '.up'][c, i] = v\n    W[name + '.b'][i] = bias\n    for c, v in outs:\n        W[name + '.down'][i, c] = v\n\n# Control flags: undo, retry, and normal (forced-or-guess) move.\nput('L3', 0, [(120, -1), (124, -1)], 1, [(125, 1)])\nput('L3', 1, [(120, 1), (122, -1)], 0, [(126, 1)])\nput('L3', 2, [(120, 1), (122, 1)], -1, [(127, 1)])\n\nk = 0\n# Contradiction: remove every assignment at the current decision depth.\nfor d in range(9):\n    put('L4', k, [(d, 2), (125, 2), (114, 2)], -5, [(d, -1)])\n    k += 1\nput('L4', k, [(9, 2), (125, 2), (114, 2)], -5, [(9, -1)])\nk += 1\nput('L4', k, [(10, 1), (125, 100), (114, 100)], -200, [(10, -1)])\nk += 1\n\n# Undo and retry both consume all old bans.\nfor j in range(9):\n    put('L4', k, [(11 + j, 2), (125, 2), (126, 2)], -3, [(11 + j, -1)])\n    k += 1\n\n# At the undone guessed cell, install the new prefix ban through its digit.\nfor j in range(9):\n    ins = [(125, 2), (114, 2), (9, 2)]\n    for d in range(j, 9):\n        ins.append((d, 2))\n    put('L4', k, ins, -7, [(11 + j, 1)])\n    k += 1\n\n# Pending retry: place its lowest unbanned legal digit.\nfor d in range(9):\n    put('L4', k, [(105 + d, 2), (126, 2), (11, 2)], -5, [(d, 1)])\n    k += 1\nput('L4', k, [(126, 2), (11, 2)], -3, [(9, 1)])\nk += 1\nput('L4', k, [(58, 1), (126, 100), (11, 100)], -199, [(10, 1)])\nk += 1\n\n# Simultaneous forced propagation when there is no pending retry.\nfor d in range(9):\n    put('L4', k, [(96 + d, 2), (127, 2), (121, -2)], -3, [(d, 1)])\n    k += 1\nput('L4', k, [(58, 1), (127, 100), (121, -100), (123, -100)], -100, [(10, 1)])\nk += 1\n\n# Otherwise guess at the selected blank only (distance zero and no assignment).\nfor d in range(9):\n    put('L4', k, [(105 + d, 2), (127, 2), (121, 2), (119, -2)], -5, [(d, 1)])\n    k += 1\nins = [(127, 2), (121, 2), (119, -2)]\nfor d in range(9):\n    ins.append((d, -2))\nput('L4', k, ins, -3, [(9, 1)])\nk += 1\nins = [(58, 1), (127, 100), (121, 100), (119, -100)]\nfor d in range(9):\n    ins.append((d, -100))\nput('L4', k, ins, -199, [(10, 1)])\nk += 1\n\n# Every scratch channel is nonnegative: subtract its positive part exactly.\nfor c in range(49, 128):\n    put('L4', 113 + c - 49, [(c, 1)], 0, [(c, -1)])\n",
+      "measurement": {
+        "trial": 1,
+        "steps": 1500,
+        "score": {
+          "solved": 7,
+          "puzzles": 16,
+          "correct_blanks": 531,
+          "blanks": 892,
+          "changed_givens": 0,
+          "undecided_blanks": 239,
+          "uncertain_correct": 29,
+          "unique_correct": 502,
+          "unique_wrong": 151,
+          "exact_with_ties": 0
+        },
+        "per_grid_correct": [
+          45,
+          36,
+          38,
+          81,
+          64,
+          38,
+          39,
+          35,
+          81,
+          34,
+          81,
+          81,
+          81,
+          81,
+          81,
+          39
+        ],
+        "per_grid_placed": [
+          54,
+          42,
+          58,
+          81,
+          72,
+          71,
+          45,
+          43,
+          81,
+          48,
+          81,
+          81,
+          81,
+          81,
+          81,
+          57
+        ],
+        "nonzero": 1939,
+        "turns_left": 10
+      }
+    },
+    {
+      "source": "def put(name, i, ins, bias, outs):\n    for c, v in ins:\n        W[name + '.up'][c, i] = v\n    W[name + '.b'][i] = bias\n    for c, v in outs:\n        W[name + '.down'][i, c] = v\n\n# L3 computes mutually exclusive control flags.\nput('L3', 0, [(120, -1), (124, -1)], 1, [(125, 1)])\nput('L3', 1, [(120, 1), (122, -1)], 0, [(126, 1)])\nput('L3', 2, [(120, 1), (122, 1)], -1, [(127, 1)])\n\nk = 0\n# Undo all assignments at the latest decision depth.\nfor d in range(9):\n    put('L4', k, [(d, 2), (125, 2), (114, 2)], -5, [(d, -1)])\n    k += 1\nput('L4', k, [(9, 2), (125, 2), (114, 2)], -5, [(9, -1)])\nk += 1\nput('L4', k, [(10, 1), (125, 100), (114, 100)], -200, [(10, -1)])\nk += 1\n\n# Consume every old pending ban on undo or retry.\nfor j in range(9):\n    put('L4', k, [(11 + j, 2), (125, 2), (126, 2)], -3, [(11 + j, -1)])\n    k += 1\n\n# Install the new prefix ban at the undone guessed cell.\nfor j in range(9):\n    ins = [(125, 2), (114, 2), (9, 2)]\n    for d in range(j, 9):\n        ins.append((d, 2))\n    put('L4', k, ins, -7, [(11 + j, 1)])\n    k += 1\n\n# Retry has priority over all other moves.\nfor d in range(9):\n    put('L4', k, [(105 + d, 2), (126, 2), (11, 2)], -5, [(d, 1)])\n    k += 1\nput('L4', k, [(126, 2), (11, 2)], -3, [(9, 1)])\nk += 1\nput('L4', k, [(58, 1), (126, 100), (11, 100)], -199, [(10, 1)])\nk += 1\n\n# Forced moves are simultaneous and retain the current depth.\nfor d in range(9):\n    put('L4', k, [(96 + d, 2), (127, 2), (121, -2)], -3, [(d, 1)])\n    k += 1\nput('L4', k, [(58, 1), (127, 100), (121, -100), (123, -100)], -100, [(10, 1)])\nk += 1\n\n# Otherwise make one lowest-legal guess at the selected blank.\nfor d in range(9):\n    put('L4', k, [(105 + d, 2), (127, 2), (121, 2), (119, -2)], -5, [(d, 1)])\n    k += 1\nins = [(127, 2), (121, 2), (119, -2)]\nfor d in range(9):\n    ins.append((d, -2))\nput('L4', k, ins, -3, [(9, 1)])\nk += 1\nins = [(58, 1), (127, 100), (121, 100), (119, -100)]\nfor d in range(9):\n    ins.append((d, -100))\nput('L4', k, ins, -199, [(10, 1)])\nk += 1\n\n# Clear all scratch channels exactly.\nfor c in range(49, 128):\n    put('L4', 113 + c - 49, [(c, 1)], 0, [(c, -1)])\n",
+      "measurement": {
+        "trial": 2,
+        "steps": 1500,
+        "score": {
+          "solved": 7,
+          "puzzles": 16,
+          "correct_blanks": 531,
+          "blanks": 892,
+          "changed_givens": 0,
+          "undecided_blanks": 239,
+          "uncertain_correct": 29,
+          "unique_correct": 502,
+          "unique_wrong": 151,
+          "exact_with_ties": 0
+        },
+        "per_grid_correct": [
+          45,
+          36,
+          38,
+          81,
+          64,
+          38,
+          39,
+          35,
+          81,
+          34,
+          81,
+          81,
+          81,
+          81,
+          81,
+          39
+        ],
+        "per_grid_placed": [
+          54,
+          42,
+          58,
+          81,
+          72,
+          71,
+          45,
+          43,
+          81,
+          48,
+          81,
+          81,
+          81,
+          81,
+          81,
+          57
+        ],
+        "nonzero": 1939,
+        "turns_left": 4
+      }
+    },
+    {
+      "source": "def put(name, i, ins, bias, outs):\n    for c, v in ins:\n        W[name + '.up'][c, i] = v\n    W[name + '.b'][i] = bias\n    for c, v in outs:\n        W[name + '.down'][i, c] = v\n\n# L3 computes mutually exclusive control flags.\nput('L3', 0, [(120, -1), (124, -1)], 1, [(125, 1)])\nput('L3', 1, [(120, 1), (122, -1)], 0, [(126, 1)])\nput('L3', 2, [(120, 1), (122, 1)], -1, [(127, 1)])\n\nk = 0\n# Undo all assignments at the latest decision depth.\nfor d in range(9):\n    put('L4', k, [(d, 2), (125, 2), (114, 2)], -5, [(d, -1)])\n    k += 1\nput('L4', k, [(9, 2), (125, 2), (114, 2)], -5, [(9, -1)])\nk += 1\nput('L4', k, [(10, 1), (125, 100), (114, 100)], -200, [(10, -1)])\nk += 1\n\n# Consume every old pending ban on undo or retry.\nfor j in range(9):\n    put('L4', k, [(11 + j, 2), (125, 2), (126, 2)], -3, [(11 + j, -1)])\n    k += 1\n\n# Install the new prefix ban at the undone guessed cell.\nfor j in range(9):\n    ins = [(125, 2), (114, 2), (9, 2)]\n    for d in range(j, 9):\n        ins.append((d, 2))\n    put('L4', k, ins, -7, [(11 + j, 1)])\n    k += 1\n\n# Retry has priority over all other moves.\nfor d in range(9):\n    put('L4', k, [(105 + d, 2), (126, 2), (11, 2)], -5, [(d, 1)])\n    k += 1\nput('L4', k, [(126, 2), (11, 2)], -3, [(9, 1)])\nk += 1\nput('L4', k, [(58, 1), (126, 100), (11, 100)], -199, [(10, 1)])\nk += 1\n\n# Forced moves are simultaneous and retain the current depth.\nfor d in range(9):\n    put('L4', k, [(96 + d, 2), (127, 2), (121, -2)], -3, [(d, 1)])\n    k += 1\nput('L4', k, [(58, 1), (127, 100), (121, -100), (123, -100)], -100, [(10, 1)])\nk += 1\n\n# Otherwise make one lowest-legal guess at the selected blank.\nfor d in range(9):\n    put('L4', k, [(105 + d, 2), (127, 2), (121, 2), (119, -2)], -5, [(d, 1)])\n    k += 1\nins = [(127, 2), (121, 2), (119, -2)]\nfor d in range(9):\n    ins.append((d, -2))\nput('L4', k, ins, -3, [(9, 1)])\nk += 1\nins = [(58, 1), (127, 100), (121, 100), (119, -100)]\nfor d in range(9):\n    ins.append((d, -100))\nput('L4', k, ins, -199, [(10, 1)])\nk += 1\n\n# Clear all scratch channels exactly.\nfor c in range(49, 128):\n    put('L4', 113 + c - 49, [(c, 1)], 0, [(c, -1)])\n",
+      "measurement": {
+        "trial": 3,
+        "steps": 1500,
+        "score": {
+          "solved": 7,
+          "puzzles": 16,
+          "correct_blanks": 531,
+          "blanks": 892,
+          "changed_givens": 0,
+          "undecided_blanks": 239,
+          "uncertain_correct": 29,
+          "unique_correct": 502,
+          "unique_wrong": 151,
+          "exact_with_ties": 0
+        },
+        "per_grid_correct": [
+          45,
+          36,
+          38,
+          81,
+          64,
+          38,
+          39,
+          35,
+          81,
+          34,
+          81,
+          81,
+          81,
+          81,
+          81,
+          39
+        ],
+        "per_grid_placed": [
+          54,
+          42,
+          58,
+          81,
+          72,
+          71,
+          45,
+          43,
+          81,
+          48,
+          81,
+          81,
+          81,
+          81,
+          81,
+          57
+        ],
+        "nonzero": 1939,
+        "turns_left": 2
+      }
+    }
+  ]
+}
