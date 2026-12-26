@@ -1,0 +1,18 @@
+{
+  "programmer_usd": {
+    "feedback": 2.373315616,
+    "control": 2.028280577
+  },
+  "base_gpu_usd": 0.043259892783439696,
+  "gpu": "RTX 4090",
+  "seconds": 492.94977474212646,
+  "usd_per_hour": 0.31592592592592594,
+  "gpu_ingress_usd_per_GB": 0.006103515625,
+  "gpu_egress_usd_per_GB": 0.006103515625,
+  "excludes": [
+    "network transfers",
+    "fees",
+    "local CPU",
+    "prior English pretraining"
+  ]
+}

@@ -246,9 +246,23 @@ class Session:
         if name == "wsp_lexicon":
             return {w: [[i, self.tok.id_to_token(i)] for i in encode(self.tok, w)] for w in args["words"]}
         if name == "wsp_recall":
+            rounds = args.get("rounds", [])
+            if any(i < 1 or i > len(self.history) for i in rounds):
+                raise ValueError(f"only {len(self.history)} completed rounds are available")
+            slots = args.get("slots", [])
+            # A circuit ID and its creating round can differ. Link each slot to
+            # earlier interventions, even if it has since been removed.
+            timeline = {}
+            for slot in slots:
+                changes = [r for r in self.history if slot in r["changed"]]
+                timeline[slot] = dict(
+                    rounds=[r["round"] for r in changes],
+                    latest=public(changes[-1], self.feedback) if changes else None,
+                )
             return dict(
-                slots={s: self.programs[-1].get(s) for s in args.get("slots", [])},
-                rounds=[public(self.history[i - 1], self.feedback) for i in args.get("rounds", [])],
+                slots={s: self.programs[-1].get(s) for s in slots},
+                rounds=[public(self.history[i - 1], self.feedback) for i in rounds],
+                slot_history=timeline,
             )
         if name == "wsp_trace" and self.feedback:
             i, c = args["index"], args["choice"]
@@ -464,6 +478,10 @@ def run(session, out, limit=STEPS, completion=complete):
                     )
                     break
                 reply = session.read(name, args)
+                if name == "wsp_recall":
+                    # Only validated numerical IDs. No provider reasoning or dataset text.
+                    with (out / "recalls.jsonl").open("a") as f:
+                        f.write(comp(dict(step=step, attempt=attempt, **args)) + "\n")
             except (ValueError, TypeError, IndexError, KeyError, OverflowError) as exc:
                 reply = dict(
                     error=str(exc)[:160],

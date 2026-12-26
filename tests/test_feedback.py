@@ -141,6 +141,40 @@ class FeedbackTests(unittest.TestCase):
         self.assertEqual(a.programs[-1], sequence(a.tok, a.history)[-1])
 
     @replace("experiments.feedback_loop.records", return_value=QUESTIONS)
+    def test_recall_after_restart_and_revision(self, read):
+        for arm in ("feedback", "control"):
+            with tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp)
+
+                def reply(body, arm=arm):
+                    step = json.loads(body["messages"][1]["content"])["round"]
+                    if step == 3 and len(body["messages"]) == 2:
+                        name, args = "wsp_recall", dict(slots=[1], rounds=[1])
+                    else:
+                        if step == 3:
+                            memory = json.loads(body["messages"][-1]["content"])
+                            self.assertEqual(memory["slot_history"]["1"]["rounds"], [1, 2])
+                            self.assertEqual(memory["rounds"][0]["note"], "first")
+                            self.assertEqual(memory["slots"]["1"]["strength"], 0.6)
+                            for record in [memory["rounds"][0], memory["slot_history"]["1"]["latest"]]:
+                                for key in ("accuracy", "delta_pp", "regressions", "nats", "wins"):
+                                    self.assertEqual(key in record, arm == "feedback")
+                        name = "wsp_patch"
+                        edit = [R1, dict(slot=1, strength=0.6), R2][step - 1]
+                        args = dict(edits=[edit], note=["first", "revise", "last"][step - 1])
+                    call = dict(id="a", function=dict(name=name, arguments=json.dumps(args)))
+                    return dict(choices=[dict(message=dict(tool_calls=[call]))])
+
+                run(Session(arm), folder, 2, reply)
+                fresh = Session(arm)
+                run(fresh, folder, 3, reply)
+                self.assertEqual(
+                    rows(folder / "recalls.jsonl"), [dict(step=3, attempt=0, slots=[1], rounds=[1])]
+                )
+                with self.assertRaisesRegex(ValueError, "completed rounds"):
+                    fresh.read("wsp_recall", dict(rounds=[4]))
+
+    @replace("experiments.feedback_loop.records", return_value=QUESTIONS)
     def test_repair_and_resume(self, read):
         def reply(body):
             data = json.loads(body["messages"][1]["content"])

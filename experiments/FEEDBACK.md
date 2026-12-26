@@ -4,6 +4,16 @@ WeightSmith runs the same student in two roles. A programmer with feedback sees 
 
 The [plan](../runs/2026-12-26-feedback/plan.md) freezes the comparison. These are independent OpenRouter conversations. Each call gets the current state, a persistent index of live circuits, four recent edits, and three labeled development questions. The teacher can retrieve older notes and revise a prior circuit, branch from a prior round, or remove a feature. A model fingerprint must be new across all earlier rounds in that arm. Failed calls or repeated weights cost time and API tokens but leave the prior student intact.
 
+## How the programmer remembers
+
+The harness stores accepted edits in `ledger.jsonl`, including each public note, the parent round, the affected slots, the weight digest, and the measurements. It rebuilds every prior model on restart and checks the results against the ledger. The teacher can use a fresh context window on every round. The student has no memory file at inference.
+
+* Every opening view contains the circuit index, four recent interventions, the actual embedding IDs and output weights just written, and three questions. The feedback view also includes the ten largest changes by absolute magnitude, loss, accuracy, ties, option scores, and the strongest active circuits.
+* A call to `wsp_recall` with `{"rounds":[10,172],"slots":[10]}` retrieves the original photosynthesis edit, its revision, and the current definition of slot 10 after round 172 of the feedback run. Fetch up to six rounds and eight slots at a time. The same visibility policy applies to both automatic and requested memories. The control sees only its own actions and notes.
+* A feedback programmer can use `wsp_trace` to examine a previously shown development answer. Both programmers can request exact matrix windows with `wsp_inspect` and tokenizer IDs with `wsp_lexicon`. The study allowed up to two read calls before requiring a patch. The third retry switches to a single explicit circuit definition when needed.
+
+The published sessions recorded tool names, attempts and usage. After that study we added `slot_history` to recall results, so each requested slot also links to its earlier rounds and latest intervention. New runs record successful recall requests in `recalls.jsonl` with the round, attempt and requested IDs. Those IDs were unavailable for the original pair.
+
 ## What a patch means
 
 For this particular study, the programmer writes a declarative circuit and a compiler sets the corresponding matrix entries. An example for testing the interface locally is
@@ -81,3 +91,29 @@ python -m experiments.score_feedback --root lab/pair --out lab/new-scores
 ```
 
 Once test results are known, changes inspired by those results need a fresh test for an independent generalization claim. These public questions may also be familiar to a pretrained programmer.
+
+## Compare with ordinary training
+
+The [training plan](../runs/2026-12-26-feedback/training-plan.md) describes the three AdamW baselines. Each uses the same 50M architecture, tokenizer, labels and output scoring as the programmed students. `matched` follows the exact same order of three examples per edit, including the final 30 repeated items. `scratch` and `pretrained` each use 16 examples per update. All three run for 200 steps, across three seeds.
+
+Use the data downloads above. For the two controls that start from scratch, run the following on a GPU with BF16 support, or add `--device cpu` to train and test for a slower FP32 run.
+
+```sh
+python -m experiments.qa_train prepare
+python -m experiments.qa_train train --scratch-only
+python -m experiments.qa_train seal
+python -m experiments.qa_train test
+python -m experiments.score_qa_train --training lab/qa-trained --out lab/control-scores
+```
+
+For all three controls, use a fresh directory and replace the training command with `python -m experiments.qa_train train --pretrained lab/preserve`. The [pretraining instructions](PERSISTENCE.md) describe how to create `lab/preserve/{0,1,2}/A/latest.pt` and the accompanying manifests. Only arm A is required. The supplied reference digests identify the original checkpoints. Local reproductions may differ across hardware and PyTorch versions.
+
+By default train, seal and test share `lab/qa-trained`. The training step creates a manifest of frozen weight hashes. Seal checks both programmed students and encodes the committed evaluation inputs without labels. Test verifies each trained checkpoint against its manifest. Score joins the predictions to the original data locally and checks the input order and the hashes of the paired program scores. To compare a new pair, pass `--programs lab/pair` to seal and to the scorer, plus `--scores lab/new-scores` to the scorer.
+
+## Inspect the complete study
+
+Download the [offline viewer](../runs/2026-12-26-feedback/replay.html?raw=1) or regenerate it locally. Use the slider to see the development curve, search earlier edits, and select a token to follow its path through the weights. Held-out scores are shown only for the fixed final models.
+
+```sh
+python -m experiments.feedback_view --out lab/replay.html
+```

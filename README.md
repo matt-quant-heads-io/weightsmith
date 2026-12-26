@@ -1,6 +1,6 @@
 # weightsmith
 
-[Sudoku replay](runs/2026-12-26-sudoku/replay.html?raw=1) · [Science QA](runs/2026-12-26-arc/README.md) · [Try the CPU demos](#try-a-program-written-by-kimi) · [24-run study](runs/2026-12-26-persistence/README.md) · [Write a weight program](experiments/CIRCUITS.md) · [Protect specific weights](experiments/PERSISTENCE.md)
+[Sudoku replay](runs/2026-12-26-sudoku/replay.html?raw=1) · [200 edits vs. AdamW](runs/2026-12-26-feedback/README.md) · [Try the CPU demos](#try-a-program-written-by-kimi) · [24-run study](runs/2026-12-26-persistence/README.md) · [Write a weight program](experiments/CIRCUITS.md) · [Protect specific weights](experiments/PERSISTENCE.md)
 
 WeightSmith lets a model inspect a neural network, write programs that change
 its weights, and measure what those edits do. You can run a frozen program
@@ -27,7 +27,33 @@ python -m experiments.sudoku_demo --html replay.html
 [Results and ablations](runs/2026-12-26-sudoku/README.md) ·
 [Read the weight programs](runs/2026-12-26-sudoku/programs.md)
 
-## Can Kimi teach a 50M transformer science by editing its weights?
+## After 200 edits, did seeing its mistakes help Kimi?
+
+We gave two Kimi K3.1 Pro sessions the same science questions and a persistent
+record of their own weight edits. One also saw the consequences of every
+change. Both programmed a 50M transformer using the same human-designed circuit
+templates. We compared them with nine conventional training runs.
+
+| LM50 student | Development (570) | Reserved ARC-Easy (2,225) |
+|---|---:|---:|
+| Kimi with feedback | 52.65% | 34.09% |
+| Kimi without feedback | 41.73% | 34.51% |
+| AdamW from scratch | 99.71% | 28.03% |
+| AdamW with the same 600 presentations | 50.03% | 25.66% |
+| English pretraining + AdamW | 47.81% | 26.94% |
+
+The **10.92-point development lead disappeared** on new questions. The
+held-out difference was −0.42 points (95% paired interval −2.62 to +1.72).
+Each AdamW result averages three seeds. Scores share credit on ties. The
+feedback student had a unique correct answer on 28.81% of reserved ARC-Easy.
+These students rank answer options. This study leaves general language
+pretraining an open question.
+
+[Explore each edit offline](runs/2026-12-26-feedback/replay.html?raw=1) ·
+[All three evaluations and controls](runs/2026-12-26-feedback/README.md) ·
+[How memory and weight edits work](experiments/FEEDBACK.md)
+
+## Earlier study with eight science programs
 
 We gave Kimi K3.1 Pro access to matrix slices, training examples and validation
 scores after every edit. It submitted eight programs and produced six distinct

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Does feedback help? · WeightSmith</title>
+<style>
+:root{--bg:#faf9f4;--ink:#142c33;--teal:#006c5b;--indigo:#5a4fa6;--faint:#dde1d9;--line:#c2cec7;--soft:#536466;--mono:ui-monospace,"Liberation Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{font:15px/1.52 system-ui,sans-serif;color:var(--ink);background:var(--bg);margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1140px;padding:25px 35px 42px;margin:auto}
+h1,h2,h3,p{margin:0} header,.split,.row,.legend,.tools,.live,.pad,.channel,.item,.foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding-bottom:13px;border-bottom:1px solid var(--ink)}.brand{font-weight:700;font-size:20px;letter-spacing:-.65px}
+.mark{display:inline-block;background:var(--teal);transform:skew(-16deg);height:15px;width:12px;box-shadow:5px -4px 0 -1px var(--bg),6px -5px 0 0 var(--teal);margin-right:13px}
+.kicker,small,button,.meta,.num,.label,#counter,output,.tick,.slot{font:600 12px/1.4 var(--mono)}
+.kicker,small,.label{color:var(--soft);text-transform:uppercase;letter-spacing:1.1px}
+.kicker{color:var(--teal)}h1{font:500 clamp(34px,5vw,53px)/1.07 Georgia,serif;letter-spacing:-1.6px;margin:24px 0 10px}
+.lede{font-size:17px;color:var(--soft);max-width:875px;margin-bottom:25px}
+h2{font:500 25px/1.16 Georgia,serif;letter-spacing:-.55px}
+h3{font-size:17px;line-height:1.3;letter-spacing:-.3px;margin-bottom:4px}
+section{border-top:1px solid var(--line);padding-top:20px}
+.split{display:grid;grid-template-columns:1.28fr 1fr;align-items:start;gap:30px}
+.left,.right{min-width:0}.right{border-left:1px solid var(--line);padding-left:26px}
+.live{align-items:baseline;margin:14px 0 5px}
+.live p{font:500 35px/1.2 Georgia,serif;letter-spacing:-.8px}
+.live .num{display:block}
+.control{color:var(--indigo)}.feedback{color:var(--teal)}
+.control .num:before,.feedback .num:before{width:9px;height:9px;border-radius:50%;display:inline-block;background:currentColor;content:'';margin-right:6px}.control .num:before{border-radius:1px}
+#chart{display:block;width:100%;margin:6px 0 0;cursor:crosshair;touch-action:pan-y}
+.tick{font-weight:500;fill:var(--soft);font-size:13px}
+.legend{padding-top:2px;gap:7px;font-size:13px}
+button,select{background:transparent;border:1px solid var(--line);border-radius:5px;color:var(--ink);padding:7px 10px;cursor:pointer}
+button:hover,button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+#fb[aria-pressed="true"]{background:var(--teal);border-color:var(--teal)}
+#bl[aria-pressed="true"]{background:var(--indigo);border-color:var(--indigo)}
+button:disabled{cursor:default;opacity:.38}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #eda944;outline-offset:3px}
+#counter{white-space:nowrap}input[type=range]{min-width:40px;flex:1;accent-color:var(--teal);cursor:pointer}
+.tools{justify-content:start;flex-wrap:wrap;gap:7px;margin:15px 0}
+.tip,.foot,#description,.muted{color:var(--soft);font-size:13.5px}
+#description{padding-bottom:10px}
+.tip{margin:12px 0 0;max-width:550px}
+.pad{flex-wrap:wrap;border-block:1px dashed var(--line);padding:11px 0;margin-bottom:15px}
+.pad span{font:400 12px/1.5 var(--mono);display:block;color:var(--soft)}
+.pad strong{font:600 16px/1.4 var(--mono)}
+.slot{color:var(--soft);letter-spacing:.2px}
+#slot{max-width:100%;padding:3px}
+#terms{display:grid;gap:9px;grid-template-columns:1fr 1fr}
+.tokens{padding:5px 0 6px;display:flex;flex-wrap:wrap;gap:4px;max-height:124px;overflow-y:auto}
+.tokens button{background:#e7ece6;border-color:transparent;font-size:12px;font-weight:500;padding:3px 6px;border-radius:3px;max-width:100%;overflow-wrap:anywhere}
+.tokens button[aria-pressed="true"],.tokens button:hover{background:var(--ink)}
+.weights{padding:12px 13px;background:#192f34;color:#fafafa;border-radius:6px;margin-top:10px}
+.weights .label{font-size:11px;color:#b2d4ca;letter-spacing:.8px}
+.weights pre{font:13px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0}
+#lower{margin-top:26px}
+#lower .kicker{margin-bottom:8px}
+table{width:100%;border-collapse:collapse;margin:14px 0 10px}
+td,th{padding:10px 9px;border-bottom:1px solid var(--faint);text-align:right}th{font-size:13px;white-space:nowrap}
+td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}
+td span{display:block;font:12px/1.5 var(--mono);color:var(--soft)}
+.foot{display:block;border-top:1px solid var(--line);padding-top:12px;margin-top:20px}
+@media(max-width:870px){main{padding:20px 21px 30px}.split{grid-template-columns:1fr;gap:22px}.right{padding:20px 0 0;border-top:1px solid var(--line);border-left:0}.live{justify-content:space-between}h1{max-width:700px}}
+@media(max-width:630px){main{padding:16px 14px 28px}.brand{font-size:17px}.kicker,small{font-size:10px}h1{margin-top:20px}.lede{font-size:15px}.live p{font-size:29px}.live{flex-wrap:wrap}.live .num{font-size:11px}.pad{gap:5px}.pad strong{font-size:14px}.pad span{font-size:10px}.tools{gap:5px}button{padding:7px}#counter{font-size:11px}.tick{font-size:16px}#terms{gap:6px}th,td{font-size:12px;padding:9px 3px}.desktop{display:none}td:last-child span{font-size:10px}td:first-child{max-width:98px}.slot{font-size:10px}th{white-space:normal}.legend{gap:3px}}
+#trainTable{font-size:14px}#trainTable th{white-space:normal}#trainTable td{vertical-align:top}#trainTable td b{font-size:16px}
+#baselines{margin-top:21px}#credit{margin-bottom:10px;color:var(--soft);font-size:13px}
+#lookup{padding:8px 9px;background:#fffef9;min-width:90px;flex:1;border:1px solid var(--line);border-radius:4px;font:14px system-ui;color:var(--ink)}
+.search{display:flex;gap:7px;align-items:center;margin-top:14px}
+#hits{font-size:12px;color:var(--soft)}
+#metric{font:600 12px var(--mono);background:var(--bg);max-width:100%;padding:5px}.paneltitle{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+@media(max-width:650px){#trainTable{font-size:12px}#trainTable td b{font-size:13px}#trainTable td span{font-size:10px;line-height:1.55;overflow-wrap:anywhere}#trainTable td:first-child{width:23%}#trainTable{table-layout:fixed}#trainTable th{font-size:11px;overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><i class="mark"></i>WeightSmith</div><small>LM50 &nbsp;/&nbsp; Feedback study</small></header>
+<h1>Does seeing its mistakes help Kimi?</h1>
+<p class="lede">Two sessions programmed an untrained 50M transformer. Both saw the same labeled science questions. One also saw its scores, errors and active circuits after each weight change.</p>
+<section class="split">
+<div class="left">
+<div class="paneltitle"><div class="kicker">01 &nbsp; Development · 570 questions</div>
+<select id="metric" aria-label="Development metric"><option value="accuracy">Accuracy · shared ties</option><option value="strict">Unique correct</option><option value="loss">Choice loss · nats</option><option value="ties">Tie rate</option></select></div>
+<div class="live">
+<div class="feedback"><span class="num">With feedback</span><p id="fscore"></p></div>
+<div class="control"><span class="num">No feedback</span><p id="cscore"></p></div>
+<div><span class="num">Difference</span><p id="gap"></p></div>
+</div>
+<svg id="chart" viewBox="0 0 580 260" role="img" aria-label="Two science development curves by edit round, with a movable round marker"></svg>
+<div class="legend">
+<button id="prev" aria-label="Previous round">←</button>
+<input type="range" min="1" max="200" value="1" id="slider" aria-label="Round">
+<button id="next" aria-label="Next round">→</button>
+<output id="counter" for="slider"></output>
+</div>
+<div class="tools">
+<button id="start">First</button><button id="gain">Largest gain</button><button id="loss">Largest drop</button><button id="revision">Next revision</button><button id="end">Last</button>
+</div>
+<div class="search"><input type="search" id="lookup" aria-label="Search earlier edits" placeholder="Search the notebook, e.g. gravity"><button id="find">Find next</button><span id="hits"></span></div>
+<p class="tip">Use the slider to inspect a round. Gains and drops use accuracy with shared credit for ties. The control programmer could never see its curve. Held-out results below use the final weights of each student.</p>
+</div>
+<div class="right">
+<div class="kicker">02 &nbsp; Inspect an edit</div>
+<div class="tools"><button id="fb" aria-pressed="true">With feedback</button><button id="bl" aria-pressed="false">No feedback</button><select id="slot" aria-label="Circuit"></select></div>
+<div class="pad" id="stats"></div><p id="credit"></p>
+<h3 id="name"></h3>
+<p id="description"></p>
+<div id="related" class="muted"></div>
+<div id="terms">
+<div><span class="label">Question cues</span><div class="tokens" id="q"></div></div>
+<div><span class="label">Option cues</span><div class="tokens" id="a"></div></div>
+</div>
+<div class="weights"><div class="label">Select a cue to trace its weights</div><pre id="trace"></pre></div>
+</div>
+</section>
+<section id="baselines" hidden>
+<div class="kicker">03 &nbsp; Ordinary training · held-out accuracy</div>
+<h2>How does Kimi compare with gradient training?</h2>
+<table id="trainTable"><thead><tr><th>Student</th><th>ARC-Easy</th><th>ARC-Challenge</th><th>OpenBookQA</th></tr></thead><tbody id="trainRows"></tbody></table>
+<p class="muted">AdamW trained every layer for 200 updates. Each training result averages three seeds, shown below the mean. The matched run sees the exact same 600 question presentations as Kimi. The other two use 16 questions per update. The pretrained student also had 131 million English tokens.</p>
+</section>
+<section id="lower">
+<div class="kicker">04 &nbsp; Feedback effect · held-out questions</div>
+<h2>What did access to scores add?</h2>
+<table><thead><tr><th>Evaluation</th><th class="desktop">Prior program</th><th class="feedback">Feedback</th><th class="control">No feedback</th><th>Difference</th></tr></thead><tbody id="results"></tbody></table>
+<p class="muted">Unique scores count only questions with a single correct winner. Differences use shared credit, in percentage points. Brackets show paired 95% bootstrap intervals over questions. One session per condition leaves uncertainty about how a new Kimi run would behave.</p>
+</section>
+<div class="foot">Kimi K3.1 Pro · 12,288 BPE tokens · zero optimizer steps for the two programmed students. WeightSmith supplied the pooling and circuit templates. Kimi supplied word associations, weights and layer assignments. Credit is shared on ties. All values are stored locally in this file.</div>
+</main>
+<script>
+"use strict";
+const run=__SESSION__;
+const $=s=>document.getElementById(s), percent=v=>(100*v).toFixed(2)+'%',
+sign=(v,n=2)=>(v>0?'+':'')+v.toFixed(n).replace('-','−'),N=run.steps;
+let arm='feedback',i=N;
+$('slider').max=N;
+const initial={accuracy:0.24997076,strict:0,loss:1.386573,ties:570};
+const metric=r=>$('metric').value==='ties'?r.ties/570:r[$('metric').value];
+const isLoss=()=>$('metric').value==='loss';
+$('metric').onchange=()=>show(i);
+function curves(){
+ const value=r=>metric(r)*(isLoss()?1:100);
+ const vals=[initial,...run.feedback,...run.control].map(value);
+ const spread=Math.max(...vals)-Math.min(...vals);
+ const step=isLoss()?0.05:spread<=35?5:spread<=70?10:20;
+ const min=Math.floor(Math.min(...vals)/step)*step,max=Math.ceil(Math.max(...vals)/step)*step;
+ const x=k=>49+510*k/N,y=p=>226-(p-min)*207/(max-min);
+ let g='';
+ for(let t=min;t<=max+1e-6;t+=step){
+  const guide=t===25 && $('metric').value==='accuracy';
+  g+='<line stroke="'+(guide?'#889892':'#dce1da')+'" stroke-dasharray="'+(guide?'6 5':'0')+'" x1="48" x2="559" y1="'+y(t)+'" y2="'+y(t)+'"/><text x="2" y="'+(y(t)+4)+'" class="tick">'+(isLoss()?t.toFixed(2):t+'%')+'</text>';
+ }
+ for(let j=0;j<=4;j++)g+='<text text-anchor="middle" class="tick" x="'+x(N*j/4)+'" y="252">'+Math.round(N*j/4)+'</text>';
+ for(const k of ['control','feedback']){
+  const a=run[k],c=k==='feedback'?'#006c5b':'#5a4fa6';
+  const points=[[x(0),y(value(initial))],...a.slice(0,N).map(r=>[x(r.round),y(value(r))])];
+  g+='<polyline fill="none" points="'+points.map(p=>p.join(',')).join(' ')+'" stroke="'+c+'" stroke-linejoin="round" stroke-width="2.6"/>';
+ }
+ g+='<line x1="'+x(i)+'" x2="'+x(i)+'" y1="8" y2="230" stroke="#677575" stroke-dasharray="3 3"/>';
+ for(const k of ['control','feedback']){
+  const cy=y(value(run[k][i-1]));
+  g+=k==='feedback'?'<circle cx="'+x(i)+'" cy="'+cy+'" r="5" fill="#006c5b" stroke="#fff" stroke-width="2"/>':'<rect x="'+(x(i)-5)+'" y="'+(cy-5)+'" width="10" height="10" fill="#5a4fa6" stroke="white" stroke-width="2"/>';
+ }
+ $('chart').innerHTML=g;
+}
+function renderSlot(){
+ const r=run[arm][i-1],slot=r.slots[Number($('slot').value)];
+ $('name').textContent=slot.name;
+ $('description').textContent=r.note;
+ const related=run[arm].slice(0,N).filter(row=>row.round!==i && row.slots.some(s=>s.id===slot.id));
+ $('related').replaceChildren();
+ for(const row of related){
+  const btn=document.createElement('button');
+  btn.style.marginBottom='10px';
+  btn.textContent=(row.round<i?'Earlier version':'Later revision')+' · round '+row.round+' ('+sign(row.delta)+' pp)';
+  btn.onclick=()=>showSlot(row,slot.id);
+  $('related').append(btn);
+ }
+ $('q').replaceChildren();$('a').replaceChildren();
+ if(slot.removed){$('trace').textContent='Circuit '+slot.id+' cleared.';return}
+ const address='L'+slot.layer+'.w2['+(slot.id-1)+', '+slot.to+'] = '+Number(slot.value.toFixed(5));
+ function select(btn,w,side){
+  for(const b of document.querySelectorAll('.tokens button'))b.setAttribute('aria-pressed',b===btn);
+  const j=side==='q'?slot.qcol:slot.acol;
+  const parts=[];
+  if(w){
+    parts.push('emb['+w.row+', '+j+'] = 1    '+w.token);
+    parts.push('L1.wv['+j+', '+j+'] → head '+Math.floor(j/64));
+    parts.push('L'+slot.layer+'.w1['+j+', '+(slot.id-1)+'] → unit '+(slot.id-1));
+  }
+  parts.push(address+' → '+(slot.to===511?'score':'bus'));
+  $('trace').textContent=parts.join('\n');
+ }
+ for(const side of ['q','a']){
+  if(!slot[side].length)$(side).textContent='Constant';
+  for(const word of slot[side]){
+   const btn=document.createElement('button');btn.textContent=word.token;btn.title='First BPE ID '+word.row;
+   btn.onclick=()=>select(btn,word,side);$(side).append(btn);
+  }
+ }
+ const first=document.querySelector('.tokens button');
+ if(first)first.click();else select(null,null,'q');
+}
+function show(n){
+ i=Math.max(1,Math.min(N,n));
+ const a=run.feedback[i-1],b=run.control[i-1],r=run[arm][i-1];
+ $('counter').textContent='Round '+i+' / '+N;
+ $('slider').value=i;$('prev').disabled=i===1;$('next').disabled=i===N;
+ const format=r=>isLoss()?metric(r).toFixed(3):percent(metric(r));
+ $('fscore').textContent=format(a);$('cscore').textContent=format(b);
+ $('gap').textContent=isLoss()?sign(metric(a)-metric(b),3):sign((metric(a)-metric(b))*100)+' pp';
+ $('fb').setAttribute('aria-pressed',arm==='feedback');$('bl').setAttribute('aria-pressed',arm==='control');
+ $('revision').disabled=!run[arm].slice(0,N).some(row=>row.slots.some(s=>s.revision));
+ $('stats').innerHTML=[['Change',sign(r.delta)+' pp'],['Gains',r.wins],['Losses',r.regressions],['Ties',r.ties],['Nats',r.loss.toFixed(3)]].map(([k,v])=>'<div><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
+ $('credit').textContent=r.shown===undefined?'':'Net credit on 3 shown questions '+sign(r.shown)+' · on the other 567 '+sign(r.other);
+ $('slot').replaceChildren();
+ r.slots.forEach((s,j)=>$('slot').add(new Option('Slot '+s.id,j)));
+ renderSlot();curves()
+}
+function showSlot(row,id){
+ show(row.round);
+ $('slot').value=String(row.slots.findIndex(s=>s.id===id));
+ renderSlot()
+}
+$('revision').onclick=()=>{
+ const edited=run[arm].slice(0,N).filter(row=>row.slots.some(s=>s.revision));
+ const row=edited.find(r=>r.round>i)||edited[0];
+ if(row)showSlot(row,row.slots.find(s=>s.revision).id)
+};
+function choosePeak(direction){
+ const idx=run[arm].slice(0,N).reduce((a,b)=>direction*a.delta>direction*b.delta?a:b).round;show(idx)
+}
+$('slider').oninput=e=>show(Number(e.target.value));
+$('prev').onclick=()=>show(i-1);$('next').onclick=()=>show(i+1);$('end').onclick=()=>show(N);$('start').onclick=()=>show(1);
+$('gain').onclick=()=>choosePeak(1);$('loss').onclick=()=>choosePeak(-1);
+$('fb').onclick=()=>{arm='feedback';show(i)};$('bl').onclick=()=>{arm='control';show(i)};
+$('slot').onchange=renderSlot;
+$('chart').onclick=e=>{const box=$('chart').getBoundingClientRect();show(Math.round(((e.clientX-box.left)*580/box.width-49)*N/510))};
+function search(){
+ const term=$('lookup').value.trim().toLowerCase();
+ if(!term){$('hits').textContent='';return}
+ const rows=run[arm].slice(0,N).filter(r=>[r.note,...r.slots.map(s=>s.name),...r.slots.flatMap(s=>[...(s.q||[]),...(s.a||[])].map(v=>v.token))].join(' ').toLowerCase().includes(term));
+ const next=rows.find(r=>r.round>i)||rows[0];
+ if(next)show(next.round);
+ $('hits').textContent=rows.length?String(rows.indexOf(next)+1)+' / '+rows.length:'No matches'
+}
+$('find').onclick=search;
+$('lookup').onkeydown=e=>{if(e.key==='Enter')search()};
+$('lookup').oninput=()=>{$('hits').textContent=''};
+const labels={easy:'ARC-Easy',hard:'ARC-Challenge',open:'OpenBookQA'};
+$('results').innerHTML=run.test.map(r=>'<tr><td>'+labels[r.name]+'<span>'+r.n.toLocaleString('en-US')+' items</span></td><td class="desktop">'+percent(r.previous)+'</td><td class="feedback"><b>'+percent(r.feedback)+'</b><span>'+percent(r.feedback_strict)+' unique</span></td><td class="control"><b>'+percent(r.control)+'</b><span>'+percent(r.control_strict)+' unique</span></td><td>'+sign(r.gap*100)+' pp<span>['+r.interval.map(v=>sign(100*v)).join(', ')+']</span></td></tr>').join('');
+$('lower').hidden=!run.test.length;
+if(run.test.length&&run.test.every(r=>r.training)){
+ $('baselines').hidden=false;
+ const protocols=[['feedback','Kimi + feedback'],['control','Kimi without feedback'],['scratch','AdamW from scratch'],['matched','AdamW matched'],['pretrained','Pretraining + AdamW']];
+ $('trainRows').innerHTML=protocols.map(([key,desc])=>'<tr><td>'+desc+'</td>'+run.test.map(r=>{
+ const t=r.training[key];
+ return t?'<td><b>'+percent(t.accuracy)+'</b><span>'+t.values.map(v=>(100*v).toFixed(2)).join(' · ')+'</span></td>':'<td class="'+key+'"><b>'+percent(r[key])+'</b></td>';
+ }).join('')+'</tr>').join('')
+}
+show(N);
+</script>
+</body>
+</html>
