@@ -1,0 +1,102 @@
+{
+  "astra": {
+    "easy": {
+      "n": 8898,
+      "max_logit_error": 4.595518112182617e-05,
+      "mean_logit_error": 2.1174012220959074e-07,
+      "different_credits": 1
+    },
+    "hard": {
+      "n": 4440,
+      "max_logit_error": 1.1265277862548828e-05,
+      "mean_logit_error": 1.553267041582899e-07,
+      "different_credits": 1
+    },
+    "open": {
+      "n": 1992,
+      "max_logit_error": 0.0008153915405273438,
+      "mean_logit_error": 1.3568951467609243e-06,
+      "different_credits": 0
+    }
+  },
+  "opus": {
+    "easy": {
+      "n": 8898,
+      "max_logit_error": 3.141164779663086e-05,
+      "mean_logit_error": 3.4427914688694777e-07,
+      "different_credits": 1
+    },
+    "hard": {
+      "n": 4440,
+      "max_logit_error": 2.2232532501220703e-05,
+      "mean_logit_error": 3.040392779526821e-07,
+      "different_credits": 0
+    },
+    "open": {
+      "n": 1992,
+      "max_logit_error": 0.0001316070556640625,
+      "mean_logit_error": 6.908746335538688e-07,
+      "different_credits": 0
+    }
+  },
+  "qwen": {
+    "easy": {
+      "n": 8898,
+      "max_logit_error": 1.6391277313232422e-05,
+      "mean_logit_error": 6.856270508346539e-08,
+      "different_credits": 0
+    },
+    "hard": {
+      "n": 4440,
+      "max_logit_error": 1.8894672393798828e-05,
+      "mean_logit_error": 6.055776587935406e-08,
+      "different_credits": 0
+    },
+    "open": {
+      "n": 1992,
+      "max_logit_error": 8.916854858398438e-05,
+      "mean_logit_error": 3.2578040223729276e-07,
+      "different_credits": 0
+    }
+  },
+  "carbon": {
+    "easy": {
+      "n": 8898,
+      "max_logit_error": 1.3232231140136719e-05,
+      "mean_logit_error": 1.1184480501628135e-07,
+      "different_credits": 0
+    },
+    "hard": {
+      "n": 4440,
+      "max_logit_error": 1.2576580047607422e-05,
+      "mean_logit_error": 1.1977101218315363e-07,
+      "different_credits": 0
+    },
+    "open": {
+      "n": 1992,
+      "max_logit_error": 7.963180541992188e-05,
+      "mean_logit_error": 3.6472003345869117e-07,
+      "different_credits": 4
+    }
+  },
+  "kimi": {
+    "easy": {
+      "n": 8898,
+      "max_logit_error": 1.7464160919189453e-05,
+      "mean_logit_error": 6.565974589977172e-08,
+      "different_credits": 0
+    },
+    "hard": {
+      "n": 4440,
+      "max_logit_error": 6.884336471557617e-06,
+      "mean_logit_error": 4.359712020212886e-08,
+      "different_credits": 0
+    },
+    "open": {
+      "n": 1992,
+      "max_logit_error": 0.000213623046875,
+      "mean_logit_error": 3.1363602997534106e-07,
+      "different_credits": 0
+    }
+  }
+}

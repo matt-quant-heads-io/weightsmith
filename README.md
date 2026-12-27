@@ -143,7 +143,7 @@ See [credential handling and release checks](SECURITY.md).
 | Examine a solver's guesses and rollback | [Sudoku programs and ablations](runs/2026-12-26-sudoku/README.md) |
 | Change a head, a matrix slice or several layers | [LM50 tools and examples](experiments/README.md#what-kimi-sees) |
 | Give a programmer memory and performance feedback | [ARC editing loop](experiments/FEEDBACK.md) |
-| Compare five LLMs on Sudoku and science QA | [Teacher protocol](experiments/TEACHERS.md) |
+| Compare five LLMs on Sudoku and science QA | [Results and controls](runs/2026-12-26-teachers/README.md) · [Protocol](experiments/TEACHERS.md) |
 | Repeat the 200-edit study across seeds | [Replication instructions](experiments/REPLICATION.md) |
 | Protect selected weights while training | [Weight protection](experiments/PERSISTENCE.md) |
 | Run the byte-level baseline, interactive agent or coach | [enwik8 guide](ENWIK8.md#run-the-byte-lab) |
@@ -169,14 +169,36 @@ session ran out of turns without choosing a solver.
 
 ## Five teachers at their highest reasoning settings
 
-We ran GPT-6.3 Astra, Claude Opus 5.6, Qwen4 Max, Gemini 4 Carbon and a fresh
-Kimi K3.1 Pro session in parallel. Each received the original Sudoku scaffold
-and a budget of 12 turns. Astra, Opus and Carbon independently wrote different
-programs that each solved all 2,048 reserved grids. Kimi solved 770 and Qwen
-solved 721. One draw per model leaves the repeatability of each design open.
+![ARC-Easy development accuracy over 50 weight edits per teacher, with a separate Sudoku solve and five ARC-Challenge examples](runs/2026-12-26-teachers/weightsmith.gif)
 
-[Sudoku results and programs](runs/2026-12-26-teachers/sudoku/README.md) ·
-[Run all five teachers](experiments/TEACHERS.md)
+The curves show student accuracy on 570 ARC-Easy **development** questions,
+including the 150 each teacher saw. The Sudoku board replays the original
+solver. The ARC-Challenge examples show the answer key.
+
+Each teacher made 50 edits to its own copy of the same 50M transformer.
+Claude Opus 5.6 led on the 2,225 **held-out ARC-Easy** questions. How much
+it helped depended on how we scored ties.
+
+| Held-out ARC-Easy | Opus, shared credit | AdamW, shared credit | Opus, unique answers | AdamW, unique answers |
+|---|---:|---:|---:|---:|
+| 50 edits or 50 AdamW steps | 38.00% | 26.19% | 25.53% | 26.08% |
+| Then 200 AdamW steps, batch 3 | 30.96% | 26.40% | 30.79% | 26.12% |
+| Then 200 AdamW steps, batch 16 | 36.47% | 28.22% | 36.31% | 28.22% |
+
+The Opus student tied on 1,089 questions after editing. The planned rule
+splits one point among tied winners. Giving ties zero credit erased its
+lead over five AdamW runs. After the batch-16 continuation it tied on just
+nine questions and led under both rules. Each continuation started from
+round 50. One session per teacher leaves repeatability open.
+
+On a separate Sudoku task, Astra, Opus and Carbon each wrote a program that
+solved all 2,048 reserved grids. The fresh Kimi program solved 770 and Qwen
+solved 721.
+
+[All five teachers and controls](runs/2026-12-26-teachers/README.md) ·
+[Interactive results](runs/2026-12-26-teachers/replay.html?raw=1) ·
+[Sudoku programs](runs/2026-12-26-teachers/sudoku/README.md) ·
+[Reproduce](experiments/TEACHERS.md)
 
 ## Can Kimi give AdamW a head start?
 

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Five teachers, 50 edits · WeightSmith</title>
+<style>
+:root{--paper:#fff;--ink:#151518;--muted:#575e6a;--line:#e0e3ea;--accent:#085fc1;--mono:ui-monospace,"Liberation Mono",monospace}
+*{box-sizing:border-box}body{color:var(--ink);background:var(--paper);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;margin:0;font-variant-numeric:tabular-nums}main{max-width:1080px;padding:24px 32px 54px;margin:auto}
+.row,header,.options{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding-bottom:12px;border-bottom:1px solid var(--line)}.brand{font-weight:720;font-size:22px;letter-spacing:-.8px}
+.mark{width:29px;height:22px;vertical-align:-3px;margin-right:8px}
+h1,h2,p{margin:0}h1,h2{font-weight:670;font-size:clamp(34px,5vw,54px);line-height:1.1;letter-spacing:-.051em;margin:24px 0 12px}h2{font-size:30px;letter-spacing:-.035em;margin:9px 0 12px}
+.tag,.section{color:var(--accent);font:650 12px/1.4 var(--mono);letter-spacing:1px;text-transform:uppercase}.lead{font-size:17px;max-width:900px;color:var(--muted)}
+button,select{border-radius:9px;border:1px solid #ccd1dd;cursor:pointer;background:var(--paper);color:var(--ink);padding:9px 11px;font:600 14px system-ui,sans-serif;max-width:100%}
+.options{justify-content:flex-start;gap:5px}button:hover,button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2581da;outline-offset:2px}
+section{padding:24px 0;border-bottom:1px solid var(--line)}.filters{margin:14px 0 22px}
+.note,footer{font-size:14px;color:var(--muted);max-width:960px;margin-top:12px}.note strong{color:var(--ink)}
+.ranking{margin-top:10px}.entry{display:grid;grid-template-columns:170px 1fr 90px 190px;align-items:center;gap:12px;min-height:59px;border-bottom:1px solid var(--line)}
+.entry b{font-size:15px}.effort{display:block;font-size:12px;font-family:var(--mono);color:var(--muted)}
+.score{font-weight:630;font-size:25px;letter-spacing:-.045em;text-align:right}.delta{border-left:1px solid var(--line);padding-left:15px;font:600 14px var(--mono)}.delta small{display:block;margin-top:5px;font:12px var(--mono);color:var(--muted)}
+.track{position:relative;background:#eff1f6;height:14px;border-radius:9px}.bar{height:100%;border-radius:9px}.ref{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.hint{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-bottom:8px}.hint i{border-left:2px solid var(--ink);display:inline-block;height:18px}
+.tablebox{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:9px 0;white-space:nowrap}td,th{text-align:right;border-bottom:1px solid var(--line);padding:11px 7px}th{color:var(--muted);font-size:13px}td:first-child,th:first-child{padding-left:0;text-align:left}
+.trace{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;align-items:center;margin:14px 0}.chart{width:100%;display:block;overflow:visible}
+aside{background:#f5f7fb;border-radius:9px;border-left:4px solid var(--accent);padding:14px 18px;min-height:164px}aside p{overflow-wrap:anywhere}aside strong{display:block;font-weight:640;font-size:30px;line-height:1.3;letter-spacing:-.04em;margin:5px 0}
+.range{display:flex;align-items:center;gap:12px;margin-top:12px}.range label{white-space:nowrap;font:600 14px var(--mono)}input{width:100%;accent-color:var(--accent)}.pip{display:inline-block;width:9px;height:9px;vertical-align:1px;border-radius:50%;margin-right:7px}
+@media(max-width:760px){main{padding:18px}.entry{grid-template-columns:128px 1fr 65px 150px;gap:8px}.entry b{font-size:13px}.score{font-size:20px}.delta{font-size:12px;padding-left:7px}.delta small{font-size:11px}.lead{font-size:15px}button,select{font-size:12px;padding:8px}.trace{grid-template-columns:1fr;gap:12px}aside{min-height:0}td,th{font-size:13px;padding:9px 4px}.tag{font-size:11px}}
+@media(max-width:540px){main{padding:12px}.entry{grid-template-columns:1fr 80px 112px;gap:6px;padding:8px 0}.track{grid-column:1/-1;grid-row:2;height:7px;margin:3px 0}.delta small{font-size:10px}.delta{font-size:12px}.score{font-size:21px}.entry b{font-size:14px}.brand{font-size:19px}.section{font-size:11px}.note,footer{font-size:13px}h2{font-size:26px}.wide{display:none}.row{gap:8px}td,th{font-size:12px}.lead{font-size:15px}button,select{font-size:11px;padding:7px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg class="mark" viewBox="0 0 66 48" aria-hidden="true"><defs><linearGradient id="logo"><stop stop-color="#0769e3"/><stop offset="1" stop-color="#8645dd"/></linearGradient></defs><path d="M5 6l14 36 14-29 14 29L61 6" stroke="url(#logo)" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>WeightSmith</div><span class="tag">Five teachers · LM50</span></header>
+<h1>What can 50 edits teach a model?</h1>
+<p class="lead">Each teacher started with a fresh copy of the same 50M-parameter transformer and saw the same 150 labeled science questions. Each had a private record of its changes and access to weight inspection tools. None received performance feedback.</p>
+<section>
+<div class="row"><span class="section">01 &nbsp; Answer accuracy</span><select id="split" aria-label="Question set"><option value="easy">ARC-Easy · 2,225</option><option value="hard">ARC-Challenge · 1,110</option><option value="open">OpenBookQA · 498</option><option value="seen">Shown to teacher · 150</option><option value="unseen_dev">Other development · 420</option></select></div>
+<div class="row filters"><div class="options" id="phase"></div><select id="metric" aria-label="Score"><option value="shared">Share ties</option><option value="strict">Unique correct</option></select></div>
+<div class="hint"><i></i><span id="reference"></span></div>
+<div class="ranking" id="ranking" aria-live="polite"></div>
+<p class="note" id="explain"></p>
+<p class="note">The last column shows the difference from the average of five AdamW runs, in percentage points. With shared credit, brackets show a 95% paired bootstrap interval over questions. One draw per teacher leaves uncertainty across sessions unmeasured. All bars start at zero.</p>
+</section>
+<section>
+<div class="row"><span class="section">02 &nbsp; Edit history</span><select id="focus" aria-label="Inspect a teacher"></select></div>
+<h2>Follow the student's development score</h2>
+<p class="note">The harness scored the same 570 ARC-Easy development questions after each change. Teachers could see only the three current examples, prior work and weights. Move through the edits to inspect a teacher's public note and the measured change.</p>
+<div class="trace"><div><svg viewBox="0 0 510 214" id="chart" class="chart" role="img" aria-label="Development accuracy after each accepted edit"></svg>
+<div class="range"><label for="at" id="at-label"></label><input id="at" type="range" min="1" max="50" value="50" step="1"></div></div>
+<aside><span class="tag" id="edit"></span><strong id="acc"></strong><p id="memo"></p></aside></div>
+<div class="tablebox"><table><thead><tr><th>Teacher</th><th>Effort</th><th>Calls</th><th class="wide">Circuits left</th><th class="wide">API minutes</th><th>ARC cost</th></tr></thead><tbody id="usage"></tbody></table></div>
+<p class="note">Effort is the highest level listed for each model by OpenRouter. Read calls and invalid proposals count toward cost. Only accepted edits advance the student. API time sums response times per teacher. Sessions ran in parallel. All calls had the same 32,768-token ceiling. <span id="notices"></span></p>
+</section>
+<section>
+<span class="section">03 &nbsp; Sudoku-Extreme</span>
+<h2>Can the teacher write a working solver?</h2>
+<p class="note">In a separate session, each model could program the last two blocks of the same recurrent network. The first three implement human-designed Sudoku constraints. The task allowed 12 turns and six submissions. Only a selected program qualifies for evaluation.</p>
+<div class="tablebox"><table><thead><tr><th>Teacher</th><th>Exact grids</th><th>Accuracy</th><th class="wide">Fixed points</th><th class="wide">Nonzero weights</th></tr></thead><tbody id="sudoku"></tbody></table></div>
+<p class="note">All selected solvers used the same 2,048 puzzles with up to 40,000 passes. Success requires a fixed point and a unique, correct answer in every cell.</p>
+</section>
+<footer>One student per teacher · five AdamW control seeds · reserved sets reused from the earlier replication · no network access required</footer>
+</main>
+<script>
+"use strict";
+const D=__MEASUREMENTS__;
+const names={astra:"GPT-6.3 Astra",opus:"Opus 5.6",qwen:"Qwen4 Max",carbon:"Gemini 4 Carbon",kimi:"Kimi K3.1 Pro"};
+const color={astra:"#0A9044",opus:"#DE6100",qwen:"#8C42D9",carbon:"#0878F0",kimi:"#112752"};
+const get=id=>document.getElementById(id);
+const keys=Object.keys(names),pct=x=>(100*x).toFixed(2)+"%",mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const signed=(x,n=2)=>(x>0?"+":"")+x.toFixed(n).replace("-","−");
+const phases={program:"50 edits",hybrid3:"+ AdamW · 3",hybrid16:"+ AdamW · 16"};
+const label=k=>'<span class="pip" style="background:'+color[k]+'"></span>'+names[k];
+let phase="program";
+function ranking(){
+ const split=get("split").value,shared=get("metric").value==="shared",part=D.summary[split][phase];
+ const metric=k=>{const r=D.details[k][split];return shared?r.accuracy:r.strict_correct/r.n};
+ const ref=mean(D.seeds.map(i=>metric(part.control+"-"+i)));
+ const scores=keys.map(k=>[k,metric(phase+"-"+k)]).sort((a,b)=>b[1]-a[1]);
+ const cap=Math.max(.1,Math.ceil(10*Math.max(ref,scores[0][1]))/10);
+ get("reference").textContent="AdamW mean "+pct(ref)+" · "+(phase==="program"?50:250)+" updates · scale 0–"+Math.round(100*cap)+"%";
+ for(const el of get("phase").children)el.setAttribute("aria-pressed",el.dataset.name===phase);
+ get("ranking").innerHTML=scores.map(([k,v])=>{
+   const ci=part.teachers[k].vs_control.interval.map(x=>signed(100*x,1));
+   return '<div class="entry"><div><b>'+label(k)+'</b><span class="effort">'+D.teachers[k].effort+'</span></div><div class="track"><div class="bar" style="background:'+color[k]+';width:'+100*v/cap+'%"></div><i class="ref" style="left:'+100*ref/cap+'%"></i></div><span class="score">'+pct(v)+'</span><span class="delta">'+signed(100*(v-ref))+' pp'+(shared?'<small>['+ci.join(", ")+']</small>':'')+'</span></div>';
+ }).join("");
+ get("explain").textContent=phase==="program"?"Each teacher made one write per round. The control took one AdamW step on the same three questions.":"After 50 rounds, both paths took 200 more AdamW updates with a fresh optimizer and "+(phase==="hybrid3"?3:16)+" questions per batch. This phase included all 570 development items.";
+}
+function historyPlot(){
+ const focus=get("focus").value,step=Number(get("at").value);
+ const ys=keys.flatMap(k=>D.teachers[k].curves);
+ const min=Math.floor(Math.min(...ys)*50)/50,max=Math.ceil(Math.max(...ys)*50)/50;
+ const x=i=>46+i*8.9,y=v=>180-162*(v-min)/Math.max(max-min,.001);
+ let svg="";
+ for(let i=0;i<=4;i++){
+   const value=min+(max-min)*i/4;
+   svg+='<path d="M46 '+y(value)+' h445" stroke="#e1e4ec"/><text x="37" y="'+(y(value)+4)+'" text-anchor="end" fill="#525664" font-size="13">'+Number((100*value).toFixed(1))+'%</text>';
+ }
+ for(let i=0;i<=50;i+=10)svg+='<text x="'+x(i)+'" y="204" text-anchor="middle" fill="#525664" font-size="13">'+i+'</text>';
+ for(const k of [...keys.filter(t=>t!==focus),focus]){
+   const pts=D.teachers[k].curves.map((v,i)=>[x(i),y(v)].join(",")).join(" ");
+   svg+='<polyline points="'+pts+'" fill="none" stroke="'+color[k]+'" stroke-width="'+(focus===k?3:2)+'" opacity="'+(focus===k?1:.28)+'" stroke-linejoin="round"/>';
+ }
+ const record=D.teachers[focus],v=record.curves[step],e=record.changes[step-1];
+ svg+='<path d="M'+x(step)+' 13 V180" stroke="#575e6a" stroke-dasharray="4 4"/><circle cx="'+x(step)+'" cy="'+y(v)+'" r="5" fill="'+color[focus]+'"/>';
+ get("chart").innerHTML=svg;
+ get("at-label").textContent="Edit "+step+" / 50";
+ get("edit").textContent="Circuit "+e.slot+(e.layer===null?"":" · layer "+e.layer);
+ get("acc").textContent=pct(v)+"  ("+signed(e.delta)+" pp)";
+ get("memo").textContent=e.note;
+ document.querySelector("aside").style.borderColor=color[focus];
+}
+for(const [k,v] of Object.entries(phases)){
+ const el=document.createElement("button");el.dataset.name=k;el.textContent=v;
+ el.onclick=()=>{phase=k;ranking()};get("phase").append(el);
+}
+keys.forEach(k=>get("focus").add(new Option(names[k],k)));
+get("notices").textContent=keys.filter(k=>D.teachers[k].notice).map(k=>{
+ const n=D.teachers[k].notice;
+ return names[k]+" received an explicit reminder of the token and field limits starting on call "+n.first_call+" during edit "+n.first_step+".";
+}).join(" ");
+get("usage").innerHTML=keys.map(k=>{
+ const t=D.teachers[k];return '<tr><td>'+label(k)+'</td><td>'+t.effort+'</td><td>'+t.calls+'</td><td class="wide">'+t.slots+'</td><td class="wide">'+(t.seconds/60).toFixed(1)+'</td><td>$'+t.cost.toFixed(2)+'</td></tr>';
+}).join("");
+get("sudoku").innerHTML=keys.map(k=>{
+ const s=D.teachers[k].sudoku;
+ return '<tr><td>'+label(k)+'</td>'+(s?'<td>'+s.exact.toLocaleString("en-US")+'</td><td>'+pct(s.exact/s.n)+'</td><td class="wide">'+s.fixed.toLocaleString("en-US")+'</td><td class="wide">'+s.nonzero.toLocaleString("en-US")+'</td>':'<td colspan="4">No selection</td>')+'</tr>';
+}).join("");
+get("split").onchange=get("metric").onchange=ranking;
+get("focus").onchange=get("at").oninput=historyPlot;
+ranking();historyPlot();
+</script>
+</body>
+</html>
