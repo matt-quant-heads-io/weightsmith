@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="34" viewBox="0 0 140 34" role="img" aria-label="Edit weights">
+  <rect width="140" height="34" rx="5" fill="#6845ce"/>
+  <path d="M5 0h29v34H5a5 5 0 0 1-5-5V5a5 5 0 0 1 5-5Z" fill="#253349"/>
+  <g transform="translate(7 7) scale(.8333)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2.5 6.5h5m5 0h9m-19 11h10m5 0h4"/><circle cx="10" cy="6.5" r="2.5"/><circle cx="15" cy="17.5" r="2.5"/>
+  </g>
+  <text x="87" y="21.5" text-anchor="middle" font-family="Arial, Liberation Sans, sans-serif" font-size="12" font-weight="bold" letter-spacing=".6" fill="#fff">EDIT WEIGHTS</text>
+</svg>
