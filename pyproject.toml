@@ -25,7 +25,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-hf = ["torch>=2.6", "transformers>=4.57.1,<5", "safetensors>=0.4.3"]
+hf = ["torch>=2.6", "transformers>=4.57.1,<5", "safetensors>=0.4.3", "jsonschema>=4.18"]
 
 [project.urls]
 Homepage = "https://github.com/matt-quant-heads-io/weightsmith"

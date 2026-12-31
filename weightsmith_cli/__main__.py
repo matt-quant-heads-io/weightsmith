@@ -114,6 +114,7 @@ def _parser():
         inspect.add_argument(
             "--" + arg, type=int, default=4 if arg.endswith("s") else 0
         )
+    command(sub, "tools", "List advanced HF tools and their JSON function schemas")
     exp = sub.add_parser("experiment", help="Compare edits against a baseline")
     run = command(
         exp.add_subparsers(dest="action", required=True),
@@ -130,6 +131,16 @@ def _parser():
         "--save-model",
         type=Path,
         help="Save the edited Hugging Face model to a new directory",
+    )
+    run.add_argument(
+        "--allow-training",
+        action="store_true",
+        help="Enable subset SGD on an explicit train_dataset for HF",
+    )
+    run.add_argument(
+        "--interactive",
+        action="store_true",
+        help="Serve HF tool calls as JSON lines on stdin and stdout",
     )
     play = sub.add_parser(
         "playground", help="Save and open a standalone, offline playground"
@@ -228,7 +239,9 @@ def _hf_backend():
     return _hf
 
 
-def _experiment(path, offline=False, save_model=None):
+def _experiment(
+    path, offline=False, save_model=None, allow_training=False, interactive=False
+):
     import yaml
 
     if path.stat().st_size > 65536:
@@ -247,7 +260,15 @@ def _experiment(path, offline=False, save_model=None):
     if task == "hf":
         if offline:
             config["offline"] = True
-        return _hf_backend().experiment(config, path.parent, save_model)
+        return _hf_backend().experiment(
+            config,
+            path.parent,
+            save_model,
+            allow_training=allow_training,
+            stream=sys.stdin if interactive else None,
+        )
+    if allow_training or interactive:
+        raise ValueError("--allow-training and --interactive require task hf")
     if save_model is not None or offline:
         raise ValueError(
             "--save-model and --offline apply only to Hugging Face experiments"
@@ -279,8 +300,23 @@ def _experiment(path, offline=False, save_model=None):
 
 
 def _execute(args):
+    if args.command == "tools":
+        from ._tool_specs import catalog
+
+        return {
+            "tools": [
+                {"type": "function", "function": f}
+                for f in catalog(training=True).values()
+            ]
+        }
     if args.command == "experiment":
-        return _experiment(args.config, args.offline, args.save_model)
+        return _experiment(
+            args.config,
+            args.offline,
+            args.save_model,
+            args.allow_training,
+            args.interactive,
+        )
     if args.task != "arc" and (
         getattr(args, "round", 200) != 200
         or getattr(args, "arm", "feedback") != "feedback"
@@ -339,6 +375,11 @@ def _execute(args):
 
 
 def _report(result):
+    if set(result) == {"tools"}:
+        for item in result["tools"]:
+            fn = item["function"]
+            print(f"{fn['name']:24} {fn['description']}")
+        return
     if result.get("task") == "hf":
         from ._hf import report
 
@@ -403,7 +444,7 @@ def main(argv=None):
             return 0
         with threadpool_limits(limits=1):
             result = _execute(args)
-        if args.json:
+        if args.json or getattr(args, "interactive", False):
             print(json.dumps(result, allow_nan=False))
         else:
             _report(result)

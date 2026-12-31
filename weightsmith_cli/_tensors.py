@@ -57,6 +57,7 @@ class WeightMap:
         self.layers = defaultdict(list)
         self.projections = {}
         self.heads = {}
+        self.transposed = set()
         tied = defaultdict(list)
         modules = dict(model.named_modules(remove_duplicate=False))
         cfg = getattr(model, "config", None)
@@ -88,6 +89,8 @@ class WeightMap:
                     width = tensor.shape[0 if part == "wo" else 1]
                     if count and width % count == 0:
                         self.heads[key] = count
+            if linear:
+                self.transposed.add(key)
             self.views[key] = tensor
             self.sources[key] = source
             self.aliases[source] = key
@@ -201,46 +204,27 @@ class WeightMap:
             if type(value) not in (int, float) or not math.isfinite(value):
                 raise ValueError("edit value must be a finite number")
 
+    def select(self, selector):
+        return [
+            (key, region)
+            for key in self._keys(selector)
+            for region in self._regions(key, selector)
+        ]
+
     @contextmanager
-    def trial(self, edits):
-        """Undo in reverse order, including overlapping edits and exceptional exits."""
-        self.validate(edits)
-        undo, changes = [], []
+    def transaction(self):
+        """Snapshot each write, including overlapping regions and tied parameters."""
+        undo = []
+
+        def save(key, region):
+            x = self.views[key][region]
+            prior = x.clone()
+            undo.append((x, prior))
+            return x, prior
+
         with torch.no_grad():
             try:
-                for edit in edits:
-                    op, value = edit.get("op", "set"), edit["value"]
-                    for key in self._keys(edit):
-                        for region in self._regions(key, edit):
-                            x = self.views[key][region]
-                            if abs(value) > torch.finfo(x.dtype).max:
-                                raise ValueError("value exceeds parameter dtype range")
-                            old = x.clone()
-                            undo.append((x, old))
-                            if op == "set":
-                                x.fill_(value)
-                            elif op == "add":
-                                x.add_(value)
-                            else:
-                                x.mul_(value)
-                            if not torch.isfinite(x).all():
-                                raise ValueError("edit produced non-finite weights")
-                            delta = float((x.float() - old.float()).norm())
-                            if not math.isfinite(delta):
-                                raise ValueError("edit norm exceeds float32 range")
-                            changes.append(
-                                {
-                                    "matrix": key,
-                                    "op": op,
-                                    "value": value,
-                                    "rows": [region[0].start, region[0].stop],
-                                    "cols": [region[1].start, region[1].stop],
-                                    "size": x.numel(),
-                                    "changed": int((x != old).sum()),
-                                    "delta_norm": delta,
-                                }
-                            )
-                yield changes
+                yield save
             finally:
                 restored = True
                 for view, prior in reversed(undo):
@@ -248,3 +232,41 @@ class WeightMap:
                     restored &= torch.equal(view, prior)
                 if not restored:
                     raise RuntimeError("could not restore original parameters")
+
+    def change(self, key, region, old, op, **fields):
+        x = self.views[key][region]
+        if not torch.isfinite(x).all():
+            raise ValueError("edit produced non-finite weights")
+        delta = float((x.float() - old.float()).norm())
+        if not math.isfinite(delta):
+            raise ValueError("edit norm exceeds float32 range")
+        return dict(
+            matrix=key,
+            op=op,
+            rows=[region[0].start, region[0].stop],
+            cols=[region[1].start, region[1].stop],
+            size=x.numel(),
+            changed=int((x != old).sum()),
+            delta_norm=delta,
+            **fields,
+        )
+
+    @contextmanager
+    def trial(self, edits):
+        self.validate(edits)
+        changes = []
+        with self.transaction() as save:
+            for edit in edits:
+                op, value = edit.get("op", "set"), edit["value"]
+                for key, region in self.select(edit):
+                    x, old = save(key, region)
+                    if abs(value) > torch.finfo(x.dtype).max:
+                        raise ValueError("value exceeds parameter dtype range")
+                    if op == "set":
+                        x.fill_(value)
+                    elif op == "add":
+                        x.add_(value)
+                    else:
+                        x.mul_(value)
+                    changes.append(self.change(key, region, old, op, value=value))
+            yield changes

@@ -1,0 +1,35 @@
+task: hf
+model: Qwen/Qwen3-0.6B
+prompt: "The capital of France is"
+target: " Paris"
+tools:
+  - name: wsp_search_weights
+    args: {matrix: L0.wo, axis: row, limit: 3}
+  - name: wsp_rank_layers
+    args: {layers: [0, 1]}
+  - name: wsp_ablate
+    args: {matrix: wo, layers: [0, 1], heads: [0]}
+  - name: wsp_trace_error
+    args: {prompt: "The capital of France is", target: " Paris", layers: [0, 14, 27]}
+  - name: wsp_activation_patch
+    args: {source: "The capital of Japan is", prompt: "The capital of France is", target: " Paris", layer: 14}
+  - name: wsp_find_features
+    args:
+      layer: 14
+      pairs:
+        - {positive: "The capital of France is", negative: "The capital of Japan is"}
+        - {positive: "France's capital is", negative: "Japan's capital is"}
+      limit: 4
+  - name: wsp_svd
+    args: {matrix: L0.wq, rows: [0, 32], cols: [0, 32], k: 2}
+  - name: wsp_copy_circuit
+    args:
+      source: {matrix: L0.wo, heads: [0]}
+      destination: {matrix: L1.wo, heads: [0]}
+  - name: wsp_low_rank_update
+    args:
+      matrix: L1.wo
+      rows: [0, 2]
+      cols: [0, 2]
+      left: [[1], [-1]]
+      right: [[0.01, 0.02]]

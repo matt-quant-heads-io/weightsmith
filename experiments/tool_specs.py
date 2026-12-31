@@ -1,13 +1,34 @@
 """The OpenRouter tool contract and the worker-side allowlist for LM50."""
 
-import json
-
-from jsonschema import Draft7Validator, ValidationError
+from weightsmith_cli._tool_specs import catalog, validate_call
 
 MAX_CALLS = 24
 MAX_TURNS = 12
 MAX_TRIALS = 3
-PROTOCOL = "lm50-tools-v2"
+PROTOCOL = "lm50-tools-v3"
+STAGING = {
+    "wsp_apply",
+    "wsp_low_rank_update",
+    "wsp_copy_circuit",
+    "wsp_optimize_subset",
+    "wsp_parallel_trials",
+}
+
+
+def program(name, args, winner=None):
+    """Both sides of the RPC derive the same replayable operations from a measured call."""
+    if name == "wsp_apply":
+        return args["actions"]
+    if name == "wsp_parallel_trials":
+        return args["candidates"][winner]
+    if name == "wsp_copy_circuit":
+        return [dict(args["destination"], op="copy", source=args["source"], value=1.0)]
+    if name == "wsp_low_rank_update":
+        return [dict(args, op="low_rank", value=args.get("value", 1.0))]
+    if name == "wsp_optimize_subset":
+        action = {key: value for key, value in args.items() if key not in ("steps", "lr")}
+        return [dict(action, op="subtract_gradient", value=args["lr"])]
+    raise ValueError("not a program")
 
 
 def obj(properties, required=()):
@@ -26,7 +47,7 @@ def choice(*values):
     return dict(type="string", enum=list(values))
 
 
-def specs(mode):
+def specs(mode, *, advanced=True):
     """The provider and the executor use the same schema. Never expose raw gradients by default."""
     if mode not in ("seed", "none", "norms", "full"):
         raise ValueError("invalid access mode")
@@ -72,36 +93,21 @@ def specs(mode):
     action = obj(dict(matrix=choice("emb", "head", "wq", "wk", "wv", "wo", "w1", "w2"),
                       op=choice(*ops), value=dict(type="number"), layers=array(integer(), 12),
                       heads=array(integer(), 8), rows=span, cols=span), ["matrix", "op", "value"])
+    if advanced:
+        action["properties"]["neurons"] = array(integer(), 128)
     add("wsp_apply", "Stage one whole program on a disposable copy of the original weights. "
         "Compare identical feedback contexts before/after. On success subsequent diagnostics use "
         "this candidate. Each trial starts from the original, replacing any staged program.",
         dict(actions=array(action, 12)), ["actions"])
     add("wsp_revert", "Discard the staged program. Diagnostics now use the original model.")
-    add("wsp_finish", "Call alone after a measured wsp_apply trial. Set commit=true to select the currently staged program or false "
+    add("wsp_finish", "Call alone after a measured trial. Set commit=true to select the currently staged program or false "
         "to pass. Provide a concise explanation referencing your measurements.",
         dict(commit=dict(type="boolean"), rationale=dict(type="string", minLength=1, maxLength=1600)),
         ["commit", "rationale"])
+    if advanced:
+        tools.update(catalog(training=mode == "full", lm_action=action, trials=MAX_TRIALS))
     return tools
 
 
 def validate(tools, name, args):
-    if name not in tools:
-        raise ValueError("tool unavailable in this mode")
-    if len(json.dumps(args, allow_nan=False)) > 16384:
-        raise ValueError("arguments exceed 16 KiB")
-    try:
-        Draft7Validator(tools[name]["parameters"]).validate(args)
-    except ValidationError as exc:
-        raise ValueError(exc.message[:300]) from None
-    # JSON Schema accepts 2.0 as an integer, but tensor and token indices require Python ints.
-    def check_types(value):
-        if isinstance(value, dict):
-            for k, v in value.items():
-                if k != "value":
-                    check_types(v)
-        elif isinstance(value, list):
-            for v in value:
-                check_types(v)
-        elif isinstance(value, float):
-            raise ValueError("use integer indices")
-    check_types(args)
+    validate_call(tools, name, args, max_bytes=16384)

@@ -15,8 +15,10 @@ import torch
 import torch.nn.functional as F
 
 from wsp.model import wsp_views
+from weightsmith_cli._diagnostics import Diagnostics, compare_parameters
+from weightsmith_cli._updates import parallel
 from .edits import apply
-from .tool_specs import MAX_CALLS, MAX_TRIALS, specs, validate
+from .tool_specs import MAX_CALLS, MAX_TRIALS, STAGING, program, specs, validate
 
 
 def load_tokenizer(data, manifest):
@@ -76,8 +78,8 @@ def trace(block, x):
 
 class LiveTools:
     def __init__(self, trainer, tokenizer, train, feedback, *, mode, snapshot=None,
-                 train_curve=(), feedback_curve=()):
-        self.tools = specs(mode)
+                 train_curve=(), feedback_curve=(), advanced=True):
+        self.tools = specs(mode, advanced=advanced)
         if (mode == "full") != (snapshot is not None):
             raise ValueError("only full access accepts a gradient snapshot")
         if snapshot is not None and snapshot.step != trainer.step - 1:
@@ -104,11 +106,38 @@ class LiveTools:
             if name in ("wsp_history", "wsp_finish"):
                 raise ValueError("controller-only operation")
             # Only exact allowlisted names in specs() can reach dispatch.
-            result = getattr(self, name)(**args)
+            if name in STAGING and name != "wsp_parallel_trials":
+                result = self.wsp_apply(program(name, args))
+            elif hasattr(self, name):
+                result = getattr(self, name)(**args)
+            else:
+                net = self.current.net
+
+                def encode(text, *, target=False):
+                    ids = self.encode(text)
+                    return ids if target else [self.cfg.bos_id] + ids
+
+                lab = Diagnostics(
+                    net,
+                    wsp_views(net, self.cfg),
+                    encode,
+                    self.decode,
+                    lambda: self.measure(self.current)["nats"],
+                    lm50=True,
+                )
+                result = getattr(lab, name)(**args)
             result["weights"] = "trial" if self.current is not self.base else "original"
             json.dumps(result, allow_nan=False)
             return result
-        except (ValueError, KeyError, TypeError, IndexError, OverflowError, FloatingPointError) as e:
+        except (
+            ValueError,
+            KeyError,
+            TypeError,
+            IndexError,
+            OverflowError,
+            FloatingPointError,
+            RuntimeError,
+        ) as e:
             return {"error": str(e)[:320]}
 
     def decode(self, ids):
@@ -255,14 +284,18 @@ class LiveTools:
         for i in range(layer):
             x = net.blocks[i](x)
         _, attn, _, _ = trace(net.blocks[layer], x)
-        return dict(tokens=[self.piece(i) for i in [self.cfg.bos_id]+ids], layer=layer, head=head,
-                    attention=attn[head].tolist())
+        return dict(
+            tokens=[self.piece(i) for i in [self.cfg.bos_id] + ids],
+            layer=layer,
+            head=head,
+            attention=attn[head].tolist(),
+        )
 
     def measure(self, trainer):
         # Use the same four spread-out contexts on every trial, independent of full feedback NLL.
         ctx = self.cfg.ctx
         stream = self.streams["feedback"].reshape(-1, ctx)
-        indices = np.linspace(0, len(stream)-1, min(4, len(stream)), dtype=int)
+        indices = np.linspace(0, len(stream) - 1, min(4, len(stream)), dtype=int)
         mode = trainer.net.training
         try:
             score = trainer.evaluate(stream[indices].reshape(-1))
@@ -270,26 +303,74 @@ class LiveTools:
             trainer.net.train(mode)
         if not math.isfinite(score):
             raise ValueError("nonfinite feedback score")
-        return dict(nats=score, contexts=indices.tolist(), tokens=len(indices)*ctx)
+        return dict(nats=score, contexts=indices.tolist(), tokens=len(indices) * ctx)
 
-    def wsp_apply(self, actions):
-        if self.trials >= MAX_TRIALS:
+    def _copy(self, trainer):
+        candidate = copy.copy(trainer)
+        candidate.net = copy.deepcopy(trainer.net)
+        candidate.muon = candidate.adam = None
+        return candidate
+
+    def wsp_ablate(self, **selector):
+        candidate = self._copy(self.current)
+        before = self.measure(self.current)
+        changes = apply(candidate, [dict(selector, op="scale", value=0.0)])
+        after = self.measure(candidate)
+        return dict(
+            before=before,
+            ablated=after,
+            delta=after["nats"] - before["nats"],
+            regions=len(changes),
+            changes=changes[:12],
+        )
+
+    def wsp_compare(self, limit=8):
+        before, after = self.measure(self.base), self.measure(self.current)
+        return dict(
+            reference_score=before,
+            current_score=after,
+            delta=after["nats"] - before["nats"],
+            **compare_parameters(self.current.net, self.base.net, limit),
+        )
+
+    def _reserve(self, count):
+        if self.trials + count > MAX_TRIALS:
             raise ValueError("trial budget exhausted")
-        self.trials += 1
+        self.trials += count
         if self.reference is None:
             self.reference = self.measure(self.base)
-        candidate = copy.copy(self.base)
-        candidate.net = copy.deepcopy(self.base.net)
-        candidate.muon = candidate.adam = None
+
+    def _trial(self, actions):
+        candidate = self._copy(self.base)
         changes = apply(candidate, actions, self.gradients)
         score = self.measure(candidate)
-        summary = dict(before=self.reference["nats"], after=score["nats"],
-                       delta_nats=score["nats"]-self.reference["nats"],
-                       feedback_contexts=score["contexts"], tokens=score["tokens"],
-                       regions=len(changes), changes=changes[:12], trials_left=MAX_TRIALS-self.trials)
+        summary = dict(
+            before=self.reference["nats"],
+            after=score["nats"],
+            delta_nats=score["nats"] - self.reference["nats"],
+            feedback_contexts=score["contexts"],
+            tokens=score["tokens"],
+            regions=len(changes),
+            changes=changes[:12],
+            trials_left=MAX_TRIALS - self.trials,
+        )
         json.dumps(summary, allow_nan=False)
+        return candidate, summary
+
+    def wsp_apply(self, actions):
+        self._reserve(1)
+        candidate, summary = self._trial(actions)
         self.current, self.actions = candidate, actions
         return summary
+
+    def wsp_parallel_trials(self, candidates, workers=2):
+        self._reserve(len(candidates))
+        trials = parallel(candidates, workers, lambda: self._trial)
+        winner = min(range(len(trials)), key=lambda i: trials[i][1]["after"])
+        self.current, self.actions = trials[winner][0], candidates[winner]
+        return dict(
+            winner=winner, candidates=[score for _, score in trials], trials_left=MAX_TRIALS - self.trials
+        )
 
     def wsp_revert(self):
         self.current, self.actions = self.base, []

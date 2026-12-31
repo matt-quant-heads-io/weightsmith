@@ -17,7 +17,7 @@ Use a fresh Python 3.10 or newer environment. The **distribution** is
 `weightsmith` belongs to another project. This release supports command-line use.
 
 ```bash
-python -m pip install https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.2.zip
+python -m pip install https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.4.0.zip
 ```
 
 ```bash
@@ -53,10 +53,16 @@ Install the optional `hf` dependencies to run a reversible edit on a language
 model. The first demo downloads Qwen3-0.6B (about 1.5 GB).
 
 ```bash
-python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.2.zip'
+python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.4.0.zip'
 weightsmith demo hf
+weightsmith tools
 weightsmith inspect hf L0.wq --rows 2 --cols 4 --offline
 ```
+
+The [tool guide](https://github.com/matt-quant-heads-io/weightsmith/blob/main/TOOLS.md)
+includes twelve operations, a complete Qwen example and an interactive
+JSON interface. Run `weightsmith tools --json` to print function schemas.
+The optional subset optimizer requires `--allow-training` and separate data.
 
 Pass `--model` with a public Hub ID or a local directory to choose a different
 checkpoint. The [Hugging Face guide](https://github.com/matt-quant-heads-io/weightsmith/blob/main/HUGGINGFACE.md)

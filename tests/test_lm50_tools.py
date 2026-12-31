@@ -302,3 +302,106 @@ class LM50ToolsTests(unittest.TestCase):
         self.assertEqual(controller.read(root / "prompts/seed.json"), agent.request_body())
         self.assertIn("wsp_apply", (root / "prompts/seed.txt").read_text())
         self.assertNotIn("wsp_gradients", (root / "prompts/D-1.json").read_text())
+
+    def test_advanced_diagnostics_are_private_and_reversible(self):
+        self.trainer.update(self.train)
+        original = deepcopy(self.net.state_dict())
+        lab = self.lab(mode="none")
+        probe = dict(prompt="Ice", target=" melts")
+        for name, args in [
+            ("search_weights", dict(matrix="L0.wq", axis="row", limit=2)),
+            ("rank_layers", dict(layers=[0, 1])),
+            ("ablate", dict(matrix="L1.w2", neurons=[1, 2])),
+            ("activation_patch", dict(**probe, source="Water", channels=[0, 3], layer=0)),
+            ("trace_error", probe),
+            ("find_features", dict(pairs=[dict(positive="Ice", negative="Fire")], layer=0)),
+            ("svd", dict(matrix="L0.wq", rows=[0, 3], k=1)),
+            ("compare", {}),
+        ]:
+            with self.subTest(tool=name):
+                result = lab.call("wsp_" + name, args)
+                self.assertNotIn("error", result)
+                self.assertEqual(result["weights"], "original")
+                self.assertIn("error", lab.call("wsp_" + name, dict(args, split="test")))
+        self.assertEqual(result["changed"], 0)
+        self.assertEqual(lab.trials, 0)
+        self.assertTrue(self.net.training)
+        for name, value in self.net.state_dict().items():
+            self.assertTrue(torch.equal(value, original[name]))
+
+    def test_structured_edit_replay_and_trial_budget(self):
+        from experiments.edits import apply
+
+        lab = self.lab()
+        original = self.views["L1.wq"].clone()
+        params = dict(source=dict(matrix="L0.wq", heads=[0]), destination=dict(matrix="L1.wq", heads=[1]))
+        copied = lab.call("wsp_copy_circuit", params)
+        self.assertEqual(copied["weights"], "trial")
+        self.assertTrue(
+            torch.equal(wsp_views(lab.current.net, self.cfg)["L1.wq"][:, 8:], self.views["L0.wq"][:, :8])
+        )
+        self.assertEqual(lab.call("wsp_compare", {})["changed_tensors"], 1)
+        invalid = lab.call("wsp_copy_circuit", dict(params, destination=dict(matrix="L1.wk", heads=[1])))
+        self.assertIn("error", invalid)
+        self.assertEqual(lab.actions[0]["op"], "copy")
+        factors = dict(
+            matrix="L1.wq", rows=[1, 3], cols=[4, 6], left=[[1], [-2]], right=[[0.1, 0.5]], value=0.4
+        )
+        result = lab.call("wsp_low_rank_update", factors)
+        self.assertEqual(result["trials_left"], 0)
+        self.assertTrue(torch.equal(original, self.views["L1.wq"]))
+        self.assertIn("budget", lab.call("wsp_low_rank_update", factors)["error"])
+        apply(self.trainer, lab.actions)
+        expected = original.clone()
+        expected[1:3, 4:6] += torch.tensor([[0.04, 0.2], [-0.08, -0.4]])
+        torch.testing.assert_close(self.views["L1.wq"], expected)
+        self.assertTrue(torch.equal(self.views["L1.wq"], wsp_views(lab.current.net, self.cfg)["L1.wq"]))
+
+    def test_parallel_controller_stages_only_measured_winner(self):
+        lab = self.lab(mode="none")
+        candidates = [[dict(self.action, value=v)] for v in (0.01, 0.0, -0.01)]
+        calls = iter(
+            [
+                reply(("wsp_parallel_trials", dict(candidates=candidates))),
+                reply(("wsp_peek", dict(split="train")), ("wsp_inspect", dict(name="head"))),
+                reply(("wsp_parallel_trials", dict(candidates=candidates))),
+                reply(("wsp_finish", dict(commit=True, rationale="Lowest measured loss."))),
+            ]
+        )
+        path = self.root / "batch.json"
+        decision = agent.decide(
+            dict(mode="none"), [], lab.call, trace_path=path, completion=lambda *a, **kw: next(calls)
+        )
+        self.assertFalse(decision["failed"])
+        self.assertIn("inspect data with wsp_peek", path.read_text())
+        self.assertEqual(lab.trials, 3)
+        independent = [self.lab().call("wsp_apply", dict(actions=actions))["after"] for actions in candidates]
+        self.assertEqual(lab.actions, candidates[int(np.argmin(independent))])
+        self.assertEqual(decision["actions"], lab.actions)
+        self.assertTrue(torch.equal(self.views["head"], torch.zeros_like(self.views["head"])))
+        self.assertIn("budget", lab.call("wsp_parallel_trials", dict(candidates=candidates))["error"])
+
+    def test_subset_uses_only_permitted_snapshot(self):
+        name = "wsp_optimize_subset"
+        args = dict(matrix="head", cols=[1, 4], lr=0.05)
+        for mode in ("none", "norms", "seed"):
+            lab = self.lab(mode)
+            self.assertNotIn(name, lab.tools)
+            self.assertIn("error", lab.call(name, args))
+            self.assertIn(
+                "error",
+                lab.call(
+                    "wsp_parallel_trials",
+                    dict(
+                        candidates=[[dict(matrix="head", op="subtract_gradient", value=0.01)], [self.action]]
+                    ),
+                ),
+            )
+        snapshot = self.snapshot()
+        lab = self.lab("full", snapshot=snapshot)
+        self.assertIn("error", lab.call(name, dict(args, steps=2)))
+        self.assertEqual(lab.call(name, args)["weights"], "trial")
+        expected = self.views["head"].clone()
+        expected[:, 1:4] -= 0.05 * torch.from_numpy(snapshot["head"][:, 1:4].copy())
+        torch.testing.assert_close(wsp_views(lab.current.net, self.cfg)["head"], expected)
+        self.assertEqual(lab.actions, [dict(matrix="head", cols=[1, 4], op="subtract_gradient", value=0.05)])

@@ -1,8 +1,8 @@
-"""Optional Hugging Face causal LM experiments. No model-defined Python or training."""
+"""Optional Hugging Face causal LM experiments. No model-defined Python."""
 
 import inspect
 import json
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -241,15 +241,45 @@ def _destination(path):
         staged.rename(path)
 
 
-def experiment(config, directory, save_model=None, *, demo=False):
-    config = dict(config)
-    edits = config.pop("edits", None)
-    if not demo:
-        WeightMap.validate(edits)
-    rows = _examples(config, directory)
+def _resolve_model(config, directory):
     name = config.get("model")
     if isinstance(name, str) and name.startswith(("./", "../")):
         config["model"] = str((directory / name).resolve())
+
+
+def _pairs(examples):
+    return {(tuple(prompt), tuple(options[gold])) for prompt, options, gold in examples}
+
+
+def experiment(
+    config, directory, save_model=None, *, demo=False, allow_training=False, stream=None
+):
+    config = dict(config)
+    edits = config.pop("edits", None)
+    calls = config.pop("tools", None)
+    reference = config.pop("reference", None)
+    train_file = config.pop("train_dataset", None)
+    use_tools = calls is not None or stream is not None
+    if not demo and (edits is not None or not use_tools):
+        WeightMap.validate(edits)
+    if use_tools:
+        from ._hf_tools import HFSession, validate_plan
+
+        if calls is not None:
+            validate_plan(calls, allow_training and train_file is not None)
+    if train_file is not None and not allow_training:
+        raise ValueError("train_dataset needs --allow-training")
+    if (reference is not None or train_file is not None) and not use_tools:
+        raise ValueError("reference and train_dataset require tools")
+    rows = _examples(config, directory)
+    _resolve_model(config, directory)
+    if reference is not None:
+        if not isinstance(reference, dict) or "model" not in reference:
+            raise ValueError("reference must specify a model")
+        reference = dict(reference)
+        _resolve_model(reference, directory)
+        if config.get("offline"):
+            reference["offline"] = True
     if save_model is not None and (save_model.exists() or save_model.is_symlink()):
         raise ValueError("choose a new directory for --save-model")
     model, tok, metadata = load_model(config, tokenizer=True)
@@ -270,9 +300,36 @@ def experiment(config, directory, save_model=None, *, demo=False):
                 "value": 0,
             }
         ]
+    results = []
+    if use_tools:
+        training = None
+        if train_file is not None:
+            training = _encode(
+                model, tok, _examples({"dataset": train_file}, directory)
+            )
+            if _pairs(training) & _pairs(examples):
+                raise ValueError("training and scoring examples overlap")
+        other = None
+        if reference is not None:
+            other = load_model(reference, tokenizer=True)
+            if _encode(other[0], other[1], rows) != examples:
+                raise ValueError("reference tokenization differs on scoring examples")
+        session = HFSession(
+            model, tok, examples, weights, reference=other, training=training
+        )
     baseline = evaluate(model, tok, examples)
     with _destination(save_model) as destination:
-        with weights.trial(edits) as changes:
+        with ExitStack() as stack:
+            changes = stack.enter_context(weights.trial(edits)) if edits else []
+            if calls:
+                save = stack.enter_context(weights.transaction())
+                for call in calls:
+                    name, args = call["name"], call.get("args", {})
+                    result = session.call(name, args, save)
+                    json.dumps(result, allow_nan=False)
+                    results.append({"name": name, "args": args, "result": result})
+            if stream is not None:
+                results.extend(session.interact(stream, stack))
             edited = evaluate(model, tok, examples)
             if destination is not None:
                 model.save_pretrained(destination, safe_serialization=True)
@@ -284,6 +341,11 @@ def experiment(config, directory, save_model=None, *, demo=False):
         **metadata,
         "tied": weights.tied,
         "edits": changes,
+        **(
+            {"tools": results, "training_enabled": train_file is not None}
+            if use_tools
+            else {}
+        ),
         "baseline": baseline,
         "edited": edited,
         "loss_delta": edited["loss"] - baseline["loss"],
@@ -319,6 +381,11 @@ def report(result):
             print(
                 f"{edit['matrix']}[{r[0]}:{r[1]}, {c[0]}:{c[1]}]  {edit['op']} {edit['value']:g}  "
                 f"{edit['changed']:,}/{edit['size']:,} changed   ‖ΔW‖ {edit['delta_norm']:.5g}"
+            )
+        for call in result.get("tools", []):
+            print(
+                call["name"],
+                json.dumps(call["result"], ensure_ascii=False, allow_nan=False),
             )
         for phase in ("baseline", "edited"):
             m = result[phase]

@@ -19,6 +19,7 @@
   <a href="https://colab.research.google.com/github/matt-quant-heads-io/weightsmith/blob/main/notebooks/01_sudoku.ipynb">Sudoku in Colab</a> ·
   <a href="https://colab.research.google.com/github/matt-quant-heads-io/weightsmith/blob/main/notebooks/02_arc.ipynb">ARC in Colab</a> ·
   <a href="#hugging-face-models">Hugging Face</a> ·
+  <a href="TOOLS.md">Editing tools</a> ·
   <a href="PACKAGE.md">CLI guide</a>
 </p>
 
@@ -53,7 +54,7 @@ The CLI includes both models and the tokenizer. The demos work offline
 without PyTorch, a GPU or API keys.
 
 ```bash
-python -m pip install https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.2.zip
+python -m pip install https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.4.0.zip
 ```
 
 ```bash
@@ -80,7 +81,7 @@ and Transformers. The first demo downloads about 1.5 GB of model files.
 It runs on CPU by default and needs no API key.
 
 ```bash
-python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.2.zip'
+python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.4.0.zip'
 weightsmith demo hf
 weightsmith inspect hf L0.wk --rows 2 --cols 4 --offline
 ```
@@ -93,6 +94,22 @@ and the evaluation results. This is a single prediction check.
 Use the [Hugging Face guide](HUGGINGFACE.md) to bring a checkpoint, start
 from random or zero weights, run [a two-layer intervention](examples/qwen.yaml)
 on your own examples and save the edited model.
+
+### Advanced weight editing
+
+Which layers help Qwen predict " Paris"? [Twelve tools](TOOLS.md) let you
+rank blocks by their measured effect, patch activations between prompts,
+test competing weight changes and undo a trial. From a checkout with the
+`hf` extra installed, try the [Qwen example](examples/tools.yaml).
+
+```bash
+weightsmith tools
+weightsmith experiment run examples/tools.yaml
+```
+
+Use [interactive mode](TOOLS.md#live-calls) for a live agent or
+[`--json` reports](HUGGINGFACE.md#run-an-experiment) for repeatable experiments.
+Subset training requires a separate training file and `--allow-training`.
 
 ## File structure
 

@@ -347,3 +347,272 @@ class HuggingFaceTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 self.hf.load_model({**self.options, **invalid})
+
+    def tools_config(self, *calls, **options):
+        return dict(
+            **self.options,
+            prompt="a b",
+            target=" c",
+            tools=[{"name": "wsp_" + name, "args": args} for name, args in calls],
+            **options,
+        )
+
+    def test_tool_probes_against_direct_measurements(self):
+        config = self.tools_config(
+            (
+                "search_weights",
+                {"matrix": "L0.wq", "rows": [2, 5], "cols": [3, 11], "limit": 2},
+            ),
+            ("search_weights", {"matrix": "L0.wq", "axis": "col", "min_abs": 99}),
+            ("svd", {"matrix": "L0.wq", "k": 2}),
+            ("rank_layers", {"layers": [0, 1]}),
+            ("ablate", {"matrix": "wo", "layers": [0, 1], "heads": [1]}),
+            ("trace_error", {"prompt": "a b", "target": " c d"}),
+            (
+                "activation_patch",
+                {"source": "d", "prompt": "a b", "target": " c", "layer": 1},
+            ),
+            (
+                "find_features",
+                {"layer": 0, "pairs": [{"positive": "a", "negative": "a"}]},
+            ),
+        )
+        path = self.root / "probes.json"
+        path.write_text(json.dumps(dict(config, task="hf")))
+        result = self.call("experiment", "run", path, "--offline")
+        self.assertEqual(result["baseline"], result["edited"])
+        self.assertTrue(result["rollback_verified"])
+        top, empty, svd, rank, ablation, trace, patch_result, features = [
+            r["result"] for r in result["tools"]
+        ]
+        w = WeightMap(self.model)
+        x = w.views["L0.wq"]
+        item = top["matches"][0]
+        self.assertEqual(item["value"], float(x[item["row"], item["col"]]))
+        self.assertEqual(abs(item["value"]), float(x[2:5, 3:11].abs().max()))
+        self.assertEqual(empty["matches"], [])
+        self.assertAlmostEqual(
+            svd["directions"][0]["singular_value"],
+            float(torch.linalg.svdvals(x)[0]),
+            places=5,
+        )
+        self.assertGreater(svd["effective_rank"], 1)
+        self.assertEqual(len(rank["ranking"]), 2)
+        self.assertGreaterEqual(
+            abs(rank["ranking"][0]["delta"]), abs(rank["ranking"][1]["delta"])
+        )
+        examples = self.hf._encode(
+            self.model, self.tokenizer, [{"prompt": "a b", "target": " c"}]
+        )
+        with w.trial(
+            [{"matrix": "wo", "op": "set", "value": 0, "layers": [0, 1], "heads": [1]}]
+        ):
+            direct = self.hf.evaluate(self.model, self.tokenizer, examples)
+        self.assertAlmostEqual(ablation["ablated"]["loss"], direct["loss"], places=6)
+        self.assertAlmostEqual(
+            trace["layers"][-1]["loss"], result["baseline"]["loss"], places=5
+        )
+        self.assertEqual(trace["layers"][-1]["top_id"], trace["final"]["top_id"])
+        donor = self.hf._encode(
+            self.model, self.tokenizer, [{"prompt": "d", "target": " c"}]
+        )
+        self.assertAlmostEqual(
+            patch_result["patched"]["loss"],
+            self.hf.evaluate(self.model, self.tokenizer, donor)["loss"],
+            places=5,
+        )
+        self.assertTrue(all(f["mean_difference"] == 0 for f in features["features"]))
+
+    def test_staged_writes_compare_and_parallel_isolation(self):
+        candidates = [
+            [{"matrix": "head", "op": "scale", "value": k}]
+            for k in [1.0, 0.0, 1.0, 0.0]
+        ]
+        config = self.tools_config(
+            ("compare", {}),
+            (
+                "copy_circuit",
+                {
+                    "source": {"matrix": "L0.wo", "heads": [0]},
+                    "destination": {"matrix": "L1.wo", "heads": [1]},
+                    "from_reference": True,
+                },
+            ),
+            (
+                "low_rank_update",
+                {
+                    "matrix": "L1.wo",
+                    "rows": [8, 10],
+                    "cols": [1, 3],
+                    "left": [[1], [2]],
+                    "right": [[3, 4]],
+                    "value": 0.01,
+                },
+            ),
+            ("parallel_trials", {"candidates": candidates, "workers": 2}),
+            ("compare", {}),
+            reference=self.options,
+        )
+        path = self.root / "suite-copy"
+        result = self.hf.experiment(config, self.root, path)
+        a, copy, rank, parallel, b = [t["result"] for t in result["tools"]]
+        self.assertEqual(a["changed"], 0)
+        self.assertEqual(copy["changes"][0]["size"], 8 * 16)
+        self.assertEqual(rank["changes"][0]["changed"], 4)
+        self.assertEqual(b["changed"], 128)
+        self.assertAlmostEqual(b["delta"], result["loss_delta"])
+        losses = [c["loss"] for c in parallel["candidates"]]
+        self.assertEqual(losses[0], losses[2])
+        self.assertEqual(losses[1], losses[3])
+        self.assertEqual(losses[0], result["edited"]["loss"])
+        self.assertEqual(parallel["winner"], losses.index(min(losses)))
+        self.assertFalse(parallel["applied"])
+        saved, _, _ = self.hf.load_model({"model": str(path), "offline": True})
+        expected = WeightMap(self.model).views["L0.wo"][:8].clone()
+        expected[:2, 1:3] += torch.tensor([[0.03, 0.04], [0.06, 0.08]])
+        torch.testing.assert_close(WeightMap(saved).views["L1.wo"][8:16], expected)
+        self.assertTrue(result["rollback_verified"])
+
+    def test_subset_sgd_requires_opt_in_and_never_moves_other_entries(self):
+        dataset = self.root / "train.jsonl"
+        dataset.write_text(json.dumps({"prompt": "a b", "target": " c"}) + "\n")
+        config = self.tools_config(
+            (
+                "optimize_subset",
+                {"matrix": "head", "cols": [3, 4], "lr": 0.02, "steps": 2},
+            ),
+            train_dataset=dataset.name,
+        )
+        with self.assertRaisesRegex(ValueError, "allow-training"):
+            self.hf.experiment(config, self.root)
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            self.hf.experiment(config, self.root, allow_training=True)
+        dataset.write_text(json.dumps({"prompt": "b a", "target": " c"}) + "\n")
+        path = self.root / "sgd-output"
+        result = self.hf.experiment(config, self.root, path, allow_training=True)
+        edit = result["tools"][0]["result"]
+        self.assertLess(
+            edit["train_loss_before_step"][1], edit["train_loss_before_step"][0]
+        )
+        self.assertEqual(edit["training_tokens"], 2)
+        saved, _, _ = self.hf.load_model({"model": str(path), "offline": True})
+        self.assertIs(saved.lm_head.weight, saved.model.embed_tokens.weight)
+        with torch.no_grad():
+            for (name, p), other in zip(
+                saved.named_parameters(), self.model.parameters()
+            ):
+                if name == "model.embed_tokens.weight":
+                    self.assertFalse(torch.equal(p[3], other[3]))
+                    self.assertTrue(torch.equal(p[:3], other[:3]))
+                    self.assertTrue(torch.equal(p[4:], other[4:]))
+                else:
+                    self.assertTrue(torch.equal(p, other), name)
+        self.assertTrue(result["rollback_verified"])
+
+    def test_failed_tool_plan_keeps_model_and_hooks_intact(self):
+        model, tok, info = self.hf.load_model(self.options, tokenizer=True)
+        initial = [p.clone() for p in model.parameters()]
+        update = (
+            "low_rank_update",
+            {
+                "matrix": "head",
+                "rows": [0, 2],
+                "cols": [0, 2],
+                "left": [[1], [2]],
+                "right": [[1, 2]],
+            },
+        )
+        for bad in [
+            (
+                "activation_patch",
+                {
+                    "source": "a",
+                    "prompt": "b",
+                    "target": " c",
+                    "layer": 1,
+                    "channels": [16],
+                },
+            ),
+            ("low_rank_update", {"matrix": "head", "left": [[1]], "right": [[1]]}),
+            (
+                "copy_circuit",
+                {"source": {"matrix": "L0.wk"}, "destination": {"matrix": "L1.wv"}},
+            ),
+            (
+                "parallel_trials",
+                {
+                    "candidates": [
+                        [{"matrix": "head", "op": "scale", "value": 0}],
+                        [{"matrix": "L5.wq", "op": "scale", "value": 1}],
+                    ]
+                },
+            ),
+            ("rank_layers", {"layers": [0, 0]}),
+            ("svd", {"matrix": "L1.wq", "k": 2.0}),
+            ("__call__", {}),
+            ("ablate", {"matrix": "wo", "split": "test"}),
+        ]:
+            with (
+                self.subTest(tool=bad[0]),
+                patch.object(self.hf, "load_model", return_value=(model, tok, info)),
+            ):
+                dest = self.root / "should-not-save"
+                with self.assertRaises((ValueError, TypeError)):
+                    self.hf.experiment(self.tools_config(update, bad), self.root, dest)
+                self.assertFalse(dest.exists())
+                self.assertTrue(
+                    all(torch.equal(a, b) for a, b in zip(initial, model.parameters()))
+                )
+                self.assertTrue(
+                    all(
+                        not m._forward_hooks and not m._forward_pre_hooks
+                        for m in model.modules()
+                    )
+                )
+
+    def test_interactive_calls_recover_and_revert(self):
+        config = self.root / "interactive.json"
+        config.write_text(
+            json.dumps(dict(self.options, task="hf", prompt="a b", target=" c"))
+        )
+        read = {
+            "name": "wsp_search_weights",
+            "args": {"matrix": "L0.wo", "rows": [0, 1], "cols": [0, 1]},
+        }
+        update = {
+            "name": "wsp_low_rank_update",
+            "args": dict(read["args"], left=[[1]], right=[[1]]),
+        }
+        calls = [
+            read,
+            update,
+            read,
+            dict(update, args=dict(update["args"], left=[[0], [1]])),
+            {"name": "wsp_optimize_subset", "args": {"matrix": "head", "lr": 1.0}},
+            {"name": "wsp_compare", "args": {"model": "/tmp/other"}},
+            read,
+            {"revert": True},
+            read,
+        ]
+        stream = io.StringIO("".join(json.dumps(c) + "\n" for c in calls))
+        with redirect_stdout(io.StringIO()) as output, patch("sys.stdin", stream):
+            self.assertEqual(
+                main(["experiment", "run", str(config), "--interactive", "--offline"]),
+                0,
+            )
+        data = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual(len(data), len(calls) + 2)
+        names = {t["function"]["name"] for t in data[0]["tools"]}
+        self.assertNotIn("wsp_optimize_subset", names)
+        self.assertNotIn("wsp_compare", names)
+        self.assertEqual(len(names), 10)
+        self.assertEqual(len(self.call("tools")["tools"]), 12)
+        self.assertTrue(data[0]["ready"])
+        self.assertEqual(data[1], data[9])
+        self.assertEqual(data[3], data[7])
+        self.assertNotEqual(data[1], data[3])
+        for i in [4, 5, 6]:
+            self.assertIn("error", data[i])
+        self.assertTrue(data[8]["reverted"])
+        self.assertTrue(data[-1]["rollback_verified"])
+        self.assertEqual(data[-1]["loss_delta"], 0)

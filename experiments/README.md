@@ -30,6 +30,13 @@ The controller sends [native OpenRouter function definitions](tool_specs.py). Ki
 | `wsp_history` | Review the seed and previous decisions in this branch with their full feedback scores. |
 | `wsp_apply`, `wsp_revert`, `wsp_finish` | Stage a program and compare it to the original, discard it, or choose the current candidate or a pass. |
 
+The [twelve advanced tools](../TOOLS.md#tool-reference) extend this interface
+in `lm50-tools-v3`. They include layer ranking, activation patching, structured
+writes and parallel trials. The controller and worker must use the same
+protocol. Only full access enables a subset step from the frozen gradient.
+Each parallel candidate consumes a trial. The worker stages the lowest-loss
+one and still requires an explicit decision before committing.
+
 Each session has 12 turns, 24 calls and three trial attempts. Before staging a trial, the controller requires Kimi to inspect an excerpt with `wsp_peek` and a matrix with `wsp_info` or `wsp_inspect`. Full access also requires a successful `wsp_gradients` read. At initialization and every coaching pause, Kimi must successfully measure a candidate before it can commit or deliberately pass. Failed calls do not count as evidence.
 
 A trial starts from a fresh copy of the paused weights. The comparison uses the same four feedback contexts (0, 85, 170 and 255) for each candidate. The prompt also asks Kimi to repeat `wsp_eval` on feedback contexts 32–35 before and after editing. This second check is advisory. Both samples are part of the feedback split. Later probes use the staged copy. For instance, Kimi can request `wsp_gradients` on `L2.wq` starting at column 64, then stage the following operation on head 1 of two blocks.

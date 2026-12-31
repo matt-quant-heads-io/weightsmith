@@ -2,7 +2,9 @@
 
 WeightSmith loads a causal language model, scores its predictions, changes
 selected weights and repeats the evaluation. It then restores the weights
-and checks the original results. No training or teacher calls are involved.
+and checks the original results. The default path uses inference only.
+The optional [subset optimizer](TOOLS.md#checkpoints-and-training) requires
+`--allow-training` and a separate training file.
 
 [First edit](#first-edit) · [Inspect](#inspect-a-checkpoint) · [Run an experiment](#run-an-experiment) · [Selectors](#choose-weights) · [Scoring](#score-your-own-examples) · [Export](#save-an-edited-checkpoint)
 
@@ -12,7 +14,7 @@ Use Python 3.10+ in a fresh environment. This installs the CLI with PyTorch,
 Transformers and Safetensors. From a checkout, use `python -m pip install '.[hf]'`.
 
 ```bash
-python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.2.zip'
+python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.4.0.zip'
 weightsmith demo hf
 ```
 
@@ -67,6 +69,10 @@ All-zero initialization can give tied logits and inactive layers. The model's
 non-parameter buffers, such as rotary frequencies, stay intact.
 
 ## Run an experiment
+
+Use [advanced tools](TOOLS.md) for diagnostic probes, low-rank updates,
+checkpoint comparisons and parallel trials. A plan can contain `tools` alone
+or run them after `edits`. Add `--interactive` for a live JSON session.
 
 To replay a [playground](https://matt-quant-heads-io.github.io/weightsmith/) edit
 on the full model, choose **Export edit**, save `edit.json` and run

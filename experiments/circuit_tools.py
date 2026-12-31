@@ -117,6 +117,7 @@ class CircuitLab:
             snapshot=snapshot,
             train_curve=train_curve,
             feedback_curve=feedback_curve,
+            advanced=False,  # Preserve the separate circuit protocol and its trial IDs.
         )
         self.tools = {**self.diag.tools, **extra_tools()}
         self.tools.pop("wsp_finish")
