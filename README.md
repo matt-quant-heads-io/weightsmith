@@ -18,6 +18,7 @@
   <a href="https://weightsmith.siper-matthew.chatgpt.site"><strong>Try the playground</strong></a> ·
   <a href="https://colab.research.google.com/github/matt-quant-heads-io/weightsmith/blob/main/notebooks/01_sudoku.ipynb">Sudoku in Colab</a> ·
   <a href="https://colab.research.google.com/github/matt-quant-heads-io/weightsmith/blob/main/notebooks/02_arc.ipynb">ARC in Colab</a> ·
+  <a href="#hugging-face-models">Hugging Face</a> ·
   <a href="PACKAGE.md">CLI guide</a>
 </p>
 
@@ -46,7 +47,7 @@ The CLI includes both models and the tokenizer. The demos work offline
 without PyTorch, a GPU or API keys.
 
 ```bash
-python -m pip install https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.2.0.zip
+python -m pip install https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.0.zip
 ```
 
 ```bash
@@ -66,6 +67,27 @@ and compare any of 200 ARC rounds with the starting model. The distribution
 is named `weightsmith-sdk` and the command is `weightsmith`. The package named
 `weightsmith` on PyPI belongs to another project.
 
+## Hugging Face models
+
+Try one reversible edit on **Qwen3-0.6B**. The optional `hf` install adds PyTorch
+and Transformers. The first demo downloads about 1.5 GB of model files.
+It runs on CPU by default and needs no API key.
+
+```bash
+python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.0.zip'
+weightsmith demo hf
+weightsmith inspect hf L0.wk --rows 2 --cols 4 --offline
+```
+
+The demo asks Qwen to complete “The capital of France is”, zeros the output
+column for “ Paris”, then restores it. In our CPU run the top token changed
+from “ Paris” to “ located” and back. The CLI checks both the restored weights
+and the evaluation results. This is a single prediction check.
+
+Use the [Hugging Face guide](HUGGINGFACE.md) to bring a checkpoint, start
+from random or zero weights, run [a two-layer intervention](examples/qwen.yaml)
+on your own examples and save the edited model.
+
 ## File structure
 
 ```text
@@ -73,7 +95,7 @@ weightsmith/
 ├── weightsmith_cli/  CLI, models and browser playground
 ├── notebooks/       Colab walkthroughs
 ├── wsp/             Weight editor
-├── examples/        First program
+├── examples/        First program and Qwen experiment
 ├── experiments/     Demos and tools
 ├── runs/            Study reports
 ├── programs/        Saved edits

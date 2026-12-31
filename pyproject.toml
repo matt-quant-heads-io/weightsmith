@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "weightsmith-sdk"
 dynamic = ["version"]
-description = "WeightSmith CLI for running and editing frozen Sudoku and ARC neural networks"
+description = "WeightSmith CLI for inspecting, editing and evaluating neural network weights"
 readme = "PACKAGE.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -23,6 +23,9 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
+
+[project.optional-dependencies]
+hf = ["torch>=2.6", "transformers>=4.57.1,<5", "safetensors>=0.4.3"]
 
 [project.urls]
 Homepage = "https://github.com/matt-quant-heads-io/weightsmith"

@@ -2,8 +2,9 @@
 
 Run the [WeightSmith](https://github.com/matt-quant-heads-io/weightsmith) Sudoku and ARC experiments on a CPU.
 Change a matrix entry, compare two runs, or follow the effect of 200 edits
-on a science question. The models and tokenizer are included. Once installed,
-the demos run offline with no API key, GPU or dataset download.
+on a science question. Both demos include their weights and run offline
+without an API key or GPU. An [optional extra](#hugging-face-models) adds
+support for Hugging Face checkpoints.
 
 [Browser playground](https://weightsmith.siper-matthew.chatgpt.site) ·
 [Sudoku notebook](https://colab.research.google.com/github/matt-quant-heads-io/weightsmith/blob/main/notebooks/01_sudoku.ipynb) ·
@@ -16,7 +17,7 @@ Use a fresh Python 3.10 or newer environment. The **distribution** is
 `weightsmith` belongs to another project. This release supports command-line use.
 
 ```bash
-python -m pip install https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.2.0.zip
+python -m pip install https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.0.zip
 ```
 
 ```bash
@@ -30,6 +31,21 @@ weightsmith playground
 If the executable directory is outside your PATH, use `python -m weightsmith_cli`
 in place of `weightsmith`. Use `weightsmith playground --no-open --output lab.html`
 to save the self-contained browser playground on a headless machine.
+
+## Hugging Face models
+
+Install the optional `hf` dependencies to run a reversible edit on a language
+model. The first demo downloads Qwen3-0.6B (about 1.5 GB).
+
+```bash
+python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.0.zip'
+weightsmith demo hf
+weightsmith inspect hf L0.wq --rows 2 --cols 4 --offline
+```
+
+Pass `--model` with a public Hub ID or a local directory to choose a different
+checkpoint. The [Hugging Face guide](https://github.com/matt-quant-heads-io/weightsmith/blob/main/HUGGINGFACE.md)
+covers model initialization, weight layouts, JSONL evaluation and checkpoint export.
 
 ## Test a weight edit
 

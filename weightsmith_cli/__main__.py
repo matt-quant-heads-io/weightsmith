@@ -1,4 +1,4 @@
-"""Run frozen programs, inspect tensors or compare a local edit with its baseline."""
+"""Run a demo, inspect tensors or compare a weight edit with its baseline."""
 
 import argparse
 import base64
@@ -43,7 +43,43 @@ def _parser():
             help="ARC programming session (default feedback)",
         )
 
-    demo = sub.add_parser("demo", help="Run a CPU demonstration")
+    def hf_options(p):
+        group = p.add_argument_group("Hugging Face options (hf only)")
+        group.add_argument(
+            "--model",
+            default=argparse.SUPPRESS,
+            help="Hub ID or local directory (default Qwen/Qwen3-0.6B)",
+        )
+        group.add_argument(
+            "--revision", default=argparse.SUPPRESS, help="Hub commit, tag or branch"
+        )
+        group.add_argument(
+            "--init",
+            default=argparse.SUPPRESS,
+            choices=("pretrained", "random", "zero"),
+        )
+        group.add_argument(
+            "--seed",
+            type=int,
+            default=argparse.SUPPRESS,
+            help="Random initialization seed (default 0)",
+        )
+        group.add_argument(
+            "--device", default=argparse.SUPPRESS, choices=("cpu", "cuda", "mps")
+        )
+        group.add_argument(
+            "--dtype",
+            default=argparse.SUPPRESS,
+            choices=("float32", "bfloat16", "float16"),
+        )
+        group.add_argument(
+            "--offline",
+            default=argparse.SUPPRESS,
+            action="store_true",
+            help="Use only local or cached files",
+        )
+
+    demo = sub.add_parser("demo", help="Run a demonstration")
     demos = demo.add_subparsers(dest="task", required=True)
     s = command(demos, "sudoku", "Run the five-block recurrent network")
     s.add_argument(
@@ -59,10 +95,21 @@ def _parser():
         "question", nargs="?", help="Custom question, followed by at least two choices"
     )
     a.add_argument("choices", nargs="*")
+    hf = command(
+        demos, "hf", "Mute one token in a Hugging Face causal LM and verify rollback"
+    )
+    hf_options(hf)
+    hf.add_argument("--prompt", default="The capital of France is")
+    hf.add_argument(
+        "--target",
+        default=" Paris",
+        help="Literal continuation, including leading spaces",
+    )
     inspect = command(sub, "inspect", "List weight shapes or read a matrix window")
-    inspect.add_argument("task", choices=("sudoku", "arc"))
+    inspect.add_argument("task", choices=("sudoku", "arc", "hf"))
     inspect.add_argument("matrix", nargs="?")
     checkpoint(inspect)
+    hf_options(inspect)
     for arg in ("row", "col", "rows", "cols"):
         inspect.add_argument(
             "--" + arg, type=int, default=4 if arg.endswith("s") else 0
@@ -74,6 +121,16 @@ def _parser():
         "Run a local YAML or JSON experiment",
     )
     run.add_argument("config", type=Path)
+    run.add_argument(
+        "--offline",
+        action="store_true",
+        help="Require local or cached Hugging Face files",
+    )
+    run.add_argument(
+        "--save-model",
+        type=Path,
+        help="Save the edited Hugging Face model to a new directory",
+    )
     play = sub.add_parser(
         "playground", help="Save and open a standalone, offline playground"
     )
@@ -154,7 +211,18 @@ def _edit(w, edit):
     }
 
 
-def _experiment(path):
+def _hf_backend():
+    try:
+        from . import _hf
+    except ImportError as exc:
+        raise ValueError(
+            "Hugging Face support requires the hf extra. Install with "
+            "python -m pip install '.[hf]' from the WeightSmith checkout."
+        ) from exc
+    return _hf
+
+
+def _experiment(path, offline=False, save_model=None):
     import yaml
 
     if path.stat().st_size > 65536:
@@ -163,9 +231,21 @@ def _experiment(path):
         config = yaml.safe_load(path.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         raise ValueError("invalid YAML or JSON configuration") from exc
-    if not isinstance(config, dict) or config.get("task") not in ("sudoku", "arc"):
-        raise ValueError("set task to sudoku or arc")
+    if not isinstance(config, dict) or config.get("task") not in (
+        "sudoku",
+        "arc",
+        "hf",
+    ):
+        raise ValueError("set task to sudoku, arc or hf")
     task = config.pop("task")
+    if task == "hf":
+        if offline:
+            config["offline"] = True
+        return _hf_backend().experiment(config, path.parent, save_model)
+    if save_model is not None or offline:
+        raise ValueError(
+            "--save-model and --offline apply only to Hugging Face experiments"
+        )
     edits = config.pop("edits", None)
     if not isinstance(edits, list) or not 1 <= len(edits) <= 256:
         raise ValueError("provide 1 to 256 scalar edits")
@@ -194,12 +274,41 @@ def _experiment(path):
 
 def _execute(args):
     if args.command == "experiment":
-        return _experiment(args.config)
-    if args.task == "sudoku" and (
+        return _experiment(args.config, args.offline, args.save_model)
+    if args.task != "arc" and (
         getattr(args, "round", 200) != 200
         or getattr(args, "arm", "feedback") != "feedback"
     ):
         raise ValueError("--arm and --round are ARC options")
+    options = {
+        k: v
+        for k, v in vars(args).items()
+        if k in ("model", "revision", "init", "seed", "device", "dtype", "offline")
+    }
+    if args.task == "hf":
+        hf = _hf_backend()
+        if args.command == "demo":
+            return hf.experiment(
+                dict(options, prompt=args.prompt, target=args.target),
+                Path.cwd(),
+                demo=True,
+            )
+        model, _, metadata = hf.load_model(options)
+        weights = hf.WeightMap(model)
+        if not args.matrix:
+            return {"task": "hf", **metadata, **weights.describe()}
+        args.matrix = weights.aliases.get(args.matrix, args.matrix)
+        window = _inspect(args, weights.views)
+        return {
+            "task": "hf",
+            **metadata,
+            **window,
+            "tied": weights.tied,
+            "parameter": weights.sources[args.matrix],
+            "head_count": weights.heads.get(args.matrix),
+        }
+    if options:
+        raise ValueError("Hugging Face options require the hf task")
     w, vocab = load(
         args.task, getattr(args, "arm", "feedback"), getattr(args, "round", 200)
     )
@@ -224,6 +333,11 @@ def _execute(args):
 
 
 def _report(result):
+    if result.get("task") == "hf":
+        from ._hf import report
+
+        report(result)
+        return
     if "baseline" in result:
         for e in result["edits"]:
             print(
@@ -291,6 +405,7 @@ def main(argv=None):
         TypeError,
         ValueError,
         OSError,
+        RuntimeError,
         FloatingPointError,
         OverflowError,
         RecursionError,

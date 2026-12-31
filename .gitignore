@@ -8,6 +8,7 @@ transcript.jsonl*
 trace.json
 *.session
 *.pt
+*.safetensors
 *.npz
 # Provider credentials and local environment overrides
 .env.*
