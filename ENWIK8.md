@@ -28,7 +28,7 @@ scored 2.93 bits per byte, above gzip at 2.82.
 
 ## Run the byte lab
 
-Complete the [CPU setup](README.md#run-it) first. Run from the repository
+Complete the [research setup](README.md#research-setup) first. Run from the repository
 root and download the corpus with `./scripts/get_enwik8.sh`. The script checks
 the SHA-256 digest. Use a separate directory for each lab.
 

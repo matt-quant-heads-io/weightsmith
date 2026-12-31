@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.26,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "weightsmith-sdk"
+dynamic = ["version"]
+description = "WeightSmith CLI for running and editing frozen Sudoku and ARC neural networks"
+readme = "PACKAGE.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "threadpoolctl>=3.1",
+    "tokenizers>=0.21,<0.24",
+    "PyYAML>=6",
+]
+keywords = ["weight-space programming", "neural networks", "interpretability", "sudoku"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://github.com/matt-quant-heads-io/weightsmith"
+Issues = "https://github.com/matt-quant-heads-io/weightsmith/issues"
+Playground = "https://weightsmith.siper-matthew.chatgpt.site"
+
+[project.scripts]
+weightsmith = "weightsmith_cli.__main__:main"
+
+[tool.hatch.version]
+path = "weightsmith_cli/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["weightsmith_cli"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"assets/weightsmith.svg" = "weightsmith_cli/assets/weightsmith.svg"
+
+[tool.hatch.build.targets.sdist]
+include = ["/weightsmith_cli", "/assets/weightsmith.svg", "/PACKAGE.md", "/LICENSE", "/pyproject.toml"]

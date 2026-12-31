@@ -14,6 +14,13 @@
   <a href="#results"><img src="assets/readme/results.svg" alt="Results"></a>
 </p>
 
+<p align="center">
+  <a href="https://weightsmith.siper-matthew.chatgpt.site"><strong>Try the playground</strong></a> ·
+  <a href="https://colab.research.google.com/github/matt-quant-heads-io/weightsmith/blob/main/notebooks/01_sudoku.ipynb">Sudoku in Colab</a> ·
+  <a href="https://colab.research.google.com/github/matt-quant-heads-io/weightsmith/blob/main/notebooks/02_arc.ipynb">ARC in Colab</a> ·
+  <a href="PACKAGE.md">CLI guide</a>
+</p>
+
 **WeightSmith** lets you or an LLM program a neural network’s weights in
 Python. Edit a single weight, an attention head or several layers at once.
 Replay each change to see how it affects predictions.
@@ -23,24 +30,64 @@ without training. [Watch it backtrack](runs/2026-12-26-sudoku/replay.html?raw=1)
 or [compare five LLMs on ARC-Easy](runs/2026-12-26-teachers/replay.html?raw=1).
 Save either replay as an `.html` file and open it offline.
 
+## Run it
+
+**Start in your browser.** In the [Sudoku playground](https://weightsmith.siper-matthew.chatgpt.site),
+choose **See first difference** to watch what happens when you turn off one weight.
+Try your own puzzle, toggle branching and rollback, or export a configuration
+to reproduce the comparison on your machine. Everything runs in the browser.
+
+**Run a notebook.** Open [Sudoku](https://colab.research.google.com/github/matt-quant-heads-io/weightsmith/blob/main/notebooks/01_sudoku.ipynb)
+or [ARC](https://colab.research.google.com/github/matt-quant-heads-io/weightsmith/blob/main/notebooks/02_arc.ipynb) in Google Colab
+and choose **Runtime → Run all**. A CPU runtime is enough for both.
+
+**Install the CLI.** In a Python 3.10+ environment, run this command once.
+The wheel includes both models and the tokenizer. The demos work offline
+without PyTorch, a GPU or API keys.
+
+```bash
+python -m pip install https://github.com/matt-quant-heads-io/weightsmith/releases/download/v0.2.0/weightsmith_sdk-0.2.0-py3-none-any.whl
+```
+
+```bash
+weightsmith demo sudoku
+weightsmith demo sudoku --no-rollback
+weightsmith demo arc
+weightsmith playground
+```
+
+The first command solves the example in **87 loops**. With rollback off,
+the network stops at **19** with an incomplete grid. The ARC demo ranks
+three answers to a science question. The last command opens an offline
+copy of the playground.
+
+See the [CLI guide](PACKAGE.md) to inspect matrices, test your own edits
+and compare any of 200 ARC rounds with the starting model. The distribution
+is named `weightsmith-sdk` and the command is `weightsmith`. The package named
+`weightsmith` on PyPI belongs to another project.
+
 ## File structure
 
 ```text
 weightsmith/
-├── wsp/          Weight editor
-├── examples/     First program
-├── experiments/  Demos & tools
-├── runs/         Study reports
-├── programs/     Saved edits
-├── baseline/     Muon training
-├── scripts/      Data & checks
-└── tests/        Offline tests
+├── weightsmith_cli/  CLI, models and browser playground
+├── notebooks/       Colab walkthroughs
+├── wsp/             Weight editor
+├── examples/        First program
+├── experiments/     Demos and tools
+├── runs/            Study reports
+├── programs/        Saved edits
+├── baseline/        Muon training
+├── scripts/         Data, model export and checks
+└── tests/           Offline tests
 ```
 
-## Run it
+## Research setup
 
-The Sudoku and science demos run on **CPU without an API key or dataset
-download**. You’ll need Linux, Bash, Git, libseccomp and Python 3.11 or 3.12.
+Use the full research checkout to write weight programs, train models,
+run a teacher or reproduce the studies in PyTorch. You’ll need Linux, Bash,
+Git, libseccomp and Python 3.11 or 3.12. Both demos below run on CPU
+without an API key or dataset download.
 
 <details>
 <summary>Install system packages on Ubuntu or Debian</summary>
@@ -55,7 +102,7 @@ command below. The optional experiments use `curl` and `unzip`.
 
 </details>
 
-### 1. Install WeightSmith
+### 1. Install the research dependencies
 
 ```bash
 git clone https://github.com/matt-quant-heads-io/weightsmith.git
@@ -124,7 +171,7 @@ the CPU wheel, then install the experiment requirements.
 ## Make your own edit
 
 Make the model more likely to predict `h` after `t` by changing one weight.
-Start with the [CPU setup](#run-it). The commands below download the 100 MB
+Start with the [research setup](#research-setup). The commands below download the 100 MB
 enwik8 corpus and apply a [program for English text](examples/001_bigram_from_knowledge.py)
 to a transformer with all weights set to zero.
 
@@ -173,7 +220,7 @@ scores and gradients from the teacher. To share scores, use the
 <details>
 <summary><strong>Start or resume a 50-edit session with Kimi</strong></summary>
 
-Finish the [CPU setup](#run-it) and set a spending limit with your provider.
+Finish the [research setup](#research-setup) and set a spending limit with your provider.
 One edit can take several calls. Each call allows up to 32,768 completion tokens,
 including reasoning. The controller sends development examples and the
 teacher’s work to OpenRouter.
