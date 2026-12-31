@@ -12,7 +12,7 @@ Use Python 3.10+ in a fresh environment. This installs the CLI with PyTorch,
 Transformers and Safetensors. From a checkout, use `python -m pip install '.[hf]'`.
 
 ```bash
-python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.0.zip'
+python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.1.zip'
 weightsmith demo hf
 ```
 
@@ -67,6 +67,12 @@ All-zero initialization can give tied logits and inactive layers. The model's
 non-parameter buffers, such as rotary frequencies, stay intact.
 
 ## Run an experiment
+
+To replay a [playground](https://weightsmith.siper-matthew.chatgpt.site/) edit
+on the full model, choose **Export edit**, save `edit.json` and run
+`weightsmith experiment run edit.json` from the download directory.
+The file specifies the same model revision, target prompt and single weight.
+The six other puzzle prompts stay in the playground.
 
 In a [repository checkout](https://github.com/matt-quant-heads-io/weightsmith),
 try the [two-layer example](examples/qwen.yaml) on [two prompts](examples/continuations.jsonl).

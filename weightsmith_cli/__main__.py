@@ -154,6 +154,12 @@ def playground():
         ("WEIGHTS", "sudoku.json"),
         ("ENGINE", "engine.js"),
         ("APP", "app.js"),
+        ("CHALLENGE_CSS", "challenge.css"),
+        ("QWEN_LICENSE", "QWEN-LICENSE.txt"),
+        ("CHALLENGES", "challenges.json"),
+        ("CHALLENGE_ENGINE", "challenge-engine.js"),
+        ("MAP", "weight-map.js"),
+        ("CHALLENGE_UI", "challenge.js"),
     ]:
         page = page.replace(f"/*{marker}*/", read(asset))
     image = "data:image/svg+xml;base64," + base64.b64encode(logo.read_bytes()).decode()

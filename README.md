@@ -33,10 +33,16 @@ Save either replay as an `.html` file and open it offline.
 
 ## Run it
 
-**Start in your browser.** In the [Sudoku playground](https://weightsmith.siper-matthew.chatgpt.site),
-choose **See first difference** to watch what happens when you turn off one weight.
-Try your own puzzle, toggle branching and rollback, or export a configuration
-to reproduce the comparison on your machine. Everything runs in the browser.
+**[Can you make Qwen answer 2 + 2 = 5?](https://weightsmith.siper-matthew.chatgpt.site/)**
+Change one output weight while preserving six other predictions. Pick a point
+on the map, drag the slider and choose **Test edit**. Try all four challenges,
+share a replay or export the edit to run on [Qwen3-0.6B](#hugging-face-models).
+The browser uses saved activations and recomputes the affected logit locally.
+There is no model download.
+
+In the [Sudoku playground](https://weightsmith.siper-matthew.chatgpt.site/#sudoku),
+choose **See first difference** to watch two neural networks diverge.
+Try your own puzzle, toggle branching and rollback or export a configuration.
 
 **Run a notebook.** Open [Sudoku](https://colab.research.google.com/github/matt-quant-heads-io/weightsmith/blob/main/notebooks/01_sudoku.ipynb)
 or [ARC](https://colab.research.google.com/github/matt-quant-heads-io/weightsmith/blob/main/notebooks/02_arc.ipynb) in Google Colab
@@ -47,7 +53,7 @@ The CLI includes both models and the tokenizer. The demos work offline
 without PyTorch, a GPU or API keys.
 
 ```bash
-python -m pip install https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.0.zip
+python -m pip install https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.1.zip
 ```
 
 ```bash
@@ -74,7 +80,7 @@ and Transformers. The first demo downloads about 1.5 GB of model files.
 It runs on CPU by default and needs no API key.
 
 ```bash
-python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.0.zip'
+python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.1.zip'
 weightsmith demo hf
 weightsmith inspect hf L0.wk --rows 2 --cols 4 --offline
 ```

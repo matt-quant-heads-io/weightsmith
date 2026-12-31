@@ -17,7 +17,7 @@ Use a fresh Python 3.10 or newer environment. The **distribution** is
 `weightsmith` belongs to another project. This release supports command-line use.
 
 ```bash
-python -m pip install https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.0.zip
+python -m pip install https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.1.zip
 ```
 
 ```bash
@@ -32,13 +32,28 @@ If the executable directory is outside your PATH, use `python -m weightsmith_cli
 in place of `weightsmith`. Use `weightsmith playground --no-open --output lab.html`
 to save the self-contained browser playground on a headless machine.
 
+### Try the one-weight challenge
+
+Open the [playground](https://weightsmith.siper-matthew.chatgpt.site/) or run
+`weightsmith playground`. Pick one of 1,024 output weights and change a
+prediction while preserving six others. Three checks appear as you drag and
+three more appear when you press **Test edit**. Each challenge uses saved
+Qwen3-0.6B activations. The target token is absent from every input, so only
+its output logit changes. The browser updates full-vocabulary probabilities.
+
+**Share** creates a replay link. **Export edit** produces a configuration
+for the target prompt. Install the optional dependencies below and run
+`weightsmith experiment run edit.json` to verify it with the full model.
+You can also switch to [Sudoku](https://weightsmith.siper-matthew.chatgpt.site/#sudoku)
+to explore a recurrent transformer.
+
 ## Hugging Face models
 
 Install the optional `hf` dependencies to run a reversible edit on a language
 model. The first demo downloads Qwen3-0.6B (about 1.5 GB).
 
 ```bash
-python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.0.zip'
+python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.1.zip'
 weightsmith demo hf
 weightsmith inspect hf L0.wq --rows 2 --cols 4 --offline
 ```
@@ -61,7 +76,7 @@ tensor shapes. Windows start at zero-based offsets and span up to 32 × 32 entri
 weightsmith inspect sudoku L3.down --row 0 --col 125 --rows 1 --cols 1
 ```
 
-Save this as `edit.yaml` or download a JSON configuration from the playground.
+Save this as `edit.yaml` or download a JSON configuration from the Sudoku tab.
 
 ```yaml
 task: sudoku

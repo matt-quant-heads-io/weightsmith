@@ -2,6 +2,7 @@
 
 import io
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -98,12 +99,53 @@ class TestCLI(unittest.TestCase):
             self.call("playground", "--no-open", "--output", str(target))
             page = target.read_text(encoding="utf-8")
             self.assertIn("function runNetwork(", page)
+            self.assertIn("Make 2 + 2 =", page)
+            self.assertIn("function makeWeightMap(", page)
+            markup = page.split("<script", 1)[0]
+            ids = re.findall(r'\sid="([^"]+)"', markup)
+            self.assertEqual(len(ids), len(set(ids)), "duplicate element ID")
+            for icon in re.findall(r'<use href="#([^"]+)"', markup):
+                self.assertIn(icon, ids)
+            self.assertNotIn("/*CHALLENGES*/", page)
+            self.assertNotIn("/*QWEN_LICENSE*/", page)
             self.assertIn("data:image/svg+xml;base64,", page)
             self.assertNotIn("<script src=", page)
             self.assertNotIn("INSTALL_TARGET", page)
             target.write_text("keep this")
             self.invalid("playground", "--no-open", "--output", str(target))
             self.assertEqual(target.read_text(), "keep this")
+
+    @unittest.skipUnless(shutil.which("node"), "browser scoring check requires Node")
+    def test_one_weight_challenge(self):
+        # The four reference edits were also checked against full Qwen3-0.6B.
+        js = """
+        const assert = require("node:assert/strict");
+        const {predict, solutions, config} = require("./challenge-engine.js");
+        const data = require("./challenges.json");
+        const cases = [[16,358], [85,600], [144,534], [8,-576]];
+        assert.equal(data.challenges.length, cases.length);
+        for (const [index, level] of data.challenges.entries()) {
+          const [row,steps] = cases[index];
+          assert.equal(level.w.length,1024);
+          assert.equal(level.rows.length,7);
+          assert.ok(level.rows.every(p => p.x.length===1024));
+          const baseline = predict(level,row,0);
+          assert.deepEqual(baseline.map(p=>p.ok),[false,true,true,true,true,true,true]);
+          assert.ok(predict(level,row,steps).every(p=>p.ok));
+          assert.ok(solutions(level).length>1);
+          assert.deepEqual(config(data,index,row,steps).edits,[
+            {matrix:"head",op:"add",row,col:level.tid,value:steps/1000}
+          ]);
+          for (const step of [-1000,0,1000]) {
+            for (const p of predict(level,row,step)) {
+              assert.ok(p.originalP>=0 && p.targetP>=0 && p.originalP+p.targetP<=1.000001);
+            }
+          }
+        }
+        const over = predict(data.challenges[0],16,1000);
+        assert.ok(over[0].ok && over.slice(1).some(p=>!p.ok));
+        """
+        subprocess.run(["node", "-e", js], cwd=ASSETS, check=True, timeout=15)
 
     @unittest.skipUnless(
         shutil.which("node"), "optional browser engine check requires Node"
