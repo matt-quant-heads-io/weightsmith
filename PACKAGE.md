@@ -6,7 +6,7 @@ on a science question. Both demos include their weights and run offline
 without an API key or GPU. An [optional extra](#hugging-face-models) adds
 support for Hugging Face checkpoints.
 
-[Browser playground](https://weightsmith.siper-matthew.chatgpt.site) ·
+[Browser playground](https://matt-quant-heads-io.github.io/weightsmith/) ·
 [Sudoku notebook](https://colab.research.google.com/github/matt-quant-heads-io/weightsmith/blob/main/notebooks/01_sudoku.ipynb) ·
 [ARC notebook](https://colab.research.google.com/github/matt-quant-heads-io/weightsmith/blob/main/notebooks/02_arc.ipynb)
 
@@ -17,7 +17,7 @@ Use a fresh Python 3.10 or newer environment. The **distribution** is
 `weightsmith` belongs to another project. This release supports command-line use.
 
 ```bash
-python -m pip install https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.1.zip
+python -m pip install https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.2.zip
 ```
 
 ```bash
@@ -34,7 +34,7 @@ to save the self-contained browser playground on a headless machine.
 
 ### Try the one-weight challenge
 
-Open the [playground](https://weightsmith.siper-matthew.chatgpt.site/) or run
+Open the [playground](https://matt-quant-heads-io.github.io/weightsmith/) or run
 `weightsmith playground`. Pick one of 1,024 output weights and change a
 prediction while preserving six others. Three checks appear as you drag and
 three more appear when you press **Test edit**. Each challenge uses saved
@@ -44,7 +44,7 @@ its output logit changes. The browser updates full-vocabulary probabilities.
 **Share** creates a replay link. **Export edit** produces a configuration
 for the target prompt. Install the optional dependencies below and run
 `weightsmith experiment run edit.json` to verify it with the full model.
-You can also switch to [Sudoku](https://weightsmith.siper-matthew.chatgpt.site/#sudoku)
+You can also switch to [Sudoku](https://matt-quant-heads-io.github.io/weightsmith/#sudoku)
 to explore a recurrent transformer.
 
 ## Hugging Face models
@@ -53,7 +53,7 @@ Install the optional `hf` dependencies to run a reversible edit on a language
 model. The first demo downloads Qwen3-0.6B (about 1.5 GB).
 
 ```bash
-python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.1.zip'
+python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.2.zip'
 weightsmith demo hf
 weightsmith inspect hf L0.wq --rows 2 --cols 4 --offline
 ```
@@ -122,6 +122,12 @@ edits:
 ```
 
 ## Reproducibility
+
+GitHub Pages serves the standalone playground from the
+[`gh-pages` branch](https://github.com/matt-quant-heads-io/weightsmith/tree/gh-pages).
+From a checkout, run `python -m weightsmith_cli playground --no-open --output index.html`
+to build the same page locally. **Share** links open the public playground
+with the selected challenge, weight and change encoded in the URL.
 
 The [export script](https://github.com/matt-quant-heads-io/weightsmith/blob/main/scripts/export_cli_weights.py)
 compiles the published Sudoku program and checks the two sets of 200 ARC

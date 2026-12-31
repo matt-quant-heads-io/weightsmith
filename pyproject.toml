@@ -30,7 +30,7 @@ hf = ["torch>=2.6", "transformers>=4.57.1,<5", "safetensors>=0.4.3"]
 [project.urls]
 Homepage = "https://github.com/matt-quant-heads-io/weightsmith"
 Issues = "https://github.com/matt-quant-heads-io/weightsmith/issues"
-Playground = "https://weightsmith.siper-matthew.chatgpt.site"
+Playground = "https://matt-quant-heads-io.github.io/weightsmith/"
 
 [project.scripts]
 weightsmith = "weightsmith_cli.__main__:main"

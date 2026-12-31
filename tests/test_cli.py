@@ -101,6 +101,7 @@ class TestCLI(unittest.TestCase):
             self.assertIn("function runNetwork(", page)
             self.assertIn("Make 2 + 2 =", page)
             self.assertIn("function makeWeightMap(", page)
+            self.assertIn("https://matt-quant-heads-io.github.io/weightsmith/", page)
             markup = page.split("<script", 1)[0]
             ids = re.findall(r'\sid="([^"]+)"', markup)
             self.assertEqual(len(ids), len(set(ids)), "duplicate element ID")

@@ -12,7 +12,7 @@ Use Python 3.10+ in a fresh environment. This installs the CLI with PyTorch,
 Transformers and Safetensors. From a checkout, use `python -m pip install '.[hf]'`.
 
 ```bash
-python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.1.zip'
+python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.2.zip'
 weightsmith demo hf
 ```
 
@@ -68,7 +68,7 @@ non-parameter buffers, such as rotary frequencies, stay intact.
 
 ## Run an experiment
 
-To replay a [playground](https://weightsmith.siper-matthew.chatgpt.site/) edit
+To replay a [playground](https://matt-quant-heads-io.github.io/weightsmith/) edit
 on the full model, choose **Export edit**, save `edit.json` and run
 `weightsmith experiment run edit.json` from the download directory.
 The file specifies the same model revision, target prompt and single weight.

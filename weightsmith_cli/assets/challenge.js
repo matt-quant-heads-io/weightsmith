@@ -257,7 +257,7 @@
     $("transfer").showModal();
   }
   function share(){
-    const url=new URL("https://weightsmith.siper-matthew.chatgpt.site/");
+    const url=new URL("https://matt-quant-heads-io.github.io/weightsmith/");
     url.hash=[rounds[cur].id,row,steps].join("/");
     transfer("Share your edit","Anyone with this link can replay your change and try to beat it.",url.href,"Copy link",async()=>{
       try{

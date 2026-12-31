@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://weightsmith.siper-matthew.chatgpt.site"><strong>Try the playground</strong></a> ·
+  <a href="https://matt-quant-heads-io.github.io/weightsmith/"><strong>Try the playground</strong></a> ·
   <a href="https://colab.research.google.com/github/matt-quant-heads-io/weightsmith/blob/main/notebooks/01_sudoku.ipynb">Sudoku in Colab</a> ·
   <a href="https://colab.research.google.com/github/matt-quant-heads-io/weightsmith/blob/main/notebooks/02_arc.ipynb">ARC in Colab</a> ·
   <a href="#hugging-face-models">Hugging Face</a> ·
@@ -33,14 +33,14 @@ Save either replay as an `.html` file and open it offline.
 
 ## Run it
 
-**[Can you make Qwen answer 2 + 2 = 5?](https://weightsmith.siper-matthew.chatgpt.site/)**
+**[Can you make Qwen answer 2 + 2 = 5?](https://matt-quant-heads-io.github.io/weightsmith/)**
 Change one output weight while preserving six other predictions. Pick a point
 on the map, drag the slider and choose **Test edit**. Try all four challenges,
 share a replay or export the edit to run on [Qwen3-0.6B](#hugging-face-models).
 The browser uses saved activations and recomputes the affected logit locally.
 There is no model download.
 
-In the [Sudoku playground](https://weightsmith.siper-matthew.chatgpt.site/#sudoku),
+In the [Sudoku playground](https://matt-quant-heads-io.github.io/weightsmith/#sudoku),
 choose **See first difference** to watch two neural networks diverge.
 Try your own puzzle, toggle branching and rollback or export a configuration.
 
@@ -53,7 +53,7 @@ The CLI includes both models and the tokenizer. The demos work offline
 without PyTorch, a GPU or API keys.
 
 ```bash
-python -m pip install https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.1.zip
+python -m pip install https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.2.zip
 ```
 
 ```bash
@@ -80,7 +80,7 @@ and Transformers. The first demo downloads about 1.5 GB of model files.
 It runs on CPU by default and needs no API key.
 
 ```bash
-python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.1.zip'
+python -m pip install 'weightsmith-sdk[hf] @ https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.3.2.zip'
 weightsmith demo hf
 weightsmith inspect hf L0.wk --rows 2 --cols 4 --offline
 ```
