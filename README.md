@@ -42,11 +42,11 @@ or [ARC](https://colab.research.google.com/github/matt-quant-heads-io/weightsmit
 and choose **Runtime → Run all**. A CPU runtime is enough for both.
 
 **Install the CLI.** In a Python 3.10+ environment, run this command once.
-The wheel includes both models and the tokenizer. The demos work offline
+The CLI includes both models and the tokenizer. The demos work offline
 without PyTorch, a GPU or API keys.
 
 ```bash
-python -m pip install https://github.com/matt-quant-heads-io/weightsmith/releases/download/v0.2.0/weightsmith_sdk-0.2.0-py3-none-any.whl
+python -m pip install https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.2.0.zip
 ```
 
 ```bash

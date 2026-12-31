@@ -16,7 +16,7 @@ Use a fresh Python 3.10 or newer environment. The **distribution** is
 `weightsmith` belongs to another project. This release supports command-line use.
 
 ```bash
-python -m pip install https://github.com/matt-quant-heads-io/weightsmith/releases/download/v0.2.0/weightsmith_sdk-0.2.0-py3-none-any.whl
+python -m pip install https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/v0.2.0.zip
 ```
 
 ```bash

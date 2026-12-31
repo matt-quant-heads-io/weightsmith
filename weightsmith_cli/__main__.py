@@ -101,8 +101,8 @@ def playground():
         page = page.replace(f"/*{marker}*/", read(asset))
     image = "data:image/svg+xml;base64," + base64.b64encode(logo.read_bytes()).decode()
     install = (
-        "https://github.com/matt-quant-heads-io/weightsmith/releases/download/"
-        f"v{__version__}/weightsmith_sdk-{__version__}-py3-none-any.whl"
+        "https://github.com/matt-quant-heads-io/weightsmith/archive/refs/tags/"
+        f"v{__version__}.zip"
     )
     return page.replace("LOGO_DATA", image).replace("INSTALL_TARGET", install)
 
